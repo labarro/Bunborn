@@ -118,13 +118,24 @@ export class Store {
     return r.results.map(decode);
   }
   async latest(kind: string, limit = 80) {
-    const r = await this.db
-      .prepare(
-        'SELECT * FROM records WHERE seq IN (SELECT MAX(seq) FROM records WHERE kind=? GROUP BY entity_id) ORDER BY seq DESC LIMIT ?',
-      )
-      .bind(kind, limit)
-      .all<Row>();
-    const combined=[...r.results.map(decode),...this.pending.filter(r=>r.kind===kind)];return [...new Map(combined.map(r=>[r.entityId,r])).values()].sort((a,b)=>b.realAt-a.realAt).slice(0,limit);
+    // The newest rows of the kind first (index records_kind_seq): the first `limit` distinct entities
+    // in descending seq ARE the answer. Only when that window is not enough (entities with many
+    // versions) the full GROUP BY runs. 30/11: the full form read every row of the kind ~20× a cycle.
+    const window = limit * 4;
+    const recent = (await this.db.prepare('SELECT seq, entity_id FROM records WHERE kind=? ORDER BY seq DESC LIMIT ?').bind(kind, window).all<{ seq: number; entity_id: string }>()).results;
+    const firstSeq = new Map<string, number>();
+    for (const x of recent) if (!firstSeq.has(x.entity_id)) firstSeq.set(x.entity_id, x.seq);
+    let rows: Row[];
+    if (firstSeq.size >= limit || recent.length < window) {
+      const seqs = [...firstSeq.values()].slice(0, limit);
+      rows = seqs.length ? (await this.db.prepare(`SELECT * FROM records WHERE seq IN (${seqs.map(() => '?').join(',')}) ORDER BY seq DESC`).bind(...seqs).all<Row>()).results : [];
+    } else {
+      rows = (await this.db
+        .prepare('SELECT * FROM records WHERE seq IN (SELECT MAX(seq) FROM records WHERE kind=? GROUP BY entity_id) ORDER BY seq DESC LIMIT ?')
+        .bind(kind, limit)
+        .all<Row>()).results;
+    }
+    const combined=[...rows.map(decode),...this.pending.filter(r=>r.kind===kind)];return [...new Map(combined.map(r=>[r.entityId,r])).values()].sort((a,b)=>b.realAt-a.realAt).slice(0,limit);
   }
   async entity(id: string) {
     const buffered=[...this.pending].reverse().find(r=>r.entityId===id||r.id===id);if(buffered)return buffered;
@@ -260,6 +271,10 @@ export class Store {
    */
   async reconcileOrphans(now: number, olderThanMs = 10 * 60000) {
     const cut = now - olderThanMs;
+    // Cheap probe first (partial index calls_open): almost always nothing to settle, and the full
+    // statements below scanned the whole table on every decision (30/11: D1 daily read limit hit).
+    const open = await this.db.prepare('SELECT 1 FROM calls WHERE actual_tokens IS NULL AND at<? LIMIT 1').bind(cut).first();
+    if (!open) return;
     await this.db.batch([
       this.db.prepare('UPDATE budgets SET tokens=tokens+COALESCE((SELECT SUM(reserved_tokens) FROM calls c WHERE c.day=budgets.day AND c.model=budgets.model AND c.actual_tokens IS NULL AND c.at<?),0) WHERE EXISTS(SELECT 1 FROM calls c WHERE c.day=budgets.day AND c.model=budgets.model AND c.actual_tokens IS NULL AND c.at<?)').bind(cut, cut),
       this.db.prepare("UPDATE calls SET actual_tokens=reserved_tokens,status='orfa_conservadora' WHERE actual_tokens IS NULL AND at<?").bind(cut),
