@@ -19,7 +19,7 @@
   },
   {
     "type": "pesquisar",
-    "source": "wikipedia|wikipedia_en|wikidata|wikcionario|openlibrary|arxiv",
+    "source": "wikipedia|wikipedia_en|wikidata|wikcionario|wikisource|openlibrary|gutenberg|arxiv|crossref|europepmc|doaj|arte_aic|arte_met|commons|nasa_imagens|auto | null",
     "query": "string maxLength 160"
   },
   {
@@ -302,5 +302,128 @@
     "type": "tocar",
     "artifactId": "string maxLength 160",
     "objectId": "string maxLength 160"
+  },
+  {
+    "type": "ler",
+    "documento": "string maxLength 300",
+    "secao": "integer min 0 max 999 | null"
+  },
+  {
+    "type": "anotar",
+    "documento": "string maxLength 300",
+    "secao": "integer min 0 max 999 | null",
+    "tipo": "trecho|resumo|interpretacao|pergunta|ideia|contradicao|referencia|discordancia",
+    "texto": "string maxLength 1200"
+  },
+  {
+    "type": "pergunta",
+    "acao": "abrir|responder|abandonar",
+    "id": "string maxLength 160",
+    "texto": "string maxLength 300 | null",
+    "resposta": "string maxLength 1200 | null"
+  },
+  {
+    "type": "biblioteca",
+    "acao": "guardar|colecao|concluir|abandonar|retomar|recomendar",
+    "documento": "string maxLength 300",
+    "colecao": "string maxLength 60 | null",
+    "nota": "string maxLength 400 | null"
+  },
+  {
+    "type": "atualidades",
+    "fonte": "nasa_noticias|eso|agencia_brasil|sciencedaily|phys | null",
+    "tema": "string maxLength 120 | null"
+  },
+  {
+    "type": "consultar",
+    "topico": "fontes|lugares|materiais|componentes|inventario|receitas|biblioteca|ferramentas"
+  },
+  {
+    "type": "viajar",
+    "destino": "casa|floresta|lago|campos|oficina|biblioteca|observatorio|museu"
+  },
+  {
+    "type": "explorar",
+    "local": "string maxLength 60 | null"
+  },
+  {
+    "type": "coletar",
+    "recurso": "string maxLength 60",
+    "quantidade": "integer min 1 max 6"
+  },
+  {
+    "type": "preparar",
+    "receita": "string maxLength 40",
+    "vezes": "integer min 1 max 4"
+  },
+  {
+    "type": "inventar",
+    "acao": "projetar|construir|testar|usar|desmontar|abandonar",
+    "id": "string",
+    "projeto": {
+      "UM_DESTES_OBJETOS (escolha exatamente um; o valor é um objeto, nunca uma lista)": [
+        {
+          "nome": "string maxLength 80",
+          "finalidade": "string maxLength 240",
+          "componentes": {
+            "LISTA_DE": {
+              "id": "string",
+              "tipo": "base|estrutura|prateleira|recipiente|reservatorio|tubo|saida|eixo|roda|engrenagem|alavanca|apoio|corda|caixa_ressonancia|sino|luz|lente|interruptor|decoracao",
+              "material": "string maxLength 40",
+              "tamanho": "integer min 1 max 4",
+              "dentes": "integer min 4 max 64 | null",
+              "alvo": "string maxLength 60 | null",
+              "cor": "string | null"
+            },
+            "maxItens": 16
+          },
+          "conexoes": {
+            "LISTA_DE": {
+              "de": "string",
+              "para": "string",
+              "tipo": "fixa|eixo|tubo|apoio|tensionada"
+            },
+            "maxItens": 32
+          }
+        },
+        "null"
+      ]
+    },
+    "alvo": "string maxLength 60 | null"
+  },
+  {
+    "type": "cozinhar",
+    "nome": "string maxLength 80",
+    "ingredientes": {
+      "LISTA_DE": {
+        "item": "galho|madeira|pedra|pedra_lisa|argila|junco|cipo|folha|resina|concha|flor_amarela|flor_azul|flor_vermelha|pigmento_amarelo|pigmento_azul|pigmento_vermelho|vidro|metal|arame|papel|tecido|lamparina|musgo_luminoso|semente|morango|tomate|cenoura|alface|lavanda|girassol|cogumelo|amora|mel|hortela|farinha|sal",
+        "quantidade": "integer min 1 max 4"
+      },
+      "maxItens": 6
+    }
+  },
+  {
+    "type": "aspiracao",
+    "acao": "declarar|revisar|abandonar",
+    "id": "string maxLength 160",
+    "texto": "string maxLength 400 | null",
+    "evidence": {
+      "LISTA_DE": "string maxLength 100",
+      "maxItens": 8
+    }
+  },
+  {
+    "type": "significado",
+    "alvo": "string maxLength 160",
+    "texto": "string maxLength 400",
+    "evidence": {
+      "LISTA_DE": "string maxLength 100",
+      "maxItens": 8
+    }
+  },
+  {
+    "type": "compartilhar",
+    "alvo": "string maxLength 160",
+    "nota": "string maxLength 400 | null"
   }
 ]

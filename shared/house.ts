@@ -4,7 +4,9 @@
 // truth: positions, access, validity) and the renderer (which only draws what the state says).
 export type Point = { x: number; y: number };
 export type RoomId = 'quarto' | 'estudio' | 'banheiro' | 'sala' | 'cozinha' | 'jardim';
-export type HouseObject = Point & { id: string; label: string; kind: string; color: string; artifactId?: string; w?: number; h?: number };
+export type HouseObject = Point & { id: string; label: string; kind: string; color: string; artifactId?: string; w?: number; h?: number;
+  /** Built by her (01/12): the invention it came from and what its simulation verified. */
+  inventionId?: string; offers?: string[]; glow?: number; reach?: number };
 
 export const GRID = { w: 20, h: 16 } as const;
 export const rooms: { id: RoomId; label: string; x0: number; y0: number; x1: number; y1: number; outdoor?: boolean }[] = [
@@ -90,13 +92,14 @@ export const kinds: Record<string, KindInfo> = {
   // Catalogue (only exists after a request is approved by the observer):
   telescopio: { label: 'Telescópio', purpose: 'Observar o céu virtual: lua, estrelas, chuvas de meteoros.', offers: ['observar'] },
   toca_discos: { label: 'Toca-discos', purpose: 'Tocar as próprias composições.', offers: ['tocar'], indoor: true },
+  invencao: { label: 'Invenção', purpose: 'Algo que ela projetou e construiu.', recolor: true },
   piano: { label: 'Teclado', purpose: 'Tocar as próprias composições.', w: 2, offers: ['tocar'], indoor: true, recolor: true },
   aquario: { label: 'Aquário decorativo', purpose: 'Contemplação (peixes decorativos, sem vida simulada).', offers: ['observar'], indoor: true },
   vitrine: { label: 'Vitrine de coleção', purpose: 'Expor obras e coleções.', offers: ['expor', 'observar'], indoor: true, recolor: true },
   cavalete: { label: 'Cavalete extra', purpose: 'Expor uma pintura em pé.', offers: ['expor'], indoor: true },
   estante_grande: { label: 'Estante grande', purpose: 'Mais espaço para livros e obras.', w: 2, offers: ['expor', 'observar'], indoor: true, recolor: true },
 };
-export const kindOf = (o: Pick<HouseObject, 'kind'>) => kinds[o.kind] ?? kinds.decoracao;
+export const kindOf = (o: Pick<HouseObject, 'kind'> & { offers?: string[] }): KindInfo => (o.kind === 'invencao' ? { ...kinds.invencao, offers: (o.offers ?? []) as KindInfo['offers'] } : kinds[o.kind] ?? kinds.decoracao);
 export const footprint = (o: HouseObject): Point[] => {
   const info = kindOf(o);
   if (info.mount) return [];
@@ -353,5 +356,7 @@ export const catalogueEntry = (id: string) => {
 
 /** Sunlight on a garden bed: shade from the tree (within 2.5 cells) halves it. Rule 2 of growth. */
 export function bedLight(bed: Point, objects: HouseObject[]) {
+  // A light she built reaches the bed: tree shade no longer limits it (01/12, inventions).
+  if (objects.some((o) => o.glow && Math.max(Math.abs(o.x - bed.x), Math.abs(o.y - bed.y)) <= o.glow)) return 1;
   return objects.some((o) => o.kind === 'arvore' && Math.hypot(o.x - bed.x, o.y - bed.y) <= 2.5) ? 0.5 : 1;
 }

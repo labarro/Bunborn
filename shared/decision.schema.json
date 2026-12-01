@@ -118,14 +118,31 @@
                 "const": "pesquisar"
               },
               "source": {
-                "type": "string",
-                "enum": [
-                  "wikipedia",
-                  "wikipedia_en",
-                  "wikidata",
-                  "wikcionario",
-                  "openlibrary",
-                  "arxiv"
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "wikipedia",
+                      "wikipedia_en",
+                      "wikidata",
+                      "wikcionario",
+                      "wikisource",
+                      "openlibrary",
+                      "gutenberg",
+                      "arxiv",
+                      "crossref",
+                      "europepmc",
+                      "doaj",
+                      "arte_aic",
+                      "arte_met",
+                      "commons",
+                      "nasa_imagens",
+                      "auto"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
                 ]
               },
               "query": {
@@ -134,7 +151,6 @@
             },
             "required": [
               "type",
-              "source",
               "query"
             ],
             "additionalProperties": false
@@ -1268,6 +1284,690 @@
               "type",
               "artifactId",
               "objectId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "ler"
+              },
+              "documento": {
+                "type": "string"
+              },
+              "secao": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "documento",
+              "secao"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "anotar"
+              },
+              "documento": {
+                "type": "string"
+              },
+              "secao": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "tipo": {
+                "type": "string",
+                "enum": [
+                  "trecho",
+                  "resumo",
+                  "interpretacao",
+                  "pergunta",
+                  "ideia",
+                  "contradicao",
+                  "referencia",
+                  "discordancia"
+                ]
+              },
+              "texto": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "documento",
+              "secao",
+              "tipo",
+              "texto"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "pergunta"
+              },
+              "acao": {
+                "type": "string",
+                "enum": [
+                  "abrir",
+                  "responder",
+                  "abandonar"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "texto": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "resposta": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "acao",
+              "id",
+              "texto",
+              "resposta"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "biblioteca"
+              },
+              "acao": {
+                "type": "string",
+                "enum": [
+                  "guardar",
+                  "colecao",
+                  "concluir",
+                  "abandonar",
+                  "retomar",
+                  "recomendar"
+                ]
+              },
+              "documento": {
+                "type": "string"
+              },
+              "colecao": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "nota": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "acao",
+              "documento",
+              "colecao",
+              "nota"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "atualidades"
+              },
+              "fonte": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "nasa_noticias",
+                      "eso",
+                      "agencia_brasil",
+                      "sciencedaily",
+                      "phys"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "tema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "fonte",
+              "tema"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "consultar"
+              },
+              "topico": {
+                "type": "string",
+                "enum": [
+                  "fontes",
+                  "lugares",
+                  "materiais",
+                  "componentes",
+                  "inventario",
+                  "receitas",
+                  "biblioteca",
+                  "ferramentas"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "topico"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "viajar"
+              },
+              "destino": {
+                "type": "string",
+                "enum": [
+                  "casa",
+                  "floresta",
+                  "lago",
+                  "campos",
+                  "oficina",
+                  "biblioteca",
+                  "observatorio",
+                  "museu"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "destino"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "explorar"
+              },
+              "local": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "local"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "coletar"
+              },
+              "recurso": {
+                "type": "string"
+              },
+              "quantidade": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "type",
+              "recurso",
+              "quantidade"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "preparar"
+              },
+              "receita": {
+                "type": "string"
+              },
+              "vezes": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "type",
+              "receita",
+              "vezes"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "inventar"
+              },
+              "acao": {
+                "type": "string",
+                "enum": [
+                  "projetar",
+                  "construir",
+                  "testar",
+                  "usar",
+                  "desmontar",
+                  "abandonar"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "projeto": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "nome": {
+                        "type": "string"
+                      },
+                      "finalidade": {
+                        "type": "string"
+                      },
+                      "componentes": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "base",
+                                "estrutura",
+                                "prateleira",
+                                "recipiente",
+                                "reservatorio",
+                                "tubo",
+                                "saida",
+                                "eixo",
+                                "roda",
+                                "engrenagem",
+                                "alavanca",
+                                "apoio",
+                                "corda",
+                                "caixa_ressonancia",
+                                "sino",
+                                "luz",
+                                "lente",
+                                "interruptor",
+                                "decoracao"
+                              ]
+                            },
+                            "material": {
+                              "type": "string"
+                            },
+                            "tamanho": {
+                              "type": "integer"
+                            },
+                            "dentes": {
+                              "anyOf": [
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "alvo": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "cor": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "tipo",
+                            "material",
+                            "tamanho"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "conexoes": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "de": {
+                              "type": "string"
+                            },
+                            "para": {
+                              "type": "string"
+                            },
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "fixa",
+                                "eixo",
+                                "tubo",
+                                "apoio",
+                                "tensionada"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "de",
+                            "para",
+                            "tipo"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "nome",
+                      "finalidade",
+                      "componentes",
+                      "conexoes"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "alvo": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "acao",
+              "id",
+              "projeto",
+              "alvo"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "cozinhar"
+              },
+              "nome": {
+                "type": "string"
+              },
+              "ingredientes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "item": {
+                      "type": "string",
+                      "enum": [
+                        "galho",
+                        "madeira",
+                        "pedra",
+                        "pedra_lisa",
+                        "argila",
+                        "junco",
+                        "cipo",
+                        "folha",
+                        "resina",
+                        "concha",
+                        "flor_amarela",
+                        "flor_azul",
+                        "flor_vermelha",
+                        "pigmento_amarelo",
+                        "pigmento_azul",
+                        "pigmento_vermelho",
+                        "vidro",
+                        "metal",
+                        "arame",
+                        "papel",
+                        "tecido",
+                        "lamparina",
+                        "musgo_luminoso",
+                        "semente",
+                        "morango",
+                        "tomate",
+                        "cenoura",
+                        "alface",
+                        "lavanda",
+                        "girassol",
+                        "cogumelo",
+                        "amora",
+                        "mel",
+                        "hortela",
+                        "farinha",
+                        "sal"
+                      ]
+                    },
+                    "quantidade": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "item",
+                    "quantidade"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "type",
+              "nome",
+              "ingredientes"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "aspiracao"
+              },
+              "acao": {
+                "type": "string",
+                "enum": [
+                  "declarar",
+                  "revisar",
+                  "abandonar"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "texto": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "type",
+              "acao",
+              "id",
+              "texto",
+              "evidence"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "significado"
+              },
+              "alvo": {
+                "type": "string"
+              },
+              "texto": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "type",
+              "alvo",
+              "texto",
+              "evidence"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "compartilhar"
+              },
+              "alvo": {
+                "type": "string"
+              },
+              "nota": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "alvo",
+              "nota"
             ],
             "additionalProperties": false
           }

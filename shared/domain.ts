@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { GRID, approach as houseApproach, defaultPosition, houseObjects, pathfind as housePathfind, rooms, validLayout as houseValidLayout, type HouseObject, type RoomId } from './house.ts';
 import { species, type Plot } from './world.ts';
+import { regionIds, type WorldState } from './regions.ts';
+import { inventionSpecSchema } from './inventions.ts';
+import { materialIds } from './materials.ts';
 export const categories = [
   'episodica',
   'semantica',
@@ -87,7 +90,9 @@ const pixelsSchema = z
   })
   .strict();
 export const artifactSchema = z.discriminatedUnion('format', [...creatableArtifactSchema.options, pixelsSchema]);
-export const researchSources = ['wikipedia', 'wikipedia_en', 'wikidata', 'wikcionario', 'openlibrary', 'arxiv'] as const;
+export const researchSources = ['wikipedia', 'wikipedia_en', 'wikidata', 'wikcionario', 'wikisource', 'openlibrary', 'gutenberg', 'arxiv', 'crossref', 'europepmc', 'doaj', 'arte_aic', 'arte_met', 'commons', 'nasa_imagens'] as const;
+export const newsFeeds = ['nasa_noticias', 'eso', 'agencia_brasil', 'sciencedaily', 'phys'] as const;
+const doc = z.string().min(3).max(300);
 export const actionSchema = z.discriminatedUnion('type', [
   z.object({type:z.literal('interromper'),reason:short}).strict(),
   z.object({ type: z.literal('ler_obra'), id: short }).strict(),
@@ -112,7 +117,8 @@ export const actionSchema = z.discriminatedUnion('type', [
   z
     .object({
       type: z.literal('pesquisar'),
-      source: z.enum(researchSources),
+      // Optional (01/12): without a source the engine picks one or two from the words of the question.
+      source: z.enum([...researchSources, 'auto']).nullable().optional(),
       query: short,
     })
     .strict(),
@@ -212,6 +218,27 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('jardim'), acao: z.enum(['plantar', 'regar', 'colher']), canteiro: short, especie: z.enum(Object.keys(species) as [string, ...string[]]).nullable() }).strict(),
   z.object({ type: z.literal('catalogo'), categoria: z.string().max(40).nullable() }).strict(),
   z.object({ type: z.literal('tocar'), artifactId: short, objectId: short }).strict(),
+  // ── A World Beyond (01/12) ──
+  // Reading real documents in sections (a document id from a result, or its link), notes, open questions, her library.
+  z.object({ type: z.literal('ler'), documento: doc, secao: z.number().int().min(0).max(999).nullable() }).strict(),
+  z.object({ type: z.literal('anotar'), documento: doc, secao: z.number().int().min(0).max(999).nullable(), tipo: z.enum(['trecho', 'resumo', 'interpretacao', 'pergunta', 'ideia', 'contradicao', 'referencia', 'discordancia']), texto: z.string().min(1).max(1200) }).strict(),
+  z.object({ type: z.literal('pergunta'), acao: z.enum(['abrir', 'responder', 'abandonar']), id: short, texto: z.string().max(300).nullable(), resposta: z.string().max(1200).nullable() }).strict(),
+  z.object({ type: z.literal('biblioteca'), acao: z.enum(['guardar', 'colecao', 'concluir', 'abandonar', 'retomar', 'recomendar']), documento: doc, colecao: z.string().max(60).nullable(), nota: z.string().max(400).nullable() }).strict(),
+  z.object({ type: z.literal('atualidades'), fonte: z.enum(newsFeeds).nullable(), tema: z.string().max(120).nullable() }).strict(),
+  // What exists, on demand (the catalogue is not sent every cycle).
+  z.object({ type: z.literal('consultar'), topico: z.enum(['fontes', 'lugares', 'materiais', 'componentes', 'inventario', 'receitas', 'biblioteca', 'ferramentas']) }).strict(),
+  // The world outside: walking to another region, exploring a spot, collecting what is there.
+  z.object({ type: z.literal('viajar'), destino: z.enum(regionIds as [string, ...string[]]) }).strict(),
+  z.object({ type: z.literal('explorar'), local: z.string().max(60).nullable() }).strict(),
+  z.object({ type: z.literal('coletar'), recurso: z.string().max(60), quantidade: z.number().int().min(1).max(6) }).strict(),
+  // Workshop: turn materials into others; design, build, test, use, take apart an invention.
+  z.object({ type: z.literal('preparar'), receita: z.string().max(40), vezes: z.number().int().min(1).max(4) }).strict(),
+  z.object({ type: z.literal('inventar'), acao: z.enum(['projetar', 'construir', 'testar', 'usar', 'desmontar', 'abandonar']), id: z.string().regex(/^[a-z0-9_]{1,40}$/), projeto: inventionSpecSchema.nullable(), alvo: z.string().max(60).nullable() }).strict(),
+  z.object({ type: z.literal('cozinhar'), nome: z.string().min(1).max(80), ingredientes: z.array(z.object({ item: z.enum(materialIds as [string, ...string[]]), quantidade: z.number().int().min(1).max(4) }).strict()).min(1).max(6) }).strict(),
+  // Personal direction and meaning, only when she wants: aspirations, what an object means to her, what she shows visitors.
+  z.object({ type: z.literal('aspiracao'), acao: z.enum(['declarar', 'revisar', 'abandonar']), id: short, texto: z.string().max(400).nullable(), evidence: z.array(z.string().max(100)).max(8) }).strict(),
+  z.object({ type: z.literal('significado'), alvo: short, texto: z.string().min(1).max(400), evidence }).strict(),
+  z.object({ type: z.literal('compartilhar'), alvo: short, nota: z.string().max(400).nullable() }).strict(),
 ]);
 export const decisionSchema = z
   .object({
@@ -328,6 +355,7 @@ export type State = {
   position: Point;
   objects: HabitatObject[];
   house?: HouseState;
+  world?: WorldState;
   complexNext: boolean;
   lastConsolidation: number;
   working: string[];
@@ -465,7 +493,7 @@ export function reconcile(input: State, now: number): { state: State; gap: boole
   // frustration fades with time, satisfaction returns to a baseline and drops while needs are
   // critical, motivation follows energy, health and satisfaction. Choices stay with the creature.
   const m = s.motives;
-  const engaged = (over.pesquisar ?? 0) + (over.criar ?? 0) + (over.diario ?? 0);
+  const engaged = (over.pesquisar ?? 0) + (over.criar ?? 0) + (over.diario ?? 0) + (over.ler ?? 0) + (over.explorar ?? 0) + (over.construir ?? 0) + (over.oficina ?? 0) + (over.cozinhar ?? 0);
   const passiveH = (over.observar ?? 0) + (over.descansar ?? 0) + (over.organizar ?? 0);
   const careH = (over.comer ?? 0) + (over.beber ?? 0) + (over.higiene ?? 0);
   const idleH = Math.max(0, awakeH - engaged - passiveH - careH);
@@ -474,8 +502,8 @@ export function reconcile(input: State, now: number): { state: State; gap: boole
   m.tedio = clamp(m.tedio + idleH * 4 + (passiveH + careH) * 1.5 - engaged * 12);
   m.frustracao = clamp(m.frustracao - hours * 3);
   // Discovering feeds curiosity and creating feeds creativity; without them both settle back slowly.
-  const researchH = over.pesquisar ?? 0;
-  const creativeH = (over.criar ?? 0) + (over.diario ?? 0);
+  const researchH = (over.pesquisar ?? 0) + (over.ler ?? 0) + (over.explorar ?? 0);
+  const creativeH = (over.criar ?? 0) + (over.diario ?? 0) + (over.construir ?? 0) + (over.cozinhar ?? 0);
   m.curiosidade = clamp(m.curiosidade + researchH * 8 + (55 - m.curiosidade) * Math.min(1, Math.max(0, awakeH - researchH) * 0.02));
   m.criatividade = clamp(m.criatividade + creativeH * 10 + researchH * 3 + (40 - m.criatividade) * Math.min(1, Math.max(0, awakeH - creativeH - researchH) * 0.02));
   const critical = (n.fome >= 90 ? 1 : 0) + (n.sede >= 90 ? 1 : 0) + (n.sono >= 95 ? 1 : 0);

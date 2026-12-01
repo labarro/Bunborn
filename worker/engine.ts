@@ -29,7 +29,9 @@ import { CognitiveError, GeminiProvider, type CognitionProvider, type Env } from
 import { RoutedProvider, type RouteRecord } from './ai/cognition';
 import { categorize, creativeSignals, PAINTER } from './ai/router';
 import type { Category } from '../shared/ai-catalog';
-import { research } from './research';
+import { search as researchSearch } from './knowledge';
+import { applyBeyond, beyondTypes, homeOnly, awayError, regionOf, worldOf, placeContext, sensesContext, arrive, careAway, eat } from './beyond';
+import { regions } from '../shared/regions';
 import { entry, Store, ToolError } from './store';
 const targetFor: Record<string, string> = {
   comer: 'comida',
@@ -129,7 +131,7 @@ async function applyAction(
   // demanding work, and involuntary sleep cannot be cut short while still exhausted.
   const n = s.needs;
   // Searching and remembering stay available in any bodily state: when unsure, the creature can look it up.
-  if (['criar', 'projeto', 'relacionar', 'mover', 'organizar', 'jardim', 'decorar', 'guardar'].includes(a.type === 'atividade' ? a.activity : a.type) && (n.energia <= 15 || n.sono >= 95 || n.fome >= 95 || n.sede >= 95))
+  if (['criar', 'projeto', 'relacionar', 'mover', 'organizar', 'jardim', 'decorar', 'guardar', 'explorar', 'coletar', 'inventar', 'preparar', 'cozinhar'].includes(a.type === 'atividade' ? a.activity : a.type) && (n.energia <= 15 || n.sono >= 95 || n.fome >= 95 || n.sede >= 95))
     throw new ToolError('corpo_sem_condicoes', { sente: feelings(s).body, note: 'o corpo está sem condições para isso agora' });
   if (a.type === 'interromper' && s.activity.involuntary && s.activity.until > s.virtualMinutes && n.sono > 60)
     throw new ToolError('sono_involuntario', { sente: feel('sono', n.sono), remainingVirtualMinutes: Math.round(s.activity.until - s.virtualMinutes), note: 'o corpo ainda não consegue acordar' });
@@ -139,8 +141,13 @@ async function applyAction(
   };
   let evidenceRecords:RecordEntry[]=[];
   if('evidence' in a){evidenceRecords=await store.resolveEvidence(a.evidence);a.evidence=evidenceRecords.map(r=>r.id);}
+  const away = regionOf(s) !== 'casa';
+  if (away && homeOnly.has(a.type)) throw awayError(s, a.type);
+  if (s.activity.kind === 'viajar' && s.activity.until > s.virtualMinutes && !['interromper', 'memoria', 'identidade', 'interesse', 'mensagem', 'recordar', 'aspiracao', 'pergunta', 'significado', 'consultar'].includes(a.type))
+    throw new ToolError('atividade_em_andamento', { current: 'viajar', remainingVirtualMinutes: Math.round(s.activity.until - s.virtualMinutes), note: 'você ainda está a caminho' });
+  if (beyondTypes.has(a.type)) { await applyBeyond(a, { s, store, now, fetcher, record, start }); return; }
   switch (a.type) {
-    case 'interromper':{record('atividade_interrompida',a.reason,{activity:s.activity,queue:s.queue??[]});s.queue=[];s.activity={kind:'observar',until:s.virtualMinutes,target:'descanso',intention:s.activity.intention};break;}
+    case 'interromper':{if(s.activity.kind==='viajar'&&s.world?.travel){record('viagem',`Desistiu de ir a ${regions[s.world.travel.to].label} e voltou para ${regions[s.world.travel.from].label}.`,{from:s.world.travel.to,to:s.world.travel.from,desistiu:true});s.world.travel=undefined;}record('atividade_interrompida',a.reason,{activity:s.activity,queue:s.queue??[]});s.queue=[];s.activity={kind:'observar',until:s.virtualMinutes,target:'descanso',intention:s.activity.intention};break;}
     case 'ler_obra': {
       const work = await existingEntity(store, 'artefato', a.id);
       if (work?.kind !== 'artefato') throw new Error('obra_inexistente');
@@ -183,6 +190,17 @@ async function applyAction(
         throw new ToolError(rule[1], { sente: feel(rule[0], s.needs[rule[0]]), note: 'o corpo ' + rule[2] });
       if (a.activity === 'higiene' && s.needs.higiene > physiology.needToStart.higiene)
         throw new ToolError('ja_limpa', { sente: feel('higiene', s.needs.higiene), note: 'já está limpa' });
+      const dishChoice = a.activity === 'comer' && (away || worldOf(s).pratos?.some((p) => p.id === a.objectId)) ? careAway(s, 'comer', a.objectId) : null;
+      if (away || dishChoice?.dish) {
+        const choice = dishChoice ?? careAway(s, a.activity, a.objectId);
+        if (s.activity.until > s.virtualMinutes && !['observar', 'descansar', 'organizar', 'diario', 'explorar', 'coletar'].includes(s.activity.kind)) throw new ToolError('atividade_em_andamento', { current: s.activity.kind, note: 'termine ou interrompa ' + s.activity.kind + ' antes' });
+        const felt = a.activity === 'comer' ? eat(s, choice) : null;
+        s.activity = { kind: a.activity, until: s.virtualMinutes + a.minutes, target: choice.target || 'comida', intention: s.activity.intention, startNeeds: bodySnapshot(s.needs, s.motives) };
+        s.queue = [];
+        record('atividade', `Atividade iniciada: ${a.activity}${away ? ' (' + regions[regionOf(s)].label + ')' : ''}.`, { activity: s.activity, status: 'iniciada', ...(felt ? { sabor: felt } : {}) });
+        if (felt) record('percepcao', `Comeu ${felt}.`, { activity: 'comer', paladar: felt }, { origin: 'simulacao_deterministica', category: 'episodica', importance: 0.35 });
+        break;
+      }
       const place = a.objectId ? placeFor(s, a.activity, a.objectId) : undefined;
       if (a.activity === 'observar') {
         // Looking again at a room she already knows, unchanged, shows nothing new: the body refuses and says why.
@@ -204,17 +222,19 @@ async function applyAction(
       break;
     }
     case 'pesquisar': {
-      start('pesquisar', 30);
+      if (away && regionOf(s) !== 'biblioteca') throw awayError(s, 'pesquisar (o terminal)');
+      const source = a.source ?? 'auto';
       const cached = (await store.latest('pesquisa', 40)).find(
-        (r) => r.data.query === a.query && r.data.source === a.source && now - r.realAt < 86400000,
+        (r) => r.data.query === a.query && (r.data.source === source || r.data.requested === source) && now - r.realAt < 86400000,
       );
-      const results = cached
-        ? (cached.data.results as Awaited<ReturnType<typeof research>>)
-        : await research(a.source, a.query, now, fetcher);
+      const found = cached ? null : await researchSearch(source, a.query, now, fetcher);
+      if (found && !found.results.length && found.failed.length) throw new ToolError('fonte_indisponivel', { falhas: found.failed, note: 'a fonte não respondeu agora; pode tentar de novo depois ou usar outra' });
+      const results = cached ? (cached.data.results as { title: string; excerpt: string; url: string }[]) : found!.results;
+      if (away) { s.activity = { kind: 'pesquisar', until: s.virtualMinutes + 30, target: 'biblioteca:mesa_estudo', intention: s.activity.intention, startNeeds: bodySnapshot(s.needs, s.motives) }; s.queue = []; } else start('pesquisar', 30);
       const r = record(
         'pesquisa',
         `Consulta ${cached ? 'ao cache' : 'externa'}: ${a.query}. ${results.length} resultado(s).`,
-        { query: a.query, source: a.source, results, cached: !!cached, originalId: cached?.id },
+        { query: a.query, source: cached ? cached.data.source : found!.used.join('+'), requested: source, results, cached: !!cached, originalId: cached?.id, ...(found?.failed.length ? { failed: found.failed } : {}) },
       );
       record(
         'memoria',
@@ -238,7 +258,7 @@ async function applyAction(
       const repeated = repeatedDiary(a.content, await store.latest('diario', 6));
       if (repeated)
         throw new ToolError('diario_repetido', { similarTo: repeated.content.slice(0, 200), writtenAt: new Date(repeated.realAt).toISOString(), note: 'você já escreveu quase o mesmo no diário' });
-      start('diario', 20);
+      if (away) { s.activity = { kind: 'diario', until: s.virtualMinutes + 20, target: regionOf(s) + ':caderno', intention: s.activity.intention, startNeeds: bodySnapshot(s.needs, s.motives) }; s.queue = []; } else start('diario', 20);
       record('diario', a.content, { echo: diaryEcho(a.content, await store.latest('diario', 12)) });
       s.motives.tedio = clamp(s.motives.tedio - 5);
       s.motives.criatividade = clamp(s.motives.criatividade + 3);
@@ -566,7 +586,11 @@ async function applyAction(
         const g = growth(plot, s.virtualMinutes, bedLight(bed, s.objects));
         if (g.stage < 4) throw new ToolError('ainda_nao_pronta', { canteiro: bed.id, estagio: stageLabel[g.stage], note: 'a planta ainda não está pronta' });
         delete garden[bed.id];
-        record('jardim', `Colheu ${species[plot.species].label} do ${bed.label}.`, { canteiro: bed.id, especie: plot.species, acao: 'colher' });
+        // The harvest is kept (01/12): ingredients for cooking, and seeds.
+        const w = worldOf(s);
+        w.materials[plot.species] = (w.materials[plot.species] ?? 0) + 3;
+        w.materials.semente = (w.materials.semente ?? 0) + 1;
+        record('jardim', `Colheu ${species[plot.species].label} do ${bed.label} (guardou 3 e algumas sementes).`, { canteiro: bed.id, especie: plot.species, acao: 'colher', guardou: { [plot.species]: 3, semente: 1 } });
       }
       s.house.garden = garden;
       start('jardinar', 20, bed.id);
@@ -614,6 +638,10 @@ export async function tick(
     records.push(...perceiveWorld(original, s, await store.latest('ambiente', 30)));
     for (const event of events) records.push(bodyEvent(s, event));
     for(const activity of completed){records.push(entry(s,'atividade_concluida',`Atividade concluída: ${activity.kind}.`,{activity},{virtualAt:activity.until,origin:'simulacao_deterministica'}));const felt=perception(s,activity);if(felt)records.push(felt);}
+    const arrived = arrive(s);
+    if (arrived) records.push(arrived);
+    const slept = completed.find((x) => x.kind === 'dormir');
+    if (slept) { const d = await dream(s, store, slept); if (d) records.push(d); }
     if (gap && !frozen.frozenMinutes)
       records.push(
         entry(
@@ -1083,7 +1111,7 @@ export function perceiveWorld(before: State, s: State, already: RecordEntry[]): 
     const t = Math.max(e.start, before.virtualMinutes);
     const act = activityAt(t);
     const target = s.objects.find((o) => o.id === act.target);
-    const how = perceives(e, { awake: act.kind !== 'dormir', outdoors: roomAt(s.position).outdoor === true, lookingOut: act.kind === 'observar' && !!target && (outsideKinds.includes(target.kind) || roomAt(target).outdoor === true), night: false });
+    const how = perceives(e, { awake: act.kind !== 'dormir', outdoors: (s.world?.region && s.world.region !== 'casa') ? regions[s.world.region as keyof typeof regions]?.kind === 'natureza' : roomAt(s.position).outdoor === true, lookingOut: act.kind === 'observar' && !!target && (outsideKinds.includes(target.kind) || roomAt(target).outdoor === true), night: false });
     if (!how) continue;
     out.push(entry(s, 'ambiente', `${how[0].toUpperCase()}${how.slice(1)}: ${e.label}.`, { eventId: e.id, event: e.kind, how, where: e.where, rare: !!e.rare }, { origin: 'simulacao_deterministica', category: 'episodica', importance: e.rare ? 0.6 : 0.3, virtualAt: Math.round(t) }));
   }
@@ -1113,13 +1141,36 @@ function learningContext(s: State, skills: RecordEntry[], procedures: RecordEntr
   if (active.length) out.experiments = active.slice(0, 2).map((r) => ({ entityId: r.entityId, pergunta: r.data.pergunta, hipotese: r.data.hipotese, variavel: r.data.variavel, grupos: r.data.grupos, ultimaMedicao: (r.data.medicoes as unknown[] | undefined)?.at(-1), medicoes: (r.data.medicoes as unknown[] | undefined)?.length ?? 0 }));
   return out;
 }
+/**
+ * Occasional dream after a sleep (01/12): fragments of things she really met — discoveries, readings,
+ * works, the garden — recombined by a deterministic rule. Recorded as kind "sonho": imagined, never
+ * lived, never evidence of anything; no AI call.
+ */
+async function dream(s: State, store: Store, slept: State['activity']): Promise<RecordEntry | null> {
+  const seed = Math.floor(slept.until);
+  const h = (n: number) => { let x = Math.imul(seed ^ (n * 0x9e3779b1), 0x85ebca6b) >>> 0; x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35) >>> 0; return (x ^ (x >>> 16)) >>> 0; };
+  if (h(1) % 3 !== 0) return null; // about one sleep in three
+  const [found, read, works] = await Promise.all([store.latest('descoberta', 8), store.latest('leitura', 8), store.latest('artefato', 8)]);
+  const pieces = [
+    ...found.map((r) => String(r.content).replace(/^(Encontrou|Viu de novo) /, '').replace(/\.$/, '')),
+    ...read.filter((r) => r.data.titulo).map((r) => `as páginas de ${r.data.titulo}`),
+    ...works.map((r) => `a obra "${r.content}"`),
+    ...Object.values(s.house?.garden ?? {}).map((p) => `${species[p.species]?.label ?? p.species} do jardim`),
+  ].filter(Boolean);
+  if (pieces.length < 2) return null;
+  const a = pieces[h(2) % pieces.length];
+  let b = pieces[h(3) % pieces.length];
+  if (b === a) b = pieces[(h(3) + 1) % pieces.length];
+  const ways = ['se misturava com', 'virava', 'estava dentro de', 'falava com', 'flutuava sobre'];
+  return entry(s, 'sonho', `Sonho (imaginado durante o sono; não aconteceu): ${a} ${ways[h(4) % ways.length]} ${b}.`, { fragments: [a, b], imagined: true }, { origin: 'simulacao_deterministica', category: 'afetiva', importance: 0.3, virtualAt: Math.round(slept.until) });
+}
 const ago = (now: number, at: number) => Math.max(0, Math.round((now - at) / 60000));
 const noteOf = (o: { result?: string; code?: string; detail?: unknown }) => {
   const d = o.detail as { note?: string } | undefined;
   return o.result === 'feita' ? (d?.note ? `feita (${d.note})` : 'feita') : `recusada (${d?.note ?? o.code ?? 'motivo não informado'})`;
 };
 /** Notable events she lived (not engine bookkeeping), newest first. */
-const eventKinds = ['conversa', 'artefato', 'habitat', 'jardim', 'musica', 'recurso', 'experimento', 'habilidade', 'procedimento', 'identidade', 'interesse', 'projeto', 'interrupcao', 'corpo', 'atividade_interrompida', 'relacao'];
+const eventKinds = ['conversa', 'artefato', 'habitat', 'jardim', 'musica', 'recurso', 'experimento', 'habilidade', 'procedimento', 'identidade', 'interesse', 'projeto', 'interrupcao', 'corpo', 'atividade_interrompida', 'relacao', 'descoberta', 'viagem', 'teste_invencao', 'receita', 'coleta', 'exploracao'];
 /**
  * Everything the creature perceives when deciding, built from persisted state only.
  * Order follows a lived moment: who she is → how she feels → where she is → what she was doing
@@ -1129,6 +1180,7 @@ const eventKinds = ['conversa', 'artefato', 'habitat', 'jardim', 'musica', 'recu
 export async function buildContext(env: Env, store: Store, s: State, now: number) {
   const inbox = await store.inbox();
   const [noticed, skills, procedures, experiments, relations] = await Promise.all([store.latest('ambiente', 3), store.latest('habilidade', 12), store.latest('procedimento', 16), store.latest('experimento', 8), store.latest('relacao', 16)]);
+  const [books, questions, aspirations, inventions, dreams] = await Promise.all([store.latest('livro', 6), store.latest('pergunta', 8), store.latest('aspiracao', 6), store.latest('invencao', 6), store.latest('sonho', 1)]);
   const [interests, projects, artifacts, recent, concepts, readings, researchRows, thread, diary, perceptionRows] = await Promise.all([
     store.latest('interesse', 12),
     store.latest('projeto', 10),
@@ -1190,8 +1242,10 @@ export async function buildContext(env: Env, store: Store, s: State, now: number
       activity: ongoing ? { ...situationOf(s.activity), remainingVirtualMinutes: Math.round(s.activity.until - s.virtualMinutes) } : null,
       queue: (s.queue ?? []).map(situationOf),
       lastCompleted: s.lastCompleted ? situationOf(s.lastCompleted) : null,
-      ...houseContext(s),
+      ...(regionOf(s) === 'casa' ? houseContext(s) : { room: null, home: 'longe (viajar casa)' }),
     },
+    place: placeContext(s),
+    senses: sensesContext(s),
     world: worldContext(s, lastIntent?.virtualAt, noticed, now),
     // Continuity of thought: her last decisions and what happened to each action.
     thread: thread.map((r) => ({
@@ -1207,7 +1261,12 @@ export async function buildContext(env: Env, store: Store, s: State, now: number
       concepts: [...new Map(concepts.filter((r) => !r.data.researchId).map((r) => [r.entityId, { entityId: r.entityId, nome: r.content, descricao: String(r.data.descricao ?? '').slice(0, 160) || undefined }])).values()].slice(0, 10),
       ...(relations.length ? { relations: [...new Map(relations.map((r) => [r.entityId, { de: r.data.from, para: r.data.to, relacao: r.content, status: r.data.status }])).values()].slice(0, 10) } : {}),
       ...learningContext(s, skills, procedures, experiments),
+      ...(books.length ? { reading: books.filter((b) => b.data.status !== 'abandonado').slice(0, 3).map((b) => ({ documento: b.data.documento, titulo: b.content, status: b.data.status, secao: Number(b.data.position) + 1, de: b.data.total, colecao: b.data.colecao ?? undefined })) } : {}),
+      ...(questions.some((q) => q.data.status === 'aberta') ? { openQuestions: questions.filter((q) => q.data.status === 'aberta').slice(0, 4).map((q) => ({ id: q.entityId.replace(/^pergunta:/, ''), pergunta: q.content })) } : {}),
     },
+    ...(aspirations.some((x) => x.data.status === 'ativa') ? { aspirations: aspirations.filter((x) => x.data.status === 'ativa').slice(0, 3).map((x) => ({ id: x.entityId.replace(/^aspiracao:/, ''), texto: x.content })) } : {}),
+    ...(inventions.some((x) => !['abandonada', 'desmontada'].includes(String(x.data.status))) ? { inventions: inventions.filter((x) => !['abandonada', 'desmontada'].includes(String(x.data.status))).slice(0, 3).map((x) => { const sim = x.data.sim as { valid: boolean; works: string[]; problems: string[]; concept: string[] }; const spec = x.data.spec as { componentes: unknown[] }; return { id: x.entityId.replace(/^invencao:/, ''), nome: x.content, status: x.data.status, construidos: `${x.data.built ?? 0}/${spec.componentes.length}`, funciona: sim.works, problemas: sim.problems.slice(0, 3), naoFunciona: sim.concept.slice(0, 3) }; }) } : {}),
+    ...(dreams[0] && dreams[0].realAt > (s.lastDecisionAt ?? 0) ? { lastDream: { id: dreams[0].id, content: dreams[0].content } } : {}),
     memories: memories.map((r) => ({ id: r.id, category: r.category, content: r.content.slice(0, 320), confidence: r.confidence, status: r.data.status, evidence: r.associations.slice(0, 4) })),
     events: recent.filter((r) => eventKinds.includes(r.kind)).slice(0, 6).map((r) => ({ id: r.id, kind: r.kind, content: r.content.slice(0, 240), agoRealMinutes: ago(now, r.realAt) })),
     inbox,

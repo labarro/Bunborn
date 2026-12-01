@@ -1,0 +1,354 @@
+{
+ "at": "2026-12-01T01:04:14.728Z",
+ "sources": {
+  "wikipedia": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 314,
+   "first": {
+    "title": "Arco-íris",
+    "url": "https://pt.wikipedia.org/?curid=39651",
+    "doc": "wikipedia:39651",
+    "license": "CC BY-SA 4.0",
+    "excerpt": "Um arco-íris, também chamado popularmente de arco-da-velha, é um fenômeno óptico causado pela refração, pela reflexão in"
+   }
+  },
+  "wikipedia_en": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 295,
+   "first": {
+    "title": "Rainbow",
+    "url": "https://en.wikipedia.org/?curid=3871014",
+    "doc": "wikipedia_en:3871014",
+    "license": "CC BY-SA 4.0",
+    "excerpt": "A rainbow is an optical phenomenon caused by refraction, internal reflection and dispersion of light in water droplets r"
+   }
+  },
+  "wikidata": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 270,
+   "first": {
+    "title": "Machado de Assis",
+    "url": "https://www.wikidata.org/wiki/Q311145",
+    "license": "CC0",
+    "excerpt": "escritor brasileiro (1839–1908)"
+   }
+  },
+  "wikcionario": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 239,
+   "first": {
+    "title": "saudade",
+    "url": "https://pt.wiktionary.org/?curid=5817",
+    "doc": "wikcionario:5817",
+    "license": "CC BY-SA 4.0",
+    "excerpt": "Sem resumo disponível."
+   }
+  },
+  "wikisource": {
+   "ok": true,
+   "n": 1,
+   "failed": [],
+   "ms": 225,
+   "first": {
+    "title": "O Alienista",
+    "url": "https://pt.wikisource.org/wiki/O_Alienista",
+    "doc": "wikisource:O Alienista",
+    "license": "domínio público / CC BY-SA",
+    "excerpt": "Papeis Avulsos por Machado de Assis O Alienista, Capítulo VI — A Rebelião 2583Papeis Avulsos — O Alienista, Capítulo VI "
+   }
+  },
+  "openlibrary": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 815,
+   "first": {
+    "title": "Dom Casmurro",
+    "url": "https://openlibrary.org/works/OL1003040W",
+    "license": "dados abertos",
+    "excerpt": "Autoria: Machado de Assis. Primeira publicação: 1899. Assuntos: Religious, Fiction, Reminiscing in old age, Adultery, Au"
+   }
+  },
+  "gutenberg": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 63,
+   "first": {
+    "title": "A Tale of Two Cities",
+    "url": "https://www.gutenberg.org/ebooks/98",
+    "doc": "gutenberg:98",
+    "license": "domínio público nos EUA",
+    "excerpt": "Autoria: Dickens, Charles. Idioma: en. Assuntos: British -- France -- Paris -- Fiction; Executions and executioners -- F"
+   }
+  },
+  "arxiv": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 140,
+   "first": {
+    "title": "Topological Control of Chirality and Spin with Structured Light",
+    "url": "https://arxiv.org/abs/2508.08733v3",
+    "doc": "arxiv:2508.08733v3",
+    "license": "resumos com licença do autor",
+    "excerpt": "Structured light beams with engineered topological properties offer a powerful means to control spin angular momentum (S"
+   }
+  },
+  "crossref": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 568,
+   "first": {
+    "title": "Beyond the (visible) rainbow",
+    "url": "https://doi.org/10.1364/on.14.11.000022",
+    "license": "metadados abertos",
+    "excerpt": "Sem resumo disponível (publicado em Optics News)."
+   }
+  },
+  "europepmc": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 8329,
+   "first": {
+    "title": "Prefrontal cortical ripples mediate top-down suppression of hippocampal reactivation during sleep memory consolidation.",
+    "url": "https://europepmc.org/article/PMC/PMC11233241",
+    "license": "resumo apenas",
+    "excerpt": "Consolidation of initially encoded hippocampal representations in the neocortex through reactivation is crucial for long"
+   }
+  },
+  "doaj": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 320,
+   "first": {
+    "title": "Combining the art of textile printing and applique art to produce designs suitable for children's clothing",
+    "url": "https://doaj.org/article/002172ad67af45dab189800f28a3875e",
+    "license": "acesso aberto",
+    "excerpt": "The art of applique is one of the folk arts and legacies left to us by our ancestors over the years. The present researc"
+   }
+  },
+  "arte_aic": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 613,
+   "first": {
+    "title": "Paris Street; Rainy Day",
+    "url": "https://www.artic.edu/artworks/20684",
+    "doc": "arte_aic:20684",
+    "license": "domínio público (CC0)",
+    "excerpt": "Gustave Caillebotte (French, 1848–1894). 1877. Oil on canvas. oil on canvas. Impressionism"
+   }
+  },
+  "arte_met": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 927,
+   "first": {
+    "title": "Sunflowers",
+    "url": "https://www.metmuseum.org/art/collection/search/436524",
+    "doc": "arte_met:436524",
+    "license": "domínio público (CC0)",
+    "excerpt": "Vincent van Gogh. 1887. Oil on canvas. European Paintings"
+   }
+  },
+  "commons": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 49,
+   "first": {
+    "title": "WhereRainbowRises.jpg",
+    "url": "https://commons.wikimedia.org/?curid=405080",
+    "license": "CC BY-SA 2.5",
+    "excerpt": "This photo shows the place where the rainbow rises (the end of a rainbow), many mythologies were associated with such pl"
+   }
+  },
+  "nasa_imagens": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 239,
+   "first": {
+    "title": "Weighing in on the Dumbbell Nebula",
+    "url": "https://images.nasa.gov/details/PIA14417",
+    "license": "em geral domínio público (NASA)",
+    "excerpt": "The Dumbbell nebula, also known as Messier 27, pumps out infrared light in this image from NASA Spitzer Space Telescope."
+   }
+  }
+ },
+ "documents": {
+  "wikipedia": {
+   "ok": true,
+   "doc": "wikipedia:39651",
+   "title": "Arco-íris",
+   "sections": 25,
+   "chars": 35005,
+   "license": "CC BY-SA 4.0",
+   "firstSection": "Introdução",
+   "sample": "Um arco-íris, também chamado popularmente de arco-da-velha, é um fenômeno óptico causado pela refração, pela reflexão interna e pela dispers",
+   "ms": 279
+  },
+  "wikipedia_en": {
+   "ok": true,
+   "doc": "wikipedia_en:3871014",
+   "title": "Rainbow",
+   "sections": 27,
+   "chars": 38379,
+   "license": "CC BY-SA 4.0",
+   "firstSection": "Introdução",
+   "sample": "A rainbow is an optical phenomenon caused by refraction, internal reflection and dispersion of light in water droplets resulting in a contin",
+   "ms": 386
+  },
+  "wikcionario": {
+   "ok": true,
+   "doc": "wikcionario:5817",
+   "title": "saudade",
+   "sections": 14,
+   "chars": 1198,
+   "license": "CC BY-SA 4.0",
+   "firstSection": "Introdução",
+   "sample": "= Português =",
+   "ms": 156
+  },
+  "wikisource": {
+   "ok": true,
+   "doc": "wikisource:O Alienista",
+   "title": "O Alienista",
+   "sections": 4,
+   "chars": 7446,
+   "license": "domínio público / CC BY-SA",
+   "note": "13 capítulos; cada um é trazido quando a leitura chega nele",
+   "firstSection": "I",
+   "sample": "Edição de referência: Rio de Janeiro: Lombaerts & C., 1882. páginas 1-7.\n\n2572Papeis Avulsos — O Alienista, Capítulo I — De como Itaguaí gan",
+   "ms": 361
+  },
+  "gutenberg": {
+   "ok": false,
+   "doc": "gutenberg:98",
+   "error": "The operation was aborted due to timeout"
+  },
+  "arxiv": {
+   "ok": true,
+   "doc": "arxiv:2508.08733v3",
+   "title": "Topological Control of Chirality and Spin with Structured Light",
+   "sections": 1,
+   "chars": 1330,
+   "license": "resumos com licença do autor",
+   "note": "só o resumo: o texto integral é PDF e não é lido aqui",
+   "firstSection": "Resumo",
+   "sample": "Structured light beams with engineered topological properties offer a powerful means to control spin angular momentum (SAM) and optical chir",
+   "ms": 40
+  },
+  "arte_aic": {
+   "ok": true,
+   "doc": "arte_aic:20684",
+   "title": "Paris Street; Rainy Day",
+   "sections": 2,
+   "chars": 1636,
+   "license": "domínio público (CC0)",
+   "note": "ficha e descrição do museu; a imagem não é vista por você, só o que o museu escreveu sobre ela",
+   "firstSection": "Ficha",
+   "sample": "Artista: Gustave Caillebotte (French, 1848–1894)\nData: 1877\nTécnica: Oil on canvas\nDimensões: 212.2 × 276.2 cm (83 1/2 × 108 3/4 in.); Frame",
+   "ms": 160
+  },
+  "arte_met": {
+   "ok": true,
+   "doc": "arte_met:436524",
+   "title": "Sunflowers",
+   "sections": 1,
+   "chars": 178,
+   "license": "domínio público (CC0)",
+   "note": "ficha do museu; a imagem não é vista por você",
+   "firstSection": "Ficha",
+   "sample": "Artista: Vincent van Gogh\nNacionalidade: Dutch\nData: 1887\nTécnica: Oil on canvas\nDimensões: 17 x 24 in. (43.2 x 61 cm)\nDepartamento: Europea",
+   "ms": 415
+  }
+ },
+ "feeds": {
+  "nasa_noticias": {
+   "ok": true,
+   "n": 6,
+   "first": {
+    "title": "Hubble Studies Galaxy Similar to Milky Way",
+    "published": "2026-11-30T16:16:57.000Z",
+    "url": "https://www.nasa.gov/image-article/hubble-studies-galaxy-similar-to-milky-way/"
+   }
+  },
+  "eso": {
+   "ok": true,
+   "n": 6,
+   "first": {
+    "title": "ESO statement on approval of launch of one million space data centres",
+    "published": "2026-11-26T17:00:00.000Z",
+    "url": "https://www.eso.org/public/news/eso2614/"
+   }
+  },
+  "agencia_brasil": {
+   "ok": true,
+   "n": 6,
+   "first": {
+    "title": "Governo autoriza prorrogação de contratos temporários de brigadistas",
+    "published": "2026-12-01T00:08:00.000Z",
+    "url": "https://agenciabrasil.ebc.com.br/meio-ambiente/noticia/2026-11/governo-autoriza-prorrogacao-de-contratos-temporarios-de-brigadistas"
+   }
+  },
+  "sciencedaily": {
+   "ok": true,
+   "n": 6,
+   "first": {
+    "title": "600 years of collective happiness research points to one surprisingly simple secret",
+    "published": "2026-11-30T12:25:06.000Z",
+    "url": "https://www.sciencedaily.com/releases/2026/11/261130004241.htm"
+   }
+  },
+  "phys": {
+   "ok": true,
+   "n": 6,
+   "first": {
+    "title": "Chromosome flip may have helped split Asian treefrogs into two species",
+    "published": "2026-12-01T01:00:02.000Z",
+    "url": "https://phys.org/news/2026-11-chromosome-flip-asian-treefrogs-species.html"
+   }
+  }
+ },
+ "routing": {
+  "Como surgiram os movimentos modernistas?": [
+   "wikipedia",
+   "arte_aic"
+  ],
+  "Por que determinados pigmentos apresentam cores diferentes?": [
+   "wikipedia",
+   "wikipedia_en"
+  ],
+  "Como funciona uma câmera fotográfica?": [
+   "wikipedia",
+   "commons"
+  ],
+  "Quais descobertas astronômicas ocorreram recentemente?": [
+   "wikipedia",
+   "nasa_imagens"
+  ],
+  "Como construir um instrumento musical?": [
+   "wikipedia",
+   "wikipedia_en"
+  ],
+  "o que significa saudade": [
+   "wikipedia",
+   "wikipedia_en"
+  ]
+ }
+}

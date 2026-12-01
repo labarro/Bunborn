@@ -181,6 +181,30 @@ export class Store {
       .slice(0, limit).map(item=>item.record);
     return entries;
   }
+  // ── Document cache (01/12): sections read one at a time by primary key ──
+  async document(id: string) {
+    const row = await this.db.prepare('SELECT id,source,title,author,url,language,license,published,note,sections,pending FROM documents WHERE id=?').bind(id).first<{ id: string; source: string; title: string; author: string | null; url: string; language: string | null; license: string; published: string | null; note: string | null; sections: number; pending: string }>();
+    return row ? { ...row, pending: JSON.parse(row.pending) as string[] } : null;
+  }
+  async section(id: string, idx: number) {
+    return this.db.prepare('SELECT idx,title,text FROM document_sections WHERE doc_id=? AND idx=?').bind(id, idx).first<{ idx: number; title: string; text: string }>();
+  }
+  /** Stores a document (or more of its sections), refusing to grow the cache past its bound. */
+  async storeDocument(meta: { id: string; source: string; title: string; author?: string; url: string; language?: string; license: string; published?: string; note?: string }, sections: { title: string; text: string }[], pending: string[], from = 0, now = Date.now()) {
+    const bytes = sections.reduce((t, s) => t + s.text.length + s.title.length, 0);
+    const meter = await this.db.prepare('SELECT bytes FROM document_meter WHERE id=1').first<{ bytes: number }>();
+    if ((meter?.bytes ?? 0) + bytes > 60_000_000) throw new Error('biblioteca_cheia');
+    const total = from + sections.length;
+    await this.db.batch([
+      this.db.prepare('INSERT INTO documents(id,source,title,author,url,language,license,published,note,sections,pending,bytes,fetched_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET sections=excluded.sections,pending=excluded.pending,bytes=documents.bytes+excluded.bytes,note=excluded.note')
+        .bind(meta.id, meta.source, meta.title, meta.author ?? null, meta.url, meta.language ?? null, meta.license, meta.published ?? null, meta.note ?? null, total, JSON.stringify(pending), bytes, now),
+      // One statement for all sections (bounded parameters; json_each expands the rows).
+      this.db.prepare("INSERT OR REPLACE INTO document_sections(doc_id,idx,title,text) SELECT ?, CAST(key AS INTEGER)+?, json_extract(value,'$.t'), json_extract(value,'$.x') FROM json_each(?)")
+        .bind(meta.id, from, JSON.stringify(sections.map((s) => ({ t: s.title.slice(0, 160), x: s.text })))),
+      this.db.prepare('UPDATE document_meter SET bytes=bytes+? WHERE id=1').bind(bytes),
+    ]);
+    return total;
+  }
   async retrievalStats(ids: string[]) {
     const out = new Map<string, { count: number; last_at: number }>();
     if (!ids.length) return out;
