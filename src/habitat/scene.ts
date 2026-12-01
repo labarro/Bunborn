@@ -334,6 +334,8 @@ export class HouseScene extends Phaser.Scene {
     }
     this.clearTimers();
     this.tweens.killTweensOf(this.rabbit);
+    // A teleport fade cut short by a new state left her transparent ("ela some às vezes", 01/12).
+    this.rabbit.setAlpha(1);
     const from = this.shownCell ?? s.position;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const route = from.x === s.position.x && from.y === s.position.y ? [] : pathfind(from, s.position, s.objects);

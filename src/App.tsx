@@ -449,7 +449,7 @@ export function App() {
             <BookOpen size={20} />
           </button>
           <div className="breadcrumb">
-            O observatório <ChevronRight size={14} />
+            <span className="wide-only">O observatório <ChevronRight size={14} /></span>
             <span>{tab}</span>
           </div>
           <div className="top-actions">
@@ -472,7 +472,7 @@ export function App() {
             </button>
             {!auth ? (
               <button className="small-button" onClick={() => setLoginOpen(true)}>
-                {publicObs ? 'Entrar como responsável' : 'Conectar'}
+                {publicObs ? <><span className="wide-only">Entrar como responsável</span><span className="narrow-only">Entrar</span></> : 'Conectar'}
               </button>
             ) : null}
           </div>

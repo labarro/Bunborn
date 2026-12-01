@@ -51,6 +51,15 @@
 .invention-art canvas { background: #f6f1f8; }
 .world-note { font-size: 0.75rem; color: #a594b2; margin: 4px 2px 0; }
 @media (max-width: 760px) {
+  .world-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 2px; }
+  .world-tabs::-webkit-scrollbar { display: none; }
+  .world-tabs button { flex: none; }
+  .world-status { font-size: 0.85rem; padding: 9px 12px; }
+  .world-place-head select { flex: 1; }
+  .world-place-info { grid-template-columns: 1fr; }
+  .world-card, .world-col, .world-place-info section { padding: 12px 13px; }
   .world-map-wrap { grid-template-columns: 1fr; }
   .invention { grid-template-columns: 90px minmax(0, 1fr); }
 }
+
+.world-status .text-button { display: inline; padding: 0; margin: 0; }

@@ -5,6 +5,9 @@ import type { HabitatObject, State } from '../shared/domain';
 import { expressionFor } from '../shared/expression';
 import { rooms } from '../shared/house';
 import { regions, type RegionId } from '../shared/regions';
+import { drawRegion } from './world/regionArt';
+import { drawMap } from './world/mapArt';
+import { useMemo } from 'react';
 import { conditionLabel, feltTemperature, periodLabel, periodOf, seasonLabel, seasonOf, weatherAt } from '../shared/world';
 import { AmbientAudio, loadVolumes, type Volumes } from './habitat/audio';
 
@@ -52,6 +55,13 @@ export default function HabitatView({
   useEffect(() => {
     engine.current?.scene.apply(state, works);
   }, [state, works]);
+  // On a phone the whole house is tiny: start by following her (the observer can switch to the house view).
+  const followed = useRef(false);
+  useEffect(() => {
+    if (followed.current || !state || !engine.current || window.innerWidth > 640) return;
+    followed.current = true;
+    setTimeout(() => engine.current?.scene.setMode('acompanhar'), 600);
+  }, [state]);
   useEffect(() => {
     const t = setInterval(() => setClock(vmOf(state)), 10000);
     setClock(vmOf(state));
@@ -101,7 +111,29 @@ export default function HabitatView({
   const scene = engine.current?.scene;
   // Away from home (01/12): the house is shown empty, with where she is.
   const traveling = !!state && state.activity.kind === 'viajar' && state.activity.until > clock && !!state.world?.travel;
-  const away = !state ? null : traveling ? `${state.identity.name ?? 'Ela'} está a caminho de ${regions[state.world!.travel!.to as RegionId].label}.` : state.world && state.world.region !== 'casa' ? `${state.identity.name ?? 'Ela'} está em ${regions[state.world.region as RegionId].label}. A casa espera.` : null;
+  const region = (state?.world?.region as RegionId | undefined) ?? 'casa';
+  const awayMode = !!state && (traveling || region !== 'casa');
+  const name = state?.identity.name ?? 'Ela';
+  const awayLabel = !state ? '' : traveling ? `${name} está a caminho de ${regions[state.world!.travel!.to as RegionId].label}` : `${name} está em ${regions[region].label}`;
+  const fur = state?.identity.traits.aparencia?.value?.match(/^#[0-9a-fA-F]{6}$/) ? state.identity.traits.aparencia.value : '#ece4f1';
+  const spot = state && state.activity.target.startsWith(region + ':') ? state.activity.target.split(':')[1] : null;
+  // Where she is, drawn in place of the empty house (the observer can still look at the house).
+  const awayArt = useMemo(() => {
+    if (!state || !awayMode) return null;
+    if (traveling && state.world?.travel) return drawMap(state.world, clock, (clock - state.world.travel.departed) / Math.max(1, state.world.travel.arrives - state.world.travel.departed));
+    return drawRegion(region, { vm: clock, rabbitAt: spot ?? regions[region].features[0]?.id, fur, sleeping: state.activity.kind === 'dormir', structures: (state.world?.structures ?? []).filter((x) => x.regiao === region && x.status !== 'abandonada').map((x) => ({ ...x, total: 3 })) }).canvas;
+  }, [awayMode, traveling, region, spot, fur, Math.floor(clock / 5), state?.activity.kind]);
+  const [showHouse, setShowHouse] = useState(false);
+  useEffect(() => { if (!awayMode) setShowHouse(false); }, [awayMode]);
+  const awayRef = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = awayRef.current;
+    if (!c || !awayArt) return;
+    c.width = awayArt.width; c.height = awayArt.height;
+    const g = c.getContext('2d')!;
+    g.imageSmoothingEnabled = false;
+    g.drawImage(awayArt, 0, 0);
+  }, [awayArt, showHouse]);
   return (
     <div className={`habitat-shell${immersive ? ' immersive' : ''}${chrome ? '' : ' chrome-hidden'}`} ref={shell}>
       <div
@@ -115,10 +147,16 @@ export default function HabitatView({
         }
       />
       <div className="habitat-caption" aria-live="polite">{caption}</div>
-      {away ? (
-        <div className="habitat-away" role="status">
-          <span>{away}</span>
-          {onWorld ? <button onClick={onWorld}>Ver no mundo</button> : null}
+      {awayMode && !showHouse ? (
+        <div className="habitat-away-stage" role="img" aria-label={awayLabel}>
+          <canvas ref={awayRef} />
+        </div>
+      ) : null}
+      {awayMode ? (
+        <div className="habitat-away-bar" role="status">
+          <span>{awayLabel}</span>
+          <button onClick={() => setShowHouse((v) => !v)}>{showHouse ? 'Ver onde ela está' : 'Ver a casa'}</button>
+          {onWorld ? <button onClick={onWorld}>Mundo</button> : null}
         </div>
       ) : null}
       <div className="habitat-tools" role="toolbar" aria-label="Câmera e som">
@@ -126,12 +164,12 @@ export default function HabitatView({
         <button className={mode === 'acompanhar' ? 'on' : ''} onClick={() => scene?.setMode('acompanhar')} title="Acompanhar a criatura" aria-label="Acompanhar a criatura" disabled={!state}><Crosshair size={15} /></button>
         <button onClick={() => scene?.zoomBy(1.25)} title="Aproximar" aria-label="Aproximar"><Plus size={15} /></button>
         <button onClick={() => scene?.zoomBy(0.8)} title="Afastar" aria-label="Afastar"><Minus size={15} /></button>
-        <select aria-label="Ir para um cômodo" value="" onChange={(e) => { if (e.target.value) scene?.focusRoom(e.target.value); }}>
+        <select className="wide-only" aria-label="Ir para um cômodo" value="" onChange={(e) => { if (e.target.value) scene?.focusRoom(e.target.value); }}>
           <option value="">Cômodos</option>
           {rooms.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
         </select>
         <button onClick={() => void fullscreen(false)} title="Tela cheia" aria-label="Tela cheia"><Maximize2 size={15} /></button>
-        <button onClick={() => void fullscreen(true)} title="Observação imersiva (sem interface)" aria-label="Observação imersiva"><EyeOff size={15} /></button>
+        <button className="wide-only" onClick={() => void fullscreen(true)} title="Observação imersiva (sem interface)" aria-label="Observação imersiva"><EyeOff size={15} /></button>
         <button className={sound ? 'on' : ''} onClick={() => void toggleSound()} title={sound ? 'Desligar som' : 'Ligar som ambiente'} aria-label={sound ? 'Desligar som' : 'Ligar som ambiente'}>{sound ? <Volume2 size={15} /> : <VolumeX size={15} />}</button>
       </div>
       {sound && soundPanel ? (

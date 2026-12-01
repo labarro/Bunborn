@@ -1686,6 +1686,22 @@ pre {
 .insight-bars .insight-meter { display: inline-block; height: 8px; }
 details.technical summary { cursor: pointer; font-weight: 600; color: #6b5a76; }
 details.technical .insight-list li { font-size: 13px; }
-/* 01/12: she is away from home */
-.habitat-away { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); background: #fffffff0; border: 1px solid #e6dcec; border-radius: 12px; padding: 12px 16px; display: flex; gap: 12px; align-items: center; box-shadow: 0 8px 30px #3b2c3f33; font-size: 0.92rem; color: #4b3d56; z-index: 3; max-width: 90%; }
 .records-panel.bare { background: transparent; border: 0; padding: 0; box-shadow: none; }
+/* 01/12: phones */
+.narrow-only { display: none; }
+@media (max-width: 640px) {
+  .wide-only { display: none !important; }
+  .narrow-only { display: inline; }
+  .scene-container { aspect-ratio: 4 / 5; max-height: 72vh; }
+  .habitat-tools { left: auto; right: 8px; top: 8px; flex-wrap: nowrap; gap: 2px; padding: 3px; }
+  .habitat-tools button { height: 32px; min-width: 32px; }
+  .top-actions .small-button { padding: 7px 12px; }
+}
+
+/* 01/12: away from home, the scene shows where she is (not a floating popup) */
+.habitat-away-stage { position: absolute; inset: 0; background: #1d1828; display: flex; align-items: center; justify-content: center; z-index: 2; }
+.habitat-away-stage canvas { max-width: 100%; max-height: 100%; image-rendering: pixelated; }
+.habitat-away-bar { position: absolute; left: 10px; top: 10px; z-index: 3; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; background: #241d31d9; border: 1px solid #4a3d5a; border-radius: 10px; padding: 4px 6px 4px 10px; color: #efe6f5; font-size: 12.5px; max-width: calc(100% - 20px); }
+.habitat-away-bar button { background: #3a2f4a; border: 0; color: #f4ecf8; border-radius: 7px; padding: 4px 9px; font-size: 12px; }
+.habitat-away-bar button:hover { background: #4a3d5a; }
+@media (max-width: 640px) { .habitat-away-bar { top: auto; bottom: 34px; left: 6px; right: 6px; font-size: 12px; } }

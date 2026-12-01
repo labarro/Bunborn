@@ -46,7 +46,7 @@ export default function WorldPanel({ state, onHome, auth = false }: { state: Sta
   const w = state?.world;
   const here = (w?.region as RegionId) ?? 'casa';
   const [section, setSection] = useState<Section>(here !== 'casa' ? 'lugar' : 'mapa');
-  const [picked, setPicked] = useState<RegionId>(here);
+  const [picked, setPicked] = useState<RegionId>(here !== 'casa' ? here : 'floresta');
   const [vm, setVm] = useState(() => vmOf(state));
   useEffect(() => { setVm(vmOf(state)); const t = setInterval(() => setVm(vmOf(state)), 15000); return () => clearInterval(t); }, [state]);
   useEffect(() => {
@@ -75,7 +75,7 @@ export default function WorldPanel({ state, onHome, auth = false }: { state: Sta
           <button key={id} className={section === id ? 'on' : ''} onClick={() => setSection(id)}><Icon size={14} /> {label}</button>
         ))}
       </nav>
-      {section === 'mapa' ? <MapSection state={state} vm={vm} progress={progress} data={data} onOpen={(r) => { setPicked(r); setSection('lugar'); }} /> : null}
+      {section === 'mapa' ? <MapSection state={state} vm={vm} progress={progress} data={data} onOpen={(r) => { setPicked(r === 'casa' ? (here !== 'casa' ? here : 'floresta') : r); setSection('lugar'); }} /> : null}
       {section === 'lugar' ? <PlaceSection state={state} vm={vm} picked={picked} setPicked={setPicked} data={data} onHome={onHome} auth={auth} /> : null}
       {section === 'biblioteca' ? <LibrarySection data={data} loaded={loaded} /> : null}
       {section === 'oficina' ? <WorkshopSection state={state} data={data} loaded={loaded} /> : null}
@@ -127,13 +127,14 @@ function PlaceSection({ state, vm, picked, setPicked, data, onHome, auth }: { st
   const w = state.world;
   const here = (w?.region as RegionId) ?? 'casa';
   const known = (w?.known ?? ['casa', 'floresta', 'campos', 'oficina']) as RegionId[];
-  const show = picked === 'casa' && here !== 'casa' ? here : picked;
+  const firstKnown = known.find((r) => r !== 'casa') ?? 'floresta';
+  const show: RegionId = picked === 'casa' ? (here !== 'casa' ? here : firstKnown) : picked;
   const isHere = show === here;
   const target = state.activity.target.startsWith(show + ':') ? state.activity.target.split(':')[1] : null;
   const fur = state.identity.traits.aparencia?.value?.match(/^#[0-9a-fA-F]{6}$/) ? state.identity.traits.aparencia.value : '#ece4f1';
   const traveling = state.activity.kind === 'viajar' && state.activity.until > vm;
   const built = (w?.structures ?? []).filter((x) => x.regiao === show && x.status !== 'abandonada');
-  const scene = useMemo(() => (show === 'casa' ? null : drawRegion(show, { vm, rabbitAt: isHere && !traveling ? target ?? regions[show].features[0]?.id : null, fur, sleeping: state.activity.kind === 'dormir', structures: built.map((x) => ({ ...x, total: structureTypes[x.tipo]?.stages.length ?? 1 })) })), [show, Math.floor(vm / 5), isHere, target, fur, traveling, state.activity.kind, JSON.stringify(built)]);
+  const scene = useMemo(() => (drawRegion(show, { vm, rabbitAt: isHere && !traveling ? target ?? regions[show].features[0]?.id : null, fur, sleeping: state.activity.kind === 'dormir', structures: built.map((x) => ({ ...x, total: structureTypes[x.tipo]?.stages.length ?? 1 })) })), [show, Math.floor(vm / 5), isHere, target, fur, traveling, state.activity.kind, JSON.stringify(built)]);
   const senses = useMemo(() => {
     const inHouse = here === 'casa';
     const room = inHouse ? roomAt(state.position) : null;
