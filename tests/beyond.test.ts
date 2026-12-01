@@ -243,3 +243,23 @@ describe('engine: the world outside', () => {
   });
 });
 function initialWorldFor() { return initialWorld(); }
+
+import { buildAtlas } from '../shared/atlas';
+describe('Neural Atlas with the world beyond', () => {
+  it('a concept citing a reading links to the document; a discovery links to the book it led to; nothing without a record', () => {
+    const s = born(0);
+    let seq = 0;
+    const r = (kind: string, content: string, data: Record<string, unknown>, opts: Record<string, unknown> = {}) => ({ ...entry(s, kind, content, data, { realAt: 1000 + seq * 1000, ...opts }), seq: ++seq });
+    const disc = r('descoberta', 'Encontrou O Alienista, de Machado de Assis (1882).', { id: 'livro_alienista', primeira: true, doc: 'wikisource:O Alienista', detalhe: 'Um volume fino.' });
+    const book = r('livro', 'O Alienista', { documento: 'wikisource:O Alienista', titulo: 'O Alienista', fonte: 'wikisource', licenca: 'domínio público', url: 'https://pt.wikisource.org/wiki/O_Alienista', status: 'lendo', position: 0, total: 13 }, { entityId: 'livro:wikisource:O Alienista' });
+    const reading = r('leitura', 'Leu I.', { documento: 'wikisource:O Alienista', titulo: 'O Alienista', secao: 0 });
+    const concept = r('conceito', 'Loucura', { nome: 'Loucura', descricao: 'fronteira social', evidence: [reading.id] }, { entityId: 'conceito:loucura' });
+    const lonely = r('invencao', 'Lira', { spec: { finalidade: 'tocar' }, sim: { works: ['som'], concept: [] }, status: 'projeto' }, { entityId: 'invencao:lira' });
+    const a = buildAtlas([disc, book, reading, concept, lonely], new Map(), 1e7);
+    const label = (from: string, to: string) => a.edges.find((e) => e.source === from && e.target === to)?.label;
+    expect(label('c:conceito:loucura', 'l:livro:wikisource:O Alienista')).toBe('aprendido através de');
+    expect(label('d:livro_alienista', 'l:livro:wikisource:O Alienista')).toBe('levou à leitura de');
+    expect(a.edges.some((e) => e.source === 'n:invencao:lira' || e.target === 'n:invencao:lira')).toBe(false);
+    expect(a.nodes.find((n) => n.id === 'n:invencao:lira')!.description).toMatch(/Funciona \(simulado\): som/);
+  });
+});

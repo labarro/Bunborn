@@ -309,6 +309,11 @@ export class HouseScene extends Phaser.Scene {
   placeRabbit(force = false) {
     const s = this.state;
     if (!s) { this.rabbit?.destroy(); this.rabbit = undefined; this.shownCell = null; return; }
+    // Away from home or on the way (01/12): the house is empty; the World tab shows where she is.
+    const vmNow = s.paused ? s.virtualMinutes : s.virtualMinutes + ((Date.now() - s.updatedAt) / 60000) * s.multiplier;
+    const away = (!!s.world && s.world.region !== 'casa') || (s.activity.kind === 'viajar' && s.activity.until > vmNow);
+    if (away) { this.rabbit?.setVisible(false); this.rabbitKey = 'away'; return; }
+    this.rabbit?.setVisible(true);
     const fur = s.identity.traits.aparencia?.value?.match(/^#[0-9a-fA-F]{6}$/) ? s.identity.traits.aparencia.value : '#ece4f1';
     const tex = this.ensureRabbit(fur);
     const anchor = this.anchorFor(s);

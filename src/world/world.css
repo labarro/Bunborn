@@ -1,0 +1,56 @@
+/* World tab (01/12): same calm palette as the house; pixel canvases scaled without smoothing. */
+.world { display: grid; gap: 14px; }
+.world-status { background: #fff; border: 1px solid #e6dcec; border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; color: #5b4b66; }
+.world-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.world-tabs button { padding: 6px 11px; font-size: 0.82rem; gap: 6px; }
+.world-tabs button.on { background: #584863; color: #fff; border-color: #584863; }
+.world-canvas { position: relative; width: 100%; margin: 0 auto; }
+.world-canvas canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; border-radius: 10px; }
+.world-map-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; align-items: start; }
+.world-map canvas { cursor: pointer; box-shadow: 0 6px 24px #3b2c3f22; }
+.map-label { position: absolute; transform: translate(-50%, 0); padding: 1px 6px; font-size: 0.68rem; border-radius: 5px; background: #ffffffd9; border-color: #d8cfdf; white-space: nowrap; }
+.map-label.unvisited { opacity: 0.75; font-style: italic; }
+.map-label.on { background: #584863; color: #fff; }
+.world-card, .world-col, .world-place-info section { background: #fff; border: 1px solid #e6dcec; border-radius: 10px; padding: 14px 16px; }
+.world-card h3, .world-col h3, .world-place-info h3 { margin: 0 0 6px; font-size: 1rem; color: #4b3d56; }
+.world-col h3 + * { margin-top: 4px; }
+.world-col h3:not(:first-child) { margin-top: 18px; }
+.world-place-info h4 { margin: 0 0 6px; font-size: 0.85rem; color: #6c5a78; }
+.world-card p, .world-col p, .world-place-info p { font-size: 0.86rem; line-height: 1.55; margin: 6px 0; }
+.world .muted { color: #9a88a8; }
+.world .small { font-size: 0.82rem; }
+.world .warn { color: #a5503a; }
+.world ul.plain { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; font-size: 0.84rem; }
+.world ul.chips { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.world ul.chips li { display: inline-flex; align-items: center; gap: 5px; background: #f4eff7; border-radius: 6px; padding: 3px 8px; font-size: 0.78rem; color: #5b4b66; }
+.world ul.chips li.off { opacity: 0.45; }
+.world ul.chips i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; box-shadow: inset 0 0 0 1px #0002; }
+.world .tag.ok { background: #dcefd9; color: #4f7a49; }
+.world .tag.aberta { background: #fdf0d3; color: #a07a2a; }
+.world .tag.respondida { background: #dcefd9; color: #4f7a49; }
+.world-place { display: grid; gap: 12px; }
+.world-place-head { display: flex; gap: 10px; align-items: center; }
+.world-place-head select { width: auto; }
+.world-scene canvas { box-shadow: 0 6px 24px #3b2c3f22; background: #2b2438; }
+.hotspot { position: absolute; width: 22px; height: 22px; padding: 0; transform: translate(-50%, -50%); border-radius: 50%; background: transparent; border: 0; }
+.hotspot span { position: absolute; left: 50%; bottom: 120%; transform: translateX(-50%); background: #3b2c3fe6; color: #fff; font-size: 0.72rem; padding: 2px 7px; border-radius: 5px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+.hotspot.on span, .hotspot:hover span, .hotspot:focus-visible span { opacity: 1; }
+.hotspot:focus-visible { outline: 2px solid #b49cff; }
+.world-place-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.senses li b { display: inline-block; min-width: 64px; color: #6c5a78; font-weight: 600; }
+.world-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; }
+.book { border-top: 1px solid #efe7f3; padding: 10px 0; }
+.book:first-of-type { border-top: 0; }
+.book h4 { margin: 0; font-size: 0.92rem; color: #4b3d56; }
+.progress { height: 6px; background: #efe7f3; border-radius: 4px; overflow: hidden; margin: 6px 0; }
+.progress span { display: block; height: 100%; background: #9c84b8; }
+.note { font-size: 0.8rem; color: #6c5a78; margin: 4px 0 !important; }
+.invention { display: grid; grid-template-columns: 152px minmax(0, 1fr); gap: 12px; border-top: 1px solid #efe7f3; padding: 12px 0; }
+.invention:first-of-type { border-top: 0; }
+.invention h4 { margin: 0; font-size: 0.92rem; }
+.invention-art canvas { background: #f6f1f8; }
+.world-note { font-size: 0.75rem; color: #a594b2; margin: 4px 2px 0; }
+@media (max-width: 760px) {
+  .world-map-wrap { grid-template-columns: 1fr; }
+  .invention { grid-template-columns: 90px minmax(0, 1fr); }
+}

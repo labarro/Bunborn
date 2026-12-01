@@ -118,7 +118,7 @@ export async function visitorsToday(env: Env) {
 export async function atlas(env: Env) {
   return cached(env, 'atlas', 60000, async () => {
     const { buildAtlas } = await import('../shared/atlas');
-    const rows = (await env.DB.prepare("SELECT seq,id,entity_id,kind,category,content,CASE WHEN kind='artefato' THEN json_set(json_remove(data,'$.artifact','$.seen'),'$.artifact',json_object('format',json_extract(data,'$.artifact.format'))) ELSE data END AS data,real_at,virtual_at,importance,confidence,associations,origin FROM records WHERE kind IN ('nascimento','pesquisa','conceito','relacao','interesse','projeto','artefato','experimento','habilidade','procedimento') OR (kind='memoria' AND (origin='criatura' OR json_extract(data,'$.status')='fonte_consultada')) ORDER BY seq LIMIT 4000").all<Row>()).results.map(decode);
+    const rows = (await env.DB.prepare("SELECT seq,id,entity_id,kind,category,content,CASE WHEN kind='artefato' THEN json_set(json_remove(data,'$.artifact','$.seen'),'$.artifact',json_object('format',json_extract(data,'$.artifact.format'))) WHEN kind='leitura' THEN json_remove(data,'$.texto','$.resultado') ELSE data END AS data,real_at,virtual_at,importance,confidence,associations,origin FROM records WHERE kind IN ('nascimento','pesquisa','conceito','relacao','interesse','projeto','artefato','experimento','habilidade','procedimento','livro','leitura','anotacao','pergunta','invencao','teste_invencao','descoberta') OR (kind='memoria' AND (origin='criatura' OR json_extract(data,'$.status')='fonte_consultada')) ORDER BY seq LIMIT 4000").all<Row>()).results.map(decode);
     const ret = (await env.DB.prepare('SELECT memory_id, count, last_at FROM retrievals').all<{ memory_id: string; count: number; last_at: number }>()).results;
     return buildAtlas(rows, new Map(ret.map((r) => [r.memory_id, { count: r.count, last_at: r.last_at }])));
   });
@@ -127,6 +127,18 @@ export async function atlas(env: Env) {
 // ── Trajectory (27/11): qualitative evolution and technical repetition indicators ───────────
 // Built only from stored records, deterministic, cached. These are indicators about a computer
 // simulation's behaviour, not psychological diagnoses, and they are never sent to the creature.
+// ── A World Beyond (01/12): what the World tab shows, from records and state only ──────────────
+// Reading texts and painting contents are not sent (titles, progress and notes are enough).
+export async function beyond(env: Env) {
+  return cached(env, 'beyond', 60000, async () => {
+    const store = new Store(env.DB);
+    const kinds = ['livro', 'anotacao', 'pergunta', 'invencao', 'teste_invencao', 'descoberta', 'receita', 'aspiracao', 'significado', 'vitrine', 'sonho', 'recomendacao', 'viagem', 'coleta', 'exploracao', 'uso_invencao'] as const;
+    const lists = await Promise.all(kinds.map((k) => store.latest(k, k === 'descoberta' || k === 'anotacao' ? 40 : 20)));
+    const by = Object.fromEntries(kinds.map((k, i) => [k, lists[i]])) as Record<(typeof kinds)[number], Awaited<ReturnType<Store['latest']>>>;
+    const pick = (r: { id: string; entityId: string; content: string; data: Record<string, unknown>; realAt: number; virtualAt: number }) => ({ id: r.id, entityId: r.entityId, content: r.content, data: r.data, realAt: r.realAt, virtualAt: r.virtualAt });
+    return { generatedAt: Date.now(), ...Object.fromEntries(kinds.map((k) => [k, by[k].map(pick)])) };
+  });
+}
 export async function trajectory(env: Env) {
   return cached(env, 'trajectory', 300000, async () => {
     const now = Date.now(), since = now - 86400000;

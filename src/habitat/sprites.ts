@@ -271,6 +271,15 @@ export function drawObject(o: HouseObject, look: Look = {}): Sprite {
     px.speckle(o.x + 5, 0.05, hex('#d7f1f6'), [0, 0, px.w, px.h - 30]);
     { const [x, y] = I.at(0.5, 0.8, 26); px.ellipse(x - 3, y, 2, 1, hex('#f29a4a')); px.ellipse(x + 4, y - 4, 2, 1, hex('#f2d27a')); }
     leaves(px, I, 0.3, 0.6, 17, hex('#5f9a52'), 8, 2);
+  } else if (k === 'invencao') {
+    // Something she built (01/12): base plate, a post, a gear on the side, a vessel; it glows if its
+    // simulation verified light, has strings if it sounds, a spout if it carries water.
+    I.box(0.1, 0.1, w - 0.1, h - 0.1, 0, 5, shade(c, -0.15), { grain: 4 });
+    I.box(0.3, 0.3, 0.55, 0.55, 5, 26, c);
+    { const [x, y] = I.at(0.55, 0.42, 18); px.ellipse(x + 3, y, 5, 5, hex('#b9a27a'), 0.3); for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; px.set(x + 3 + Math.cos(a) * 6, y + Math.sin(a) * 6, hex('#7a6a4a')); } px.ellipse(x + 3, y, 1.5, 1.5, hex('#5b4a3a')); }
+    if ((o.reach ?? 0) > 0) { const [x, y] = I.at(0.2, 0.7, 6); px.ellipse(x, y - 5, 4, 5, hex('#b8775a'), 0.3); px.line(x + 3, y - 7, x + 10, y - 3, hex('#9fae62')); px.line(x + 3, y - 6, x + 10, y - 2, hex('#7e8c4a')); }
+    if ((o.offers ?? []).includes('tocar')) { const [x0, y0] = I.at(0.32, 0.55, 24), [x1, y1] = I.at(0.32, 0.55, 8); for (let i = 0; i < 3; i++) px.line(x0 - 4 + i * 2, y0, x1 - 4 + i * 2, y1, hex('#d8dde0')); }
+    if ((o.glow ?? 0) > 0) { const [x, y] = I.at(0.42, 0.42, 30); px.ellipse(x, y, 7, 7, [255, 228, 150, 70]); px.ellipse(x, y, 3.5, 3.5, hex('#ffe9a8'), 0.4); }
   } else if (k === 'vitrine') {
     I.box(0.12, 0.25, 0.88, 0.8, 0, 46, c);
     for (const z of [6, 20, 34]) I.panelL(0.18, 0.82, 0.8, z, z + 11, hex('#cfe3e6'));

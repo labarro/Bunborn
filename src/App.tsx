@@ -29,6 +29,7 @@ import {
   Volume2,
   X,
   Cpu,
+  Compass,
 } from 'lucide-react';
 import { ProvidersPanel } from './providers';
 import {
@@ -47,6 +48,7 @@ import { HighlightsPanel, LogbookPanel, useVisitors } from './insights';
 import {exportExistence,restoreExistence}from'./backups';
 const Habitat = lazy(() => import('./HabitatView'));
 const NeuralAtlas = lazy(() => import('./atlas/NeuralAtlas').then((m) => ({ default: m.NeuralAtlas })));
+const WorldPanel = lazy(() => import('./world/WorldPanel'));
 import type { Work } from './habitat/scene';
 import { kindOf, roomAt } from '../shared/house';
 import { growth, species, stageLabel } from '../shared/world';
@@ -62,6 +64,7 @@ type Data = {
 };
 type Tab =
   | 'Habitat'
+  | 'Mundo'
   | 'Destaques'
   | 'Diário de bordo'
   | 'Estado interno'
@@ -83,6 +86,7 @@ const groups = [
     title: 'A pequena existência',
     items: [
       ['Habitat', Home],
+      ['Mundo', Compass],
       ['Destaques', Sparkles],
       ['Estado interno', Heart],
       ['Intenções', Lightbulb],
@@ -294,7 +298,7 @@ export function App() {
   }, [auth, publicObs, refresh]);
   const load = useCallback(
     async (append = false, after = 0) => {
-      if ((!auth && !publicObs) || ['Habitat', 'Destaques', 'Diário de bordo', 'Provedores'].includes(tab)) return;
+      if ((!auth && !publicObs) || ['Habitat', 'Mundo', 'Destaques', 'Diário de bordo', 'Provedores'].includes(tab)) return;
       const latest = [
         'Projetos',
         'Interesses',
@@ -530,7 +534,7 @@ export function App() {
                   </div>
                   <div className="scene-container">
                     <Suspense fallback={<div className="scene-loading">Preparando o refúgio…</div>}>
-                      <Habitat state={state} works={data?.works} onSelect={(o) => { setRabbitInfo(false); setSelected(o); }} onRabbit={() => { setSelected(null); setRabbitInfo(true); }} />
+                      <Habitat state={state} works={data?.works} onSelect={(o) => { setRabbitInfo(false); setSelected(o); }} onRabbit={() => { setSelected(null); setRabbitInfo(true); }} onWorld={() => setTab('Mundo')} />
                     </Suspense>
                   </div>
                   <div className="scene-bottom">
@@ -821,6 +825,11 @@ export function App() {
                   ))}
                 </div>
               ) : null}
+              {tab === 'Mundo' ? (
+                <Suspense fallback={<div className="empty"><p>Abrindo o mundo…</p></div>}>
+                  <WorldPanel state={state} onHome={() => setTab('Habitat')} />
+                </Suspense>
+              ) : null}
               {tab === 'Conhecimentos' ? (
                 <Suspense fallback={<div className="atlas atlas-loading">Abrindo o Neural Atlas…</div>}>
                   <NeuralAtlas />
@@ -870,7 +879,7 @@ export function App() {
               {tab === 'Destaques' ? <HighlightsPanel /> : null}
               {tab === 'Diário de bordo' ? <LogbookPanel /> : null}
               {tab === 'Provedores' && auth ? <ProvidersPanel /> : null}
-              {['Monitoramento', 'Destaques', 'Diário de bordo', 'Provedores'].includes(tab) ? null : !visible.length ? (
+              {['Monitoramento', 'Mundo', 'Destaques', 'Diário de bordo', 'Provedores'].includes(tab) ? null : !visible.length ? (
                 <Empty
                   title={
                     tab === 'Diário'

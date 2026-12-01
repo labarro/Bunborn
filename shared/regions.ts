@@ -115,13 +115,13 @@ export const regions: Record<RegionId, Region> = {
   oficina: {
     id: 'oficina', label: 'Oficina', kind: 'construcao', known: true,
     description: 'Um galpão perto de casa, com bancada, ferramentas, prateleiras de materiais e uma área de testes.', ambience: 'oficina',
-    size: { w: 14, h: 12 }, palette: { ground: '#b99a74', accent: '#7a5a3c' },
+    size: { w: 10, h: 8 }, palette: { ground: '#b99a74', accent: '#7a5a3c' },
     features: [
-      { id: 'bancada', label: 'Bancada', x: 5, y: 4, kind: 'bancada', offers: ['inventar', 'preparar'] },
-      { id: 'ferramentas', label: 'Painel de ferramentas', x: 2, y: 2, kind: 'ferramentas', offers: ['observar'] },
-      { id: 'estoque', label: 'Prateleiras de materiais', x: 10, y: 2, kind: 'estoque', offers: ['coletar'] },
-      { id: 'testes', label: 'Área de testes', x: 9, y: 8, kind: 'testes', offers: ['inventar'] },
-      { id: 'banco', label: 'Banco', x: 3, y: 9, kind: 'banco', offers: ['descansar'] },
+      { id: 'bancada', label: 'Bancada', x: 4, y: 3, kind: 'bancada', offers: ['inventar', 'preparar'] },
+      { id: 'ferramentas', label: 'Painel de ferramentas', x: 2, y: 0, kind: 'ferramentas', offers: ['observar'] },
+      { id: 'estoque', label: 'Prateleiras de materiais', x: 7, y: 0, kind: 'estoque', offers: ['coletar'] },
+      { id: 'testes', label: 'Área de testes', x: 7, y: 5, kind: 'testes', offers: ['inventar'] },
+      { id: 'banco', label: 'Banco', x: 1, y: 6, kind: 'banco', offers: ['descansar'] },
     ],
     resources: [
       { id: 'tabuas', material: 'madeira', label: 'tábuas', at: 'estoque', stock: 6, regrowHours: 24 },
@@ -140,14 +140,14 @@ export const regions: Record<RegionId, Region> = {
   biblioteca: {
     id: 'biblioteca', label: 'Biblioteca da vila', kind: 'construcao',
     description: 'Uma biblioteca pública na vila, com estantes altas, mesas de estudo e janelas grandes.', ambience: 'biblioteca',
-    size: { w: 16, h: 12 }, palette: { ground: '#a3826a', accent: '#6b4a3a' },
+    size: { w: 12, h: 9 }, palette: { ground: '#a3826a', accent: '#6b4a3a' },
     features: [
-      { id: 'literatura', label: 'Estante de literatura em português', x: 2, y: 2, kind: 'estante_alta', offers: ['explorar', 'ler'] },
-      { id: 'arte', label: 'Estante de arte', x: 7, y: 2, kind: 'estante_alta', offers: ['explorar', 'ler'] },
-      { id: 'ciencia', label: 'Estante de ciência', x: 12, y: 2, kind: 'estante_alta', offers: ['explorar', 'ler'] },
-      { id: 'mesa_estudo', label: 'Mesa de estudo', x: 7, y: 7, kind: 'mesa_estudo', offers: ['ler', 'pesquisar', 'descansar'] },
-      { id: 'janela_vila', label: 'Janela para a praça', x: 13, y: 8, kind: 'janela', offers: ['observar'] },
-      { id: 'bebedouro', label: 'Bebedouro', x: 1, y: 9, kind: 'bebedouro', offers: ['beber'] },
+      { id: 'literatura', label: 'Estante de literatura em português', x: 2, y: 0, kind: 'estante_alta', offers: ['explorar', 'ler'] },
+      { id: 'arte', label: 'Estante de arte', x: 6, y: 0, kind: 'estante_alta', offers: ['explorar', 'ler'] },
+      { id: 'ciencia', label: 'Estante de ciência', x: 10, y: 0, kind: 'estante_alta', offers: ['explorar', 'ler'] },
+      { id: 'mesa_estudo', label: 'Mesa de estudo', x: 6, y: 5, kind: 'mesa_estudo', offers: ['ler', 'pesquisar', 'descansar'] },
+      { id: 'janela_vila', label: 'Janela para a praça', x: 0, y: 5, kind: 'janela', offers: ['observar'] },
+      { id: 'bebedouro', label: 'Bebedouro', x: 10, y: 7, kind: 'bebedouro', offers: ['beber'] },
     ],
     resources: [{ id: 'papel_biblioteca', material: 'papel', label: 'folhas de rascunho', at: 'mesa_estudo', stock: 6, regrowHours: 24 }],
     // Real public-domain works on the shelves (verified on Wikisource and the Art Institute, 01/12).
@@ -172,11 +172,11 @@ export const regions: Record<RegionId, Region> = {
   observatorio: {
     id: 'observatorio', label: 'Observatório', kind: 'construcao',
     description: 'Uma cúpula branca no alto da colina, com um telescópio grande, mapas do céu e uma janela aberta para as estrelas.', ambience: 'observatorio',
-    size: { w: 14, h: 12 }, palette: { ground: '#8a8fa8', accent: '#3d4466' },
+    size: { w: 10, h: 9 }, palette: { ground: '#8a8fa8', accent: '#3d4466' },
     features: [
-      { id: 'telescopio_grande', label: 'Telescópio grande', x: 7, y: 5, kind: 'telescopio', offers: ['observar', 'explorar'] },
-      { id: 'mapas_ceu', label: 'Mapas celestes', x: 2, y: 3, kind: 'mapas', offers: ['explorar', 'ler'] },
-      { id: 'terraco', label: 'Terraço', x: 11, y: 9, kind: 'terraco', offers: ['observar', 'descansar'] },
+      { id: 'telescopio_grande', label: 'Telescópio grande', x: 5, y: 4, kind: 'telescopio', offers: ['observar', 'explorar'] },
+      { id: 'mapas_ceu', label: 'Mapas celestes', x: 0, y: 3, kind: 'mapas', offers: ['explorar', 'ler'] },
+      { id: 'terraco', label: 'Terraço', x: 8, y: 7, kind: 'terraco', offers: ['observar', 'descansar'] },
     ],
     resources: [],
     discoverables: [
@@ -190,12 +190,12 @@ export const regions: Record<RegionId, Region> = {
   museu: {
     id: 'museu', label: 'Museu da vila', kind: 'construcao',
     description: 'Um pequeno museu com salas de pintura, uma galeria vazia para novas exposições e um banco no meio.', ambience: 'museu',
-    size: { w: 16, h: 12 }, palette: { ground: '#d8cfc0', accent: '#8a7a6a' },
+    size: { w: 12, h: 9 }, palette: { ground: '#d8cfc0', accent: '#8a7a6a' },
     features: [
-      { id: 'sala_impressionistas', label: 'Sala dos impressionistas', x: 3, y: 3, kind: 'parede_quadros', offers: ['explorar', 'observar'] },
-      { id: 'sala_classicos', label: 'Sala dos clássicos', x: 12, y: 3, kind: 'parede_quadros', offers: ['explorar', 'observar'] },
-      { id: 'galeria', label: 'Galeria de exposições', x: 8, y: 8, kind: 'galeria', offers: ['expor', 'observar'] },
-      { id: 'banco_museu', label: 'Banco', x: 8, y: 5, kind: 'banco', offers: ['descansar', 'observar'] },
+      { id: 'sala_impressionistas', label: 'Parede dos impressionistas', x: 4, y: 0, kind: 'parede_quadros', offers: ['explorar', 'observar'] },
+      { id: 'sala_classicos', label: 'Parede dos clássicos', x: 0, y: 4, kind: 'parede_quadros', offers: ['explorar', 'observar'] },
+      { id: 'galeria', label: 'Galeria de exposições', x: 8, y: 6, kind: 'galeria', offers: ['expor', 'observar'] },
+      { id: 'banco_museu', label: 'Banco', x: 5, y: 4, kind: 'banco', offers: ['descansar', 'observar'] },
     ],
     resources: [],
     // Real paintings, public domain, Art Institute of Chicago (CC0 data; verified 01/12). She reads the

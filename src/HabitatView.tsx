@@ -4,6 +4,7 @@ import { createHabitat, type CameraMode, type Work } from './habitat';
 import type { HabitatObject, State } from '../shared/domain';
 import { expressionFor } from '../shared/expression';
 import { rooms } from '../shared/house';
+import { regions, type RegionId } from '../shared/regions';
 import { conditionLabel, feltTemperature, periodLabel, periodOf, seasonLabel, seasonOf, weatherAt } from '../shared/world';
 import { AmbientAudio, loadVolumes, type Volumes } from './habitat/audio';
 
@@ -14,11 +15,13 @@ export default function HabitatView({
   works = {},
   onSelect,
   onRabbit,
+  onWorld,
 }: {
   state: State | null;
   works?: Record<string, Work>;
   onSelect: (o: HabitatObject) => void;
   onRabbit?: () => void;
+  onWorld?: () => void;
 }) {
   const shell = useRef<HTMLDivElement>(null);
   const parent = useRef<HTMLDivElement>(null);
@@ -96,6 +99,9 @@ export default function HabitatView({
   const w = weatherAt(clock);
   const caption = `${periodLabel[periodOf(clock)]} · ${seasonLabel[seasonOf(clock)]} · ${conditionLabel[w.condition]} · ${feltTemperature(w.temp)}`;
   const scene = engine.current?.scene;
+  // Away from home (01/12): the house is shown empty, with where she is.
+  const traveling = !!state && state.activity.kind === 'viajar' && state.activity.until > clock && !!state.world?.travel;
+  const away = !state ? null : traveling ? `${state.identity.name ?? 'Ela'} está a caminho de ${regions[state.world!.travel!.to as RegionId].label}.` : state.world && state.world.region !== 'casa' ? `${state.identity.name ?? 'Ela'} está em ${regions[state.world.region as RegionId].label}. A casa espera.` : null;
   return (
     <div className={`habitat-shell${immersive ? ' immersive' : ''}${chrome ? '' : ' chrome-hidden'}`} ref={shell}>
       <div
@@ -109,6 +115,12 @@ export default function HabitatView({
         }
       />
       <div className="habitat-caption" aria-live="polite">{caption}</div>
+      {away ? (
+        <div className="habitat-away" role="status">
+          <span>{away}</span>
+          {onWorld ? <button onClick={onWorld}>Ver no mundo</button> : null}
+        </div>
+      ) : null}
       <div className="habitat-tools" role="toolbar" aria-label="Câmera e som">
         <button className={mode === 'geral' ? 'on' : ''} onClick={() => scene?.setMode('geral')} title="Ver a casa inteira" aria-label="Ver a casa inteira"><Home size={15} /></button>
         <button className={mode === 'acompanhar' ? 'on' : ''} onClick={() => scene?.setMode('acompanhar')} title="Acompanhar a criatura" aria-label="Acompanhar a criatura" disabled={!state}><Crosshair size={15} /></button>

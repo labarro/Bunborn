@@ -4,19 +4,19 @@ import type { Atlas, AtlasEdge, AtlasNode, EdgeOrigin, NodeType } from '../../sh
 
 export type Mode = 'conhecimentos' | 'experiencias' | 'interesses' | 'projetos' | 'aprendizado' | 'integrada';
 export const modes: { id: Mode; label: string; types: NodeType[]; hint: string }[] = [
-  { id: 'conhecimentos', label: 'Conhecimentos', types: ['consulta', 'conhecimento', 'conceito'], hint: 'Consultas, o que voltou delas com fontes, e conceitos que ela registrou.' },
+  { id: 'conhecimentos', label: 'Conhecimentos', types: ['consulta', 'conhecimento', 'conceito', 'livro', 'pergunta'], hint: 'Consultas, o que voltou delas com fontes, documentos que ela leu, perguntas e conceitos que ela registrou.' },
   { id: 'experiencias', label: 'Experiências', types: ['consulta', 'conhecimento', 'conceito', 'memoria'], hint: 'Memórias dela ligadas a conhecimentos, ou as mais lembradas.' },
   { id: 'interesses', label: 'Interesses', types: ['interesse', 'consulta', 'conhecimento', 'conceito', 'memoria', 'obra'], hint: 'Interesses e as evidências que os sustentam.' },
   { id: 'projetos', label: 'Projetos', types: ['projeto', 'obra', 'memoria', 'consulta', 'conceito'], hint: 'Projetos, as obras que fazem parte deles e o que usaram.' },
-  { id: 'aprendizado', label: 'Aprendizado', types: ['habilidade', 'procedimento', 'experimento', 'conceito', 'obra', 'memoria'], hint: 'Habilidades, procedimentos e experimentos, com suas evidências.' },
-  { id: 'integrada', label: 'Tudo', types: ['consulta', 'conhecimento', 'conceito', 'interesse', 'projeto', 'obra', 'experimento', 'habilidade', 'procedimento', 'memoria'], hint: 'Todos os elementos; use os filtros para não saturar.' },
+  { id: 'aprendizado', label: 'Aprendizado', types: ['habilidade', 'procedimento', 'experimento', 'invencao', 'descoberta', 'conceito', 'obra', 'livro', 'memoria'], hint: 'Habilidades, procedimentos, experimentos, invenções e descobertas, com suas evidências.' },
+  { id: 'integrada', label: 'Tudo', types: ['consulta', 'conhecimento', 'conceito', 'interesse', 'projeto', 'obra', 'experimento', 'habilidade', 'procedimento', 'memoria', 'livro', 'pergunta', 'invencao', 'descoberta'], hint: 'Todos os elementos; use os filtros para não saturar.' },
 ];
-export const typeLabel: Record<NodeType, string> = { consulta: 'Consulta', conhecimento: 'Conhecimento com fonte', conceito: 'Conceito', interesse: 'Interesse', projeto: 'Projeto', obra: 'Obra', experimento: 'Experimento', habilidade: 'Habilidade', procedimento: 'Procedimento', memoria: 'Memória' };
+export const typeLabel: Record<NodeType, string> = { consulta: 'Consulta', conhecimento: 'Conhecimento com fonte', conceito: 'Conceito', interesse: 'Interesse', projeto: 'Projeto', obra: 'Obra', experimento: 'Experimento', habilidade: 'Habilidade', procedimento: 'Procedimento', memoria: 'Memória', livro: 'Documento lido', pergunta: 'Pergunta em aberto', invencao: 'Invenção', descoberta: 'Descoberta' };
 export const originLabel: Record<EdgeOrigin, string> = { declarada: 'declarada por ela', fonte: 'fundamentada em fonte', motor: 'registrada pelo motor', inferida: 'inferida pelo sistema', hipotese: 'hipótese dela' };
 /** A mode exists only if there is data for what makes it different (no empty tabs). */
 export function availableModes(a: Atlas) {
   const has = (t: NodeType) => a.nodes.some((n) => n.type === t);
-  return modes.filter((m) => (m.id === 'conhecimentos' ? has('consulta') || has('conceito') : m.id === 'experiencias' ? has('memoria') : m.id === 'interesses' ? has('interesse') : m.id === 'projetos' ? has('projeto') : m.id === 'aprendizado' ? has('habilidade') || has('procedimento') || has('experimento') : true));
+  return modes.filter((m) => (m.id === 'conhecimentos' ? has('consulta') || has('conceito') : m.id === 'experiencias' ? has('memoria') : m.id === 'interesses' ? has('interesse') : m.id === 'projetos' ? has('projeto') : m.id === 'aprendizado' ? has('habilidade') || has('procedimento') || has('experimento') || has('invencao') || has('descoberta') : true));
 }
 
 // Palette: Bunborn violets plus blue, cyan, green, rose and gold, tuned for a dark sky.

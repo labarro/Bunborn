@@ -15,7 +15,7 @@ type Pulse = { id: string; t0: number; kind: AtlasEvent['kind'] | 'novo'; other?
 const POS_KEY = 'bunborn-atlas-pos-v1';
 const pulseColor: Record<Pulse['kind'], string> = { aquisicao: '#8fe3a8', associacao: '#f2cf7a', recuperacao: '#c8a2ff', aplicacao: '#ff9cc8', revisao: '#ffb98a', novo: '#6fe0e6' };
 const eventLabel: Record<AtlasEvent['kind'], string> = { aquisicao: 'aquisição', associacao: 'associação', recuperacao: 'recuperação de memória', aplicacao: 'aplicação', revisao: 'revisão' };
-const allTypes: NodeType[] = ['consulta', 'conhecimento', 'conceito', 'interesse', 'projeto', 'obra', 'experimento', 'habilidade', 'procedimento', 'memoria'];
+const allTypes: NodeType[] = ['consulta', 'conhecimento', 'conceito', 'interesse', 'projeto', 'obra', 'experimento', 'habilidade', 'procedimento', 'memoria', 'livro', 'pergunta', 'invencao', 'descoberta'];
 const allOrigins: EdgeOrigin[] = ['declarada', 'fonte', 'motor', 'inferida', 'hipotese'];
 const directional = new Set(['usa', 'faz parte de', 'resultou em', 'evidência', 'fundamentado em', 'aprendido através de', 'lembra']);
 const loadPos = (): Record<string, [number, number]> => { try { return JSON.parse(localStorage.getItem(POS_KEY) ?? '{}'); } catch { return {}; } };
@@ -36,6 +36,10 @@ function shapePath(g: CanvasRenderingContext2D, type: NodeType, x: number, y: nu
   g.beginPath();
   if (type === 'projeto' || type === 'interesse') { g.moveTo(x, y - r * 1.15); g.lineTo(x + r * 1.15, y); g.lineTo(x, y + r * 1.15); g.lineTo(x - r * 1.15, y); g.closePath(); }
   else if (type === 'obra') g.rect(x - r * 0.85, y - r * 0.85, r * 1.7, r * 1.7);
+  // A book: a wide rectangle; an invention: a gear-like octagon; a discovery: a four-pointed star.
+  else if (type === 'livro') g.rect(x - r * 1.05, y - r * 0.7, r * 2.1, r * 1.4);
+  else if (type === 'invencao') { for (let i = 0; i < 8; i++) { const a = (Math.PI / 4) * i + Math.PI / 8; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r * 1.1, y + Math.sin(a) * r * 1.1); } g.closePath(); }
+  else if (type === 'descoberta') { for (let i = 0; i < 8; i++) { const a = (Math.PI / 4) * i - Math.PI / 2; const rr = i % 2 ? r * 0.45 : r * 1.25; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); }
   else if (type === 'experimento') { g.moveTo(x, y - r * 1.2); g.lineTo(x + r * 1.1, y + r * 0.8); g.lineTo(x - r * 1.1, y + r * 0.8); g.closePath(); }
   else if (type === 'habilidade' || type === 'procedimento') { for (let i = 0; i < 6; i++) { const a = (Math.PI / 3) * i - Math.PI / 6; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r * 1.1, y + Math.sin(a) * r * 1.1); } g.closePath(); }
   else g.arc(x, y, r, 0, Math.PI * 2);
@@ -375,7 +379,7 @@ export function NeuralAtlas({ pollMs = 60000 }: { pollMs?: number } = {}) {
             <li><i className="l fonte" />fundamentada em fonte</li><li><i className="l declarada" />declarada por ela</li><li><i className="l motor" />registrada pelo motor</li><li><i className="l hipotese" />hipótese</li><li><i className="l inferida" />inferida pelo sistema (semelhança de termos; não é uma associação dela)</li>
           </ul>
           <strong>Formas</strong>
-          <p className="atlas-note">● consulta (com anel), conhecimento, memória · ◎ conceito · ◆ interesse/projeto · ■ obra · ▲ experimento · ⬡ habilidade/procedimento</p>
+          <p className="atlas-note">● consulta (com anel), conhecimento, memória · ◎ conceito · ◆ interesse/projeto · ■ obra · ▲ experimento · ⬡ habilidade/procedimento · ▬ documento lido · ✦ descoberta · ⯃ invenção · ● pergunta</p>
           <p className="atlas-note">Tamanho: {sizeLabel[sizeBy]}.</p>
           <strong>Indicadores</strong>
           <ul className="ind">{indicators(atlas).map((i) => <li key={i.label} title={i.how}><b>{i.value}</b> {i.label}<small>{i.how}</small></li>)}</ul>

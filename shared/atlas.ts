@@ -5,7 +5,7 @@
 import type { RecordEntry } from './domain.ts';
 import { contentWords, jaccard, normalize } from './similarity.ts';
 
-export type NodeType = 'consulta' | 'conhecimento' | 'conceito' | 'interesse' | 'projeto' | 'obra' | 'experimento' | 'habilidade' | 'procedimento' | 'memoria';
+export type NodeType = 'consulta' | 'conhecimento' | 'conceito' | 'interesse' | 'projeto' | 'obra' | 'experimento' | 'habilidade' | 'procedimento' | 'memoria' | 'livro' | 'pergunta' | 'invencao' | 'descoberta';
 /** Who or what establishes a link: her (declared), a consulted source, the engine's own records, the system's inference, or an open hypothesis. */
 export type EdgeOrigin = 'declarada' | 'fonte' | 'motor' | 'inferida' | 'hipotese';
 export type AtlasNode = {
@@ -110,6 +110,39 @@ export function buildAtlas(records: RecordEntry[], retrievals: Map<string, { cou
       node(id, { type, label: short(r.data.topic ?? r.data.title ?? r.data.nome ?? r.data.titulo ?? r.data.pergunta ?? r.content, 120), description: desc || null, at: first?.realAt ?? r.realAt, updated: r.realAt, virtualAt: first?.virtualAt ?? r.virtualAt, confidence: r.confidence ?? null, status: status(r), origin: kind === 'artefato' ? 'obra dela' : 'registrado por ela', evidence: (r.data.evidence ?? []) as string[] });
       for (const v of rows.filter((x) => x.entityId === r.entityId)) link(v, id);
     }
+  // 4b. A World Beyond (01/12): documents she read, open questions, inventions and discoveries.
+  for (const r of latestBy(rows.filter((x) => x.kind === 'livro'))) {
+    const first = rows.find((x) => x.entityId === r.entityId);
+    const id = 'l:' + r.entityId;
+    const n = node(id, { type: 'livro', label: short(r.data.titulo ?? r.content, 120), description: [r.data.autoria ? 'Autoria: ' + clean(r.data.autoria, 120) : '', 'Fonte: ' + clean(r.data.fonte, 40), 'Licença: ' + clean(r.data.licenca, 80), `Leitura: seção ${Number(r.data.position ?? -1) + 1} de ${r.data.total ?? '?'}`, r.data.colecao ? 'Coleção: ' + clean(r.data.colecao, 60) : ''].filter(Boolean).join('. '), at: first?.realAt ?? r.realAt, updated: r.realAt, virtualAt: first?.virtualAt ?? r.virtualAt, confidence: null, status: clean(r.data.status, 30) || null, origin: 'documento real que ela abriu' });
+    addSources(n, [{ title: r.data.titulo, url: r.data.url }]);
+    for (const v of rows.filter((x) => x.entityId === r.entityId)) link(v, id);
+    const doc = String(r.data.documento ?? '');
+    for (const v of rows.filter((x) => (x.kind === 'leitura' || x.kind === 'anotacao') && x.data.documento === doc)) { link(v, id); n.occurrences++; }
+  }
+  for (const r of latestBy(rows.filter((x) => x.kind === 'pergunta'))) {
+    const first = rows.find((x) => x.entityId === r.entityId);
+    const id = 'g:' + r.entityId;
+    node(id, { type: 'pergunta', label: short(r.content, 110), description: r.data.resposta ? 'Resposta dela: ' + clean(r.data.resposta, 500) : null, at: first?.realAt ?? r.realAt, updated: r.realAt, virtualAt: first?.virtualAt ?? r.virtualAt, confidence: null, status: clean(r.data.status, 30) || null, origin: 'pergunta dela' });
+    for (const v of rows.filter((x) => x.entityId === r.entityId)) link(v, id);
+    if (r.data.origem) edge(id, 'l:livro:' + String(r.data.origem), 'surgiu da leitura de', 'motor', first?.realAt ?? r.realAt);
+  }
+  for (const r of latestBy(rows.filter((x) => x.kind === 'invencao'))) {
+    const first = rows.find((x) => x.entityId === r.entityId);
+    const sim = (r.data.sim ?? {}) as { works?: string[]; concept?: string[] };
+    const spec = (r.data.spec ?? {}) as { finalidade?: string };
+    const id = 'n:' + r.entityId;
+    node(id, { type: 'invencao', label: short(r.content, 100), description: [clean(spec.finalidade, 240), sim.works?.length ? 'Funciona (simulado): ' + sim.works.join(', ') : 'Nenhuma função confirmada pela simulação', sim.concept?.length ? 'Não funcionou: ' + sim.concept.slice(0, 3).map((x) => clean(x, 80)).join('; ') : ''].filter(Boolean).join('. '), at: first?.realAt ?? r.realAt, updated: r.realAt, virtualAt: first?.virtualAt ?? r.virtualAt, confidence: null, status: clean(r.data.status, 30) || null, origin: 'invenção dela' });
+    for (const v of rows.filter((x) => x.entityId === r.entityId)) link(v, id);
+    for (const t of rows.filter((x) => x.kind === 'teste_invencao' && x.data.invencao === r.entityId)) link(t, id);
+  }
+  for (const r of rows.filter((x) => x.kind === 'descoberta' && x.data.primeira)) {
+    const id = 'd:' + String(r.data.id);
+    const n = node(id, { type: 'descoberta', label: short(r.content.replace(/^Encontrou /, '').replace(/\.$/, ''), 100), description: clean(r.data.detalhe, 300) || null, at: r.realAt, updated: r.realAt, virtualAt: r.virtualAt, confidence: null, status: clean(r.data.regiao, 30) || null, origin: 'descoberta no mundo (simulação)' });
+    link(r, id);
+    if (r.data.doc) edge(id, 'l:livro:' + String(r.data.doc), 'levou à leitura de', 'motor', r.realAt);
+    void n;
+  }
   // 5. Memories that matter to the graph: cited as evidence, or among the most recalled.
   const cited = new Set([...nodes.values()].flatMap((n) => n.evidence));
   const memRows = rows.filter((x) => x.kind === 'memoria' && x.data.status !== 'fonte_consultada' && x.origin === 'criatura');
@@ -177,7 +210,7 @@ export function buildAtlas(records: RecordEntry[], retrievals: Map<string, { cou
   const groups = new Map<string, string[]>();
   for (const id of ids) (groups.get(label.get(id)!) ?? groups.set(label.get(id)!, []).get(label.get(id)!)!).push(id);
   const degree = (id: string) => adj.get(id)!.length;
-  const prefer: Record<NodeType, number> = { interesse: 6, projeto: 5, conceito: 5, consulta: 4, habilidade: 4, experimento: 3, procedimento: 3, conhecimento: 2, obra: 1, memoria: 0 };
+  const prefer: Record<NodeType, number> = { interesse: 6, projeto: 5, conceito: 5, consulta: 4, habilidade: 4, experimento: 3, procedimento: 3, conhecimento: 2, obra: 1, memoria: 0, livro: 4, pergunta: 2, invencao: 3, descoberta: 1 };
   const clusters: Atlas['clusters'] = [];
   for (const [, members] of groups) {
     if (members.length < 2) { for (const m of members) nodes.get(m)!.cluster = 'isolados'; continue; }
