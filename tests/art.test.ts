@@ -159,6 +159,12 @@ describe('painter output tolerance', () => {
     expect(readPainting({ format: 'texto', content: 'x' }).artifact).toBeNull();
     expect(readPainting({ ...painting, strokes: [{ tool: 'balde' }] }).artifact).toBeNull();
   });
+  it('ignores extra top-level keys of the painting (01/12: "maxStrokes", "version")', async () => {
+    const { readPainting } = await import('../worker/ai/cognition');
+    const r = readPainting({ ...painting, maxStrokes: 160, version: 1 });
+    expect(r.artifact?.strokes).toHaveLength(painting.strokes.length);
+    expect(r.artifact).not.toHaveProperty('version');
+  });
 });
 
 describe('decision tolerance for paintings', () => {

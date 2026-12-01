@@ -79,6 +79,20 @@ describe('places (root cause 27/11: 89 refusals of her own stations)', () => {
     expect(roomAt(s.position).id).toBe('estudio');
     expect((await store2.records('habitat')).at(-1)!.content).toBe('Foi até Estúdio.');
   });
+  it('after ir she does the next thing on arrival (01/12: ~80 refusals of ir→criar/diario/ir as "busy walking")', async () => {
+    const { env, store } = setup();
+    await seed(store, (s) => { s.position = { x: 3, y: 8 }; });
+    await tick(env, Date.now() + 1000, fixture([{ type: 'ir', destino: 'estudio' }, { type: 'diario', content: 'Cheguei ao estúdio e a luz da janela cai sobre a mesa de trabalho.' }]));
+    expect((await last(store)).map((o) => o.result)).toEqual(['feita', 'feita']);
+    const s1 = (await store.state())!;
+    expect(s1.activity.kind).toBe('diario');
+    const { env: env2, store: store2 } = setup();
+    await seed(store2, (s) => { s.position = { x: 3, y: 8 }; });
+    await tick(env2, Date.now() + 1000, fixture([{ type: 'ir', destino: 'estudio' }, { type: 'ir', destino: 'quarto' }, { type: 'atividade', activity: 'comer', minutes: 10 }, { type: 'ir', destino: 'sala' }]));
+    const o = await last(store2);
+    expect(o.slice(0, 3).map((x) => x.result)).toEqual(['feita', 'feita', 'feita']);
+    expect(o[3]).toMatchObject({ result: 'recusada', code: 'atividade_em_andamento' });
+  });
 });
 
 describe('diary and memory', () => {

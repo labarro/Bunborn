@@ -268,7 +268,9 @@ export function readPainting(raw: unknown): { artifact: Painting | null; dropped
   if (!r || typeof r !== 'object') return { artifact: null, dropped: 0, why: 'sem objeto artifact' };
   if (r.format !== 'pintura' || !Array.isArray(r.strokes)) return { artifact: null, dropped: 0, why: 'format=' + String(r.format).slice(0, 20) + ', strokes ' + (Array.isArray(r.strokes) ? 'ok' : 'ausente') };
   const strokes = r.strokes.filter((x) => strokeSchema.safeParse(x).success);
-  const again = creatableArtifactSchema.safeParse({ ...r, strokes: strokes.slice(0, 160) });
+  // Extra top-level keys ("maxStrokes", "version"…) are formal noise, not part of the painting (01/12: 9 refusals).
+  const { width, height, background } = r as { width?: unknown; height?: unknown; background?: unknown };
+  const again = creatableArtifactSchema.safeParse({ format: 'pintura', width, height, background, strokes: strokes.slice(0, 160) });
   if (again.success && again.data.format === 'pintura') return { artifact: again.data, dropped: r.strokes.length - strokes.length, why: '' };
   const issue = again.error?.issues[0];
   return { artifact: null, dropped: 0, why: issue ? issue.path.join('.') + ' ' + issue.message : 'inválida' };

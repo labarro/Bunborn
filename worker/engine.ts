@@ -95,6 +95,9 @@ function activate(s: State, kind: string, minutes = 30,allowQueue=false, chosen?
   if (!route.length) throw new Error('objeto_inacessivel');
   if(s.activity.until>s.virtualMinutes){
     if(s.activity.kind===kind&&s.activity.target===target)return 'continuada';
+    // 01/12: after "ir" she has already arrived (position set); what she does next starts when the
+    // walk ends, instead of being refused as "busy" (~80 refusals of ir→criar/diario/jardim).
+    if(s.activity.kind==='caminhar'&&!s.activity.involuntary&&!s.queue?.length){s.position=route[route.length-1];s.activity={kind,until:s.activity.until+minutes,target,intention:s.activity.intention,startNeeds:bodySnapshot(s.needs,s.motives)};return 'iniciada';}
     if(passive.includes(s.activity.kind)&&!s.activity.involuntary&&!s.queue?.length){s.position=route[route.length-1];s.activity={kind,until:s.virtualMinutes+minutes,target,intention:s.activity.intention,startNeeds:bodySnapshot(s.needs,s.motives)};return 'substituida';}
     if(!allowQueue)throw new ToolError('atividade_em_andamento',{current:s.activity.kind,currentStation:s.activity.target,requiredStation:target,remainingVirtualMinutes:Math.round(s.activity.until-s.virtualMinutes),queued:(s.queue??[]).map(q=>q.kind),options:'aguardar o término, ou usar interromper antes'});
     s.queue??=[];if(s.queue.some(a=>a.kind===kind&&a.target===target))return 'ja_agendada';if(s.queue.length>=4)throw new Error('fila_de_atividades_cheia');const tail=s.queue[s.queue.length-1]??s.activity;s.queue.push({kind,until:tail.until+minutes,target,intention:s.activity.intention});return 'agendada';
@@ -506,11 +509,12 @@ async function applyAction(
     case 'ir': {
       const target = resolvePlace(s, a.destino);
       if (!target) throw new ToolError('destino_inexistente', { destino: a.destino, note: 'não há cômodo nem objeto com esse nome; cômodos: ' + houseRooms.map((r) => r.id).join(', ') });
-      if (s.activity.until > s.virtualMinutes && !passive.includes(s.activity.kind)) throw new ToolError('atividade_em_andamento', { current: s.activity.kind, note: 'termine ou interrompa ' + s.activity.kind + ' antes de ir' });
+      if (s.activity.until > s.virtualMinutes && !passive.includes(s.activity.kind) && !(s.activity.kind === 'caminhar' && !s.queue?.length)) throw new ToolError('atividade_em_andamento', { current: s.activity.kind, note: 'termine ou interrompa ' + s.activity.kind + ' antes de ir' });
       const path = target.object ? approach(s.position, target.object, s.objects) : pathfind(s.position, target.cell!, s.objects);
       if (!path.length) throw new ToolError('sem_caminho', { destino: a.destino, note: 'não há caminho livre até lá agora' });
       s.position = path[path.length - 1];
-      s.activity = { kind: 'caminhar', until: s.virtualMinutes + Math.max(2, Math.round(path.length / 2)), target: target.object?.id ?? 'descanso', intention: s.activity.intention, startNeeds: bodySnapshot(s.needs, s.motives) };
+      const from = s.activity.kind === 'caminhar' ? Math.max(s.virtualMinutes, s.activity.until) : s.virtualMinutes;
+      s.activity = { kind: 'caminhar', until: from + Math.max(2, Math.round(path.length / 2)), target: target.object?.id ?? 'descanso', intention: s.activity.intention, startNeeds: bodySnapshot(s.needs, s.motives) };
       record('habitat', `Foi até ${target.label}.`, { walked: path.length - 1, to: target.object?.id ?? roomAt(s.position).id }, { origin: 'criatura' });
       break;
     }
