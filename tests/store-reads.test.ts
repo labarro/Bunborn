@@ -9,6 +9,34 @@ afterEach(() => opened.splice(0).forEach((d) => d.sqlite.close()));
 const full = (d: ReturnType<typeof database>, kind: string, limit: number) =>
   (d.sqlite.prepare('SELECT entity_id FROM records WHERE seq IN (SELECT MAX(seq) FROM records WHERE kind=? GROUP BY entity_id) ORDER BY seq DESC LIMIT ?').all(kind, limit) as { entity_id: string }[]).map((r) => r.entity_id);
 
+describe('system outage freezes her time (01/12, user decision)', () => {
+  it('a 5 h outage leaves body, activity and virtual time as they were, and is recorded', async () => {
+    const { tick } = await import('../worker/engine');
+    const d = database();
+    opened.push(d);
+    const env = { DB: d.db, ENVIRONMENT_ID: 'tool-tests', MIN_DECISION_MINUTES: '0', FREE_TIER_CONFIRMED: 'true', AI_PROVIDERS: 'gemini', ENVIRONMENT: 'test' } as never;
+    const store = new Store(d.db);
+    const t0 = Date.now();
+    const s = born(t0);
+    s.decisions = 30; s.activity.until = 0; s.nextDecisionAt = t0 + 10 * 3600000;
+    s.needs = { ...s.needs, fome: 10, sede: 10, sono: 20 };
+    const token = await store.acquire(t0);
+    await store.commit(token!, s, [entry(s, 'nascimento', 'Nascimento DESCARTÁVEL de teste.', {}, { importance: 1 })], [], true);
+    await store.release(token!);
+    await tick(env, t0 + 5 * 3600000);
+    const after = (await store.state())!;
+    expect(after.virtualMinutes - s.virtualMinutes).toBeCloseTo(s.multiplier, 5); // one normal minute
+    expect(after.needs.fome).toBeLessThan(15);
+    expect(after.needs.sede).toBeLessThan(15);
+    const note = (await store.records('interrupcao')).at(-1)!;
+    expect(note.data).toMatchObject({ frozen: true });
+    expect(Number(note.data.realMinutes)).toBeCloseTo(299, 0);
+    // A normal gap (3 min) is lived as before.
+    await tick(env, t0 + 5 * 3600000 + 180000);
+    expect((await store.state())!.virtualMinutes - after.virtualMinutes).toBeCloseTo(3 * s.multiplier, 5);
+  });
+});
+
 describe('latest() reads a window and stays exact', () => {
   it('matches the full GROUP BY for logs (window) and for entities with many versions (fallback)', async () => {
     const d = database();

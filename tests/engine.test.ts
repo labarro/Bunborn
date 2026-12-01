@@ -115,9 +115,10 @@ describe('continuity and persistence', () => {
     const now = Date.now();
     await seed(store, now);
     await tick(env, now + 86400000, fixture());
+    // 01/12: a day without the system running is an outage: her time stood still (one normal minute lived).
     expect((await store.state())!.decisions).toBe(1);
-    expect((await store.state())!.virtualMinutes).toBe(8640);
-    expect((await store.records('interrupcao')).length).toBe(1);
+    expect((await store.state())!.virtualMinutes).toBe(6);
+    expect((await store.records('interrupcao')).map((r) => r.data.frozen)).toEqual([true]);
   });
   it('runs 72 distinct fixture cycles spanning 35.5 virtual hours with no real AI claim', async () => {
     const { env, store } = setup();
@@ -648,7 +649,8 @@ describe('extended contracts', () => {
     expect((await store.usage())[0].tokens).toBe(100);
   });
   it('consolidates during rest and checkpoints after 24 real fixture cycles', async () => {
-    const { env, store } = setup();
+    const { env: base, store } = setup();
+    const env = { ...base, OUTAGE_MINUTES: '100000' }; // hourly ticks stand for continuous operation
     const now = Date.now();
     await seed(store, now);
     for (let i = 0; i < 24; i++)

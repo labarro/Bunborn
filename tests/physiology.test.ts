@@ -247,7 +247,7 @@ describe('sense from experience (review 25/11 05:40Z)', () => {
     const t0 = Date.now();
     await seed(store, (s) => { s.needs = { ...s.needs, sono: 60, fome: 80, sede: 80 }; s.activity.until = 0; }, t0);
     await tick(env, t0, fixture([{ type: 'atividade', activity: 'dormir', minutes: 60 }]));
-    await tick(env, t0 + 11 * 60000, fixture([]));
+    await tick({ ...env, OUTAGE_MINUTES: '60' }, t0 + 11 * 60000, fixture([])); // one tick stands for 11 working minutes
     const felt = (await store.records('percepcao'))[0];
     expect(felt.content).toMatch(/^Depois de dormir: /);
     expect(felt.content).toMatch(/sono 60 → \d+/);

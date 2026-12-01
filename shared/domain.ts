@@ -411,6 +411,18 @@ export const physiology = {
 // Body plus the motives the creature can feel change (boredom, creativity, curiosity), so perceptions show both.
 export const bodySnapshot = (n: Record<string, number>, m?: Record<string, number>) => ({ ...Object.fromEntries(['fome', 'sede', 'sono', 'energia', 'higiene', 'saude'].map((k) => [k, Math.round(n[k] ?? 0)])), ...(m ? Object.fromEntries(['tedio', 'criatividade', 'curiosidade'].map((k) => [k, Math.round(m[k] ?? 0)])) : {}) });
 export const energyCap = (sono: number) => clamp(100 - Math.max(0, sono - 60) * 2);
+/**
+ * 01/12 (user decision): when the SYSTEM is down, her time stands still. In normal operation the
+ * cron saves her state every minute and the longest cycle holds the lease for ≤5 min, so a gap of
+ * more than 10 real minutes means nothing ran (D1 limit, platform failure). Only one normal minute
+ * of that gap is lived; the rest is frozen and reported. Pauses are handled by reconcile itself.
+ */
+export const OUTAGE_MS = 10 * 60000;
+export function freezeOutage(input: State, now: number, threshold = OUTAGE_MS): { state: State; frozenMinutes: number } {
+  const gap = now - input.updatedAt;
+  if (input.paused || gap <= threshold) return { state: input, frozenMinutes: 0 };
+  return { state: { ...input, updatedAt: now - 60000 }, frozenMinutes: (gap - 60000) / 60000 };
+}
 export function reconcile(input: State, now: number): { state: State; gap: boolean;completed:State['activity'][];events:string[] } {
   const s = structuredClone(input);
   const elapsed = Math.max(0, (now - s.updatedAt) / 60000);

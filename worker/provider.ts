@@ -19,6 +19,7 @@ export type Env = {
   LITE_DAILY_LIMIT: string;
   FLASH_DAILY_LIMIT: string;
   BUDGET_DB?: D1Database;
+  OUTAGE_MINUTES?: string;
   RESTORE_DB?:D1Database;
   TOOL_DB?:D1Database;
   COGNITION?:DurableObjectNamespace;

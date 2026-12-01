@@ -13,6 +13,7 @@ import {
   born,
   clamp,
   reconcile,
+  freezeOutage,
   physiology,
   bodySnapshot,
   feel,
@@ -588,6 +589,8 @@ async function applyAction(
     }
   }
 }
+/** Gap after which the system counts as down and her time freezes (tests of long spans raise it). */
+const outageMs = (env: Env) => Math.max(10, Number(env.OUTAGE_MINUTES) || 10) * 60000;
 export async function tick(
   env: Env,
   now = Date.now(),
@@ -602,13 +605,16 @@ export async function tick(
     if (!original) return { status: 'aguardando_nascimento' };
     if (original.paused) return { status: 'pausado' };
     if (!(await store.capacity())) return { status: 'armazenamento_suspenso' };
-    const { state: s, gap,completed,events } = reconcile(original, now);
+    const frozen = freezeOutage(original, now, outageMs(env));
+    const { state: s, gap,completed,events } = reconcile(frozen.state, now);
     const records: RecordEntry[] = [];
+    if (frozen.frozenMinutes)
+      records.push(entry(s, 'interrupcao', 'O sistema ficou fora do ar; o tempo dela ficou parado durante a queda (nada foi vivido nem decidido nesse intervalo).', { realMinutes: frozen.frozenMinutes, frozen: true }, { origin: 'motor' }));
     if (s.house?.version !== 2) records.push(migrateHouse(s));
     records.push(...perceiveWorld(original, s, await store.latest('ambiente', 30)));
     for (const event of events) records.push(bodyEvent(s, event));
     for(const activity of completed){records.push(entry(s,'atividade_concluida',`Atividade concluída: ${activity.kind}.`,{activity},{virtualAt:activity.until,origin:'simulacao_deterministica'}));const felt=perception(s,activity);if(felt)records.push(felt);}
-    if (gap)
+    if (gap && !frozen.frozenMinutes)
       records.push(
         entry(
           s,
@@ -1268,7 +1274,7 @@ export async function administer(
   try {
     const current = await store.state();
     if (!current) throw new CognitiveError('nao_nasceu');
-    const { state: s, completed, events } = reconcile(current, now);
+    const { state: s, completed, events } = reconcile(freezeOutage(current, now, outageMs(env)).state, now);
     // Activities finishing inside this interval are recorded, never silently dropped.
     const records = [
       ...events.map((event) => bodyEvent(s, event)),
