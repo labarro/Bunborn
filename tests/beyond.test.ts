@@ -293,3 +293,14 @@ describe('homologation fixes (01/12, real models)', () => {
     expect((await outcomes(store))[0]).toMatchObject({ result: 'feita' });
   });
 });
+
+describe('reading is reachable from research (01/12, real-model homologation)', () => {
+  it('research results in the context carry the document id she can read', async () => {
+    const { env, store, t0 } = await setup();
+    const fetcher = (async () => Response.json({ query: { pages: { '29001': { title: 'Óptica', extract: 'A óptica estuda a luz.', pageid: 29001, index: 1 } } } })) as unknown as typeof fetch;
+    await tickAt(env, t0 + 1000, [{ type: 'pesquisar', source: 'wikipedia', query: 'óptica' }], fetcher);
+    const { context } = await buildContext(env, store, (await store.state())!, t0 + 2000);
+    const r = (context.knowledge as { research: { results: { doc?: string }[] }[] }).research[0];
+    expect(r.results[0].doc).toBe('wikipedia:29001');
+  });
+});

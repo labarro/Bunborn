@@ -127,3 +127,9 @@ Prévia de desenvolvimento com dados **sintéticos**: `/world-preview.html?s=lug
     - tentou pesquisar na oficina, recebeu "fora de casa" com a distância, voltou e pesquisou sobre a refração num prisma.
   - **Defeitos corrigidos depois:** observar fora de casa era recusado (agora qualquer ponto que ofereça observar serve); explorar só aceitava o id do local (agora o nome também).
   - **Não aconteceu:** leitura com `ler` (num dos passos não houve decisão; na anotação, o documento ainda não tinha sido aberto) e uma ação `inventar` malformada do Gemini 3.1 Flash Lite.
+
+### Leitura com modelos reais (01/12, depois da entrega)
+
+Em duas rodadas induzidas numa cópia descartável (`artifacts/beyond/reading-homologation.json`), nenhum modelo chegou a usar `ler`. A causa encontrada foi que o contexto mostrava os resultados de pesquisa sem o campo `doc`. Isso foi corrigido: agora vai `doc` e a data de publicação. Na segunda rodada, o modelo já citou o documento certo (`wikipedia:39651`, Arco-íris) numa anotação, que o motor recusou porque o documento ainda não tinha sido aberto. Os modelos sorteados preferiram diário e descanso. Ler continua disponível, sem ser empurrado.
+
+Gutenberg: em 01/12 o gutenberg.org ainda respondia 503. A busca funciona; abrir o texto falha com "documento indisponível".

@@ -1257,7 +1257,7 @@ export async function buildContext(env: Env, store: Store, s: State, now: number
     })),
     // What she learned: recent research results (one entry per question) and concepts.
     knowledge: {
-      research: researchByQuery.slice(0, 3).map((r) => ({ id: r.id, query: r.data.query, source: r.data.source, agoRealMinutes: ago(now, r.realAt), results: ((r.data.results ?? []) as { title: string; excerpt: string; url: string }[]).slice(0, 2).map((x) => ({ title: x.title, excerpt: String(x.excerpt ?? '').slice(0, 220), url: x.url })) })),
+      research: researchByQuery.slice(0, 3).map((r) => ({ id: r.id, query: r.data.query, source: r.data.source, agoRealMinutes: ago(now, r.realAt), results: ((r.data.results ?? []) as { title: string; excerpt: string; url: string; doc?: string; published?: string }[]).slice(0, 3).map((x) => ({ title: x.title, excerpt: String(x.excerpt ?? '').slice(0, 220), url: x.url, ...(x.doc ? { doc: x.doc } : {}), ...(x.published ? { publicado: x.published } : {}) })) })),
       concepts: [...new Map(concepts.filter((r) => !r.data.researchId).map((r) => [r.entityId, { entityId: r.entityId, nome: r.content, descricao: String(r.data.descricao ?? '').slice(0, 160) || undefined }])).values()].slice(0, 10),
       ...(relations.length ? { relations: [...new Map(relations.map((r) => [r.entityId, { de: r.data.from, para: r.data.to, relacao: r.content, status: r.data.status }])).values()].slice(0, 10) } : {}),
       ...learningContext(s, skills, procedures, experiments),

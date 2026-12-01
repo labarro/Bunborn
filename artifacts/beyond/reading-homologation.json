@@ -1,0 +1,58 @@
+{
+ "note": "Cópia DESCARTÁVEL; passos INDUZIDOS; modelos e fonte reais.",
+ "rows": [
+  {
+   "addon": "Pesquise com pesquisar (sem source) como a luz se decompõe num prisma.",
+   "model": "minimaxai/minimax-m3.1-flash",
+   "intention": "Pesquisar como a luz se decompõe num prisma e, com o resultado, preparar uma nova leitura visual do fenômeno.",
+   "actions": [
+    {
+     "action": "pesquisar",
+     "result": "feita"
+    }
+   ]
+  },
+  {
+   "addon": "Leia com ler um resultado de pesquisa que tenha doc (documento = o doc, secao null).",
+   "model": "gemini-3.1-flash-lite",
+   "intention": "Refletir sobre a minha jornada criativa e o papel do observador enquanto contemplo minhas obras no estúdio.",
+   "actions": [
+    {
+     "action": "diario",
+     "result": "feita"
+    },
+    {
+     "action": "atividade:descansar",
+     "result": "feita"
+    }
+   ]
+  },
+  {
+   "addon": "Continue a leitura do mesmo documento com ler (secao null).",
+   "semDecisao": true
+  },
+  {
+   "addon": "Faça uma anotação (anotar) sobre o que leu, no tipo que preferir.",
+   "model": "minimaxai/minimax-m3.1-flash",
+   "intention": "Registrar no diário a leitura visual das duas obras e preparar-me para um novo ciclo criativo, com uma anotação breve sobre o que li.",
+   "actions": [
+    {
+     "action": "diario",
+     "result": "feita"
+    },
+    {
+     "action": "anotar",
+     "result": "recusada",
+     "code": "documento_nao_lido",
+     "detail": {
+      "documento": "wikipedia:39651",
+      "note": "anotações são sobre algo que você abriu com ler"
+     }
+    }
+   ]
+  }
+ ],
+ "reads": [],
+ "books": [],
+ "notes": []
+}
