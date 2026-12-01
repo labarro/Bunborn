@@ -699,8 +699,8 @@ export function App() {
               </div>
             </>
           ) : (
-            <section className="records-panel">
-              <div className="records-toolbar">
+            <section className={`records-panel${tab === 'Mundo' ? ' bare' : ''}`}>
+              {tab === 'Mundo' ? null : <div className="records-toolbar">
                 <div className="section-heading">
                   {['Destaques', 'Diário de bordo', 'Monitoramento', 'Provedores'].includes(tab) ? null : <span className="record-count">{visible.length}</span>}
                   <h2>{tab === 'Linha do tempo' ? 'Registro completo' : tab}</h2>
@@ -754,7 +754,7 @@ export function App() {
                     <Activity size={17} />
                   </button>}
                 </div>
-              </div>
+              </div>}
               {tab === 'Estado interno' ? (
                 <>
                   <div className="all-needs">
@@ -827,7 +827,7 @@ export function App() {
               ) : null}
               {tab === 'Mundo' ? (
                 <Suspense fallback={<div className="empty"><p>Abrindo o mundo…</p></div>}>
-                  <WorldPanel state={state} onHome={() => setTab('Habitat')} />
+                  <WorldPanel state={state} onHome={() => setTab('Habitat')} auth={!!auth} />
                 </Suspense>
               ) : null}
               {tab === 'Conhecimentos' ? (

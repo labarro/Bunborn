@@ -11,6 +11,7 @@ import { roomAt } from '../../shared/house';
 import { drawMap, MAP_W, MAP_H, regionAt, mapPos } from './mapArt';
 import { drawRegion } from './regionArt';
 import { drawInvention } from './inventionArt';
+import { structureTypes } from '../../shared/structures';
 import './world.css';
 
 type Rec = { id: string; entityId: string; content: string; data: Record<string, any>; realAt: number; virtualAt: number };
@@ -39,7 +40,7 @@ function Canvas({ source, scale = 2, className, onClick, children }: { source: H
   );
 }
 
-export default function WorldPanel({ state, onHome }: { state: State | null; onHome?: () => void }) {
+export default function WorldPanel({ state, onHome, auth = false }: { state: State | null; onHome?: () => void; auth?: boolean }) {
   const [data, setData] = useState<Beyond>({});
   const [loaded, setLoaded] = useState(false);
   const w = state?.world;
@@ -75,7 +76,7 @@ export default function WorldPanel({ state, onHome }: { state: State | null; onH
         ))}
       </nav>
       {section === 'mapa' ? <MapSection state={state} vm={vm} progress={progress} data={data} onOpen={(r) => { setPicked(r); setSection('lugar'); }} /> : null}
-      {section === 'lugar' ? <PlaceSection state={state} vm={vm} picked={picked} setPicked={setPicked} data={data} onHome={onHome} /> : null}
+      {section === 'lugar' ? <PlaceSection state={state} vm={vm} picked={picked} setPicked={setPicked} data={data} onHome={onHome} auth={auth} /> : null}
       {section === 'biblioteca' ? <LibrarySection data={data} loaded={loaded} /> : null}
       {section === 'oficina' ? <WorkshopSection state={state} data={data} loaded={loaded} /> : null}
       {section === 'descobertas' ? <DiscoveriesSection data={data} loaded={loaded} /> : null}
@@ -95,14 +96,14 @@ function MapSection({ state, vm, progress, data, onOpen }: { state: State; vm: n
     <div className="world-map-wrap">
       <Canvas source={map} scale={3} className="world-map" onClick={(x, y) => setSel(regionAt(x, y, w))}>
         {regionIds.filter((r) => known.has(r)).map((r) => (
-          <button key={r} className={`map-label ${sel === r ? 'on' : ''} ${w && r in w.visited ? '' : 'unvisited'}`} style={{ left: `${(mapPos[r].x / MAP_W) * 100}%`, top: `${((mapPos[r].y + 10) / MAP_H) * 100}%` }} onClick={() => setSel(r)}>{regions[r].label}</button>
+          <button key={r} className={`map-label ${sel === r ? 'on' : ''} ${r === 'casa' || (w && r in w.visited) ? '' : 'unvisited'}`} style={{ left: `${(mapPos[r].x / MAP_W) * 100}%`, top: `${((mapPos[r].y + 10) / MAP_H) * 100}%` }} onClick={() => setSel(r)}>{regions[r].label}</button>
         ))}
       </Canvas>
       <aside className="world-card">
         {sel && known.has(sel) ? (
           <>
             <h3>{regions[sel].label}</h3>
-            <p className="muted">{w && sel in w.visited ? (sel === 'casa' ? 'o lar dela' : 'visitado') : 'conhecido, nunca visitado'}{sel !== (w?.region ?? 'casa') ? ` · ${route((w?.region as RegionId) ?? 'casa', sel)?.minutes} min a pé daqui` : ' · ela está aqui'}</p>
+            <p className="muted">{sel === 'casa' ? 'o lar dela' : w && sel in w.visited ? 'visitado' : 'conhecido, nunca visitado'}{sel !== (w?.region ?? 'casa') ? ` · ${route((w?.region as RegionId) ?? 'casa', sel)?.minutes} min a pé daqui` : ' · ela está aqui'}</p>
             <p>{regions[sel].description}</p>
             {sel !== 'casa' ? (
               <>
@@ -120,7 +121,9 @@ function MapSection({ state, vm, progress, data, onOpen }: { state: State; vm: n
   );
 }
 
-function PlaceSection({ state, vm, picked, setPicked, data, onHome }: { state: State; vm: number; picked: RegionId; setPicked: (r: RegionId) => void; data: Beyond; onHome?: () => void }) {
+function PlaceSection({ state, vm, picked, setPicked, data, onHome, auth }: { state: State; vm: number; picked: RegionId; setPicked: (r: RegionId) => void; data: Beyond; onHome?: () => void; auth?: boolean }) {
+  const [decided, setDecided] = useState<Record<string, string>>({});
+  const decide = async (id: string, approve: boolean) => { const r = await fetch('/api/structures/decide', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, approve }) }); setDecided((d) => ({ ...d, [id]: r.ok ? (approve ? 'aprovada' : 'recusada') : 'falhou' })); };
   const w = state.world;
   const here = (w?.region as RegionId) ?? 'casa';
   const known = (w?.known ?? ['casa', 'floresta', 'campos', 'oficina']) as RegionId[];
@@ -129,7 +132,8 @@ function PlaceSection({ state, vm, picked, setPicked, data, onHome }: { state: S
   const target = state.activity.target.startsWith(show + ':') ? state.activity.target.split(':')[1] : null;
   const fur = state.identity.traits.aparencia?.value?.match(/^#[0-9a-fA-F]{6}$/) ? state.identity.traits.aparencia.value : '#ece4f1';
   const traveling = state.activity.kind === 'viajar' && state.activity.until > vm;
-  const scene = useMemo(() => (show === 'casa' ? null : drawRegion(show, { vm, rabbitAt: isHere && !traveling ? target ?? regions[show].features[0]?.id : null, fur, sleeping: state.activity.kind === 'dormir' })), [show, Math.floor(vm / 5), isHere, target, fur, traveling, state.activity.kind]);
+  const built = (w?.structures ?? []).filter((x) => x.regiao === show && x.status !== 'abandonada');
+  const scene = useMemo(() => (show === 'casa' ? null : drawRegion(show, { vm, rabbitAt: isHere && !traveling ? target ?? regions[show].features[0]?.id : null, fur, sleeping: state.activity.kind === 'dormir', structures: built.map((x) => ({ ...x, total: structureTypes[x.tipo]?.stages.length ?? 1 })) })), [show, Math.floor(vm / 5), isHere, target, fur, traveling, state.activity.kind, JSON.stringify(built)]);
   const senses = useMemo(() => {
     const inHouse = here === 'casa';
     const room = inHouse ? roomAt(state.position) : null;
@@ -163,6 +167,12 @@ function PlaceSection({ state, vm, picked, setPicked, data, onHome }: { state: S
           <section>
             <h4>O que ela percebe (simulado)</h4>
             <ul className="plain senses">{Object.entries(senses).map(([k, v]) => (v as string[]).length ? <li key={k}><b>{k}</b> {(v as string[]).join(' · ')}</li> : null)}</ul>
+          </section>
+        ) : null}
+        {built.length ? (
+          <section>
+            <h4>Construções dela aqui</h4>
+            <ul className="plain">{built.map((x) => <li key={x.id}><b>{x.nome}</b> · {x.status === 'pronta' ? 'pronta' : x.status === 'aguardando_aprovacao' ? 'aguardando aprovação do observador' : 'etapa ' + x.stage + '/' + (structureTypes[x.tipo]?.stages.length ?? '?')}{x.status === 'aguardando_aprovacao' && auth ? (decided[x.id] ? <> · {decided[x.id]}</> : <> · <button className="text-button" onClick={() => void decide(x.id, true)}>aprovar</button> <button className="text-button" onClick={() => void decide(x.id, false)}>recusar</button></>) : null}</li>)}</ul>
           </section>
         ) : null}
         <section>

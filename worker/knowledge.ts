@@ -56,7 +56,8 @@ export const textOf = (html: string) => entities(html
 const cdata = (s: string) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
 
 async function get(url: URL, accept = 'application/json', max = 400000, headers: Record<string, string> = {}) {
-  const response = await (fetcherRef.current)(url, { headers: { 'User-Agent': UA, Accept: accept, ...headers }, redirect: 'manual', signal: AbortSignal.timeout(14000) });
+  const call = fetcherRef.current;
+  const response = await call(url, { headers: { 'User-Agent': UA, Accept: accept, ...headers }, redirect: 'manual', signal: AbortSignal.timeout(14000) });
   if (response.status >= 300 && response.status < 400) throw new Error('pesquisa_redirecionamento_recusado');
   if (!response.ok) throw new Error('pesquisa_http_' + response.status);
   if (accept === 'application/json') return boundedJson(response, max);
@@ -158,7 +159,7 @@ export function routeQuery(q: string): SourceId[] {
 }
 /** Search one source, or the routed ones (auto). A failing source is reported, not hidden. */
 export async function search(source: SourceId | 'auto', q: string, now: number, fetcher: typeof fetch = fetch): Promise<{ results: SourceResult[]; used: SourceId[]; failed: { source: SourceId; error: string }[] }> {
-  fetcherRef.current = fetcher;
+  fetcherRef.current = (u, i) => fetcher(u, i);
   const used = source === 'auto' ? routeQuery(q) : [source];
   const settled = await Promise.allSettled(used.map((id) => searchSource(id, q, now)));
   const results: SourceResult[] = [];
@@ -211,7 +212,7 @@ const chapterOrder = (title: string) => { const last = title.split('/').pop()!.t
 const wsApi = 'https://pt.wikisource.org/w/api.php';
 /** One Wikisource chapter as readable text. */
 export async function loadChapter(title: string, fetcher: typeof fetch = fetch): Promise<DocSection[]> {
-  fetcherRef.current = fetcher;
+  fetcherRef.current = (u, i) => fetcher(u, i);
   const d = await get(withParams(wsApi, { action: 'parse', format: 'json', page: title, prop: 'text', formatversion: '2' }), 'application/json', 600000) as { parse?: { text?: string } };
   const html = (d.parse?.text ?? '').replace(/<div class="ws-noexport[\s\S]*?<\/div>\s*<\/div>/, '').replace(/<table[\s\S]*?<\/table>/g, '');
   const text = textOf(html);
@@ -219,7 +220,7 @@ export async function loadChapter(title: string, fetcher: typeof fetch = fetch):
 }
 export async function openDocument(id: string, fetcher: typeof fetch = fetch): Promise<{ meta: DocMeta; sections: DocSection[]; pending?: string[] }> {
   if (!docIdPattern.test(id)) throw new Error('documento_invalido');
-  fetcherRef.current = fetcher;
+  fetcherRef.current = (u, i) => fetcher(u, i);
   const [src, ...rest] = id.split(':');
   const key = rest.join(':');
   const source = src as SourceId;
@@ -295,7 +296,7 @@ export async function openDocument(id: string, fetcher: typeof fetch = fetch): P
 export type FeedItem = { title: string; url: string; published: string | null; summary: string; feed: FeedId; matched?: boolean };
 /** Latest items of a feed; with a topic, the matching ones first, or the latest marked as not matching. */
 export async function readFeed(id: FeedId, topic: string | null, fetcher: typeof fetch = fetch): Promise<FeedItem[]> {
-  fetcherRef.current = fetcher;
+  fetcherRef.current = (u, i) => fetcher(u, i);
   const xml = await get(new URL(feeds[id].url), 'application/rss+xml, application/xml, text/xml', 400000) as string;
   const items = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/g)].map(([, it]) => {
     const tag = (n: string) => cdata(new RegExp(`<${n}\\b[^>]*>([\\s\\S]*?)<\\/${n}>`).exec(it)?.[1] ?? '');

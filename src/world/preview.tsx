@@ -17,7 +17,7 @@ s.virtualMinutes = season * 14 * 1440 + 3 * 1440 + hour * 60;
 s.updatedAt = Date.now();
 s.paused = true;
 s.identity.name = 'SINTÉTICA';
-s.world = { ...initialWorld(), region, visited: { casa: 0, floresta: 10, oficina: 20, [region]: 30 }, known: ['casa', 'floresta', 'campos', 'oficina', 'lago', 'biblioteca', 'museu', 'observatorio'], materials: { galho: 4, madeira: 2, junco: 3, argila: 1, flor_amarela: 5, lamparina: 1 } };
+s.world = { ...initialWorld(), region, visited: { casa: 0, floresta: 10, oficina: 20, [region]: 30 }, known: ['casa', 'floresta', 'campos', 'oficina', 'lago', 'biblioteca', 'museu', 'observatorio'], materials: { galho: 4, madeira: 2, junco: 3, argila: 1, flor_amarela: 5, lamparina: 1 }, structures: [{ id: 'mirante_sint', tipo: 'mirante', nome: 'Mirante (SINTÉTICO)', regiao: 'campos', stage: 3, status: 'pronta', startedAt: 0 }, { id: 'estufa_sint', tipo: 'estufa', nome: 'Estufa (SINTÉTICA)', regiao: 'campos', stage: 2, status: 'em_construcao', startedAt: 0 }, { id: 'abrigo_sint', tipo: 'abrigo', nome: 'Abrigo (SINTÉTICO)', regiao: 'campos', stage: 0, status: 'aguardando_aprovacao', startedAt: 0 }] };
 s.activity = { kind: 'explorar', until: s.virtualMinutes + 20, target: `${region}:${regions[region].features[1]?.id ?? regions[region].features[0].id}`, intention: 'prévia sintética' };
 const now = Date.now();
 const rec = (kind: string, content: string, data: Record<string, unknown>, i: number) => ({ id: kind + i, entityId: kind + ':' + i, content, data, realAt: now - i * 3600000, virtualAt: 0 });
@@ -34,7 +34,7 @@ const fixture = {
 };
 const real = window.fetch.bind(window);
 window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => (String(input).includes('/api/beyond') ? Response.json(fixture) : real(input, init))) as typeof fetch;
-function Harness() { return <div style={{ maxWidth: 1180, margin: '0 auto', padding: 16 }}><WorldPanel state={s} /></div>; }
+function Harness() { return <div style={{ maxWidth: 1180, margin: '0 auto', padding: 16 }}><WorldPanel state={s} auth={q.get('auth') === '1'} /></div>; }
 createRoot(document.getElementById('root')!).render(<Harness />);
 // Choose the initial section through the URL (clicks the tab once mounted).
 const sec = q.get('s');

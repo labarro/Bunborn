@@ -266,6 +266,7 @@ export type WorldState = {
   materials: Record<string, number>;
   travel?: { from: RegionId; to: RegionId; departed: number; arrives: number; via: RegionId[] };
   at?: string;
+  /** structures she builds outside (shared/structures.ts) */ structures?: { id: string; tipo: string; nome: string; regiao: RegionId; stage: number; status: 'aguardando_aprovacao' | 'em_construcao' | 'pronta' | 'abandonada'; startedAt: number }[];
   /** dishes she cooked and carries (eaten anywhere) */ pratos?: { id: string; nome: string; fome: number; sede: number; harmonia: number; textura: string; sabor: string }[];
 };
 export const initialWorld = (): WorldState => ({ region: 'casa', visited: { casa: 0 }, known: regionIds.filter((r) => regions[r].known), found: {}, taken: {}, materials: { farinha: 4, sal: 4, tecido: 3 } });

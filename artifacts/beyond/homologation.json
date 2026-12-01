@@ -1,0 +1,2102 @@
+{
+ "note": "Cópia DESCARTÁVEL do backup de produção; fase 1 espontânea, fase 2 INDUZIDA (prompt identificado). Chamadas reais a modelos e fontes.",
+ "backup": "production-fea7d950-a298-44c7-aaef-dd962daba21b.backup.json",
+ "rows": [
+  {
+   "phase": "espontanea",
+   "step": "decisao 1",
+   "at": "2026-12-01T01:46:31.080Z",
+   "result": {
+    "status": "decisao_registrada",
+    "decisions": 1154
+   },
+   "model": "minimaxai/minimax-m3.1-flash",
+   "intention": "Sair do quarto e buscar alimento e água na sala, antes que a exaustão e a sede se agravem.",
+   "actions": [
+    {
+     "action": "ir",
+     "result": "feita"
+    }
+   ],
+   "region": "casa",
+   "activity": "caminhar",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3
+   }
+  },
+  {
+   "phase": "espontanea",
+   "step": "decisao 2",
+   "at": "2026-12-01T01:52:31.080Z",
+   "result": {
+    "status": "decisao_registrada",
+    "decisions": 1155
+   },
+   "model": "minimaxai/minimax-m3.1-flash",
+   "intention": "Comer e beber na sala para recuperar energia, fome e sede antes de voltar a criar.",
+   "actions": [
+    {
+     "action": "atividade:comer",
+     "result": "feita"
+    },
+    {
+     "action": "atividade:beber",
+     "result": "feita"
+    }
+   ],
+   "region": "casa",
+   "activity": "comer",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3
+   }
+  },
+  {
+   "phase": "espontanea",
+   "step": "decisao 3",
+   "at": "2026-12-01T01:58:31.080Z",
+   "result": {
+    "status": "tempo_atualizado"
+   },
+   "region": "casa",
+   "activity": "beber",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3
+   }
+  },
+  {
+   "phase": "espontanea",
+   "step": "decisao 4",
+   "at": "2026-12-01T02:04:31.080Z",
+   "result": {
+    "status": "decisao_registrada",
+    "decisions": 1156
+   },
+   "model": "minimaxai/minimax-m3.1-flash",
+   "intention": "Descansar na sala até recuperar o sono, permanecendo perto da comida e da água.",
+   "actions": [
+    {
+     "action": "atividade:descansar",
+     "result": "feita"
+    }
+   ],
+   "region": "casa",
+   "activity": "descansar",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3
+   }
+  },
+  {
+   "phase": "espontanea",
+   "step": "decisao 5",
+   "at": "2026-12-01T02:10:31.080Z",
+   "result": {
+    "status": "tempo_atualizado"
+   },
+   "region": "casa",
+   "activity": "descansar",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3
+   }
+  },
+  {
+   "phase": "espontanea",
+   "step": "decisao 6",
+   "at": "2026-12-01T02:16:31.080Z",
+   "result": {
+    "status": "decisao_registrada",
+    "decisions": 1157
+   },
+   "model": "minimaxai/minimax-m3.1-flash",
+   "intention": "Levar a curiosidade ao mundo externo: viajar até a floresta nunca visitada e explorar seus contrastes com o interior silencioso.",
+   "actions": [
+    {
+     "action": "viajar",
+     "result": "feita"
+    }
+   ],
+   "region": "casa",
+   "activity": "viajar",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3
+   }
+  },
+  {
+   "phase": "induzida",
+   "step": "viajar",
+   "at": "2026-12-01T02:22:31.080Z",
+   "result": {
+    "status": "decisao_registrada",
+    "decisions": 1158
+   },
+   "model": "minimaxai/minimax-m3.1-flash",
+   "intention": "Explorar a floresta com curiosidade, aproveitando a chegada para descobrir seus recursos e marcas próprias.",
+   "actions": [
+    {
+     "action": "explorar",
+     "result": "feita"
+    }
+   ],
+   "region": "floresta",
+   "activity": "explorar",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3
+   }
+  },
+  {
+   "phase": "induzida",
+   "step": "esperar",
+   "at": "2026-12-01T02:28:31.080Z",
+   "result": {
+    "status": "decisao_registrada",
+    "decisions": 1159
+   },
+   "model": "minimaxai/minimax-m3.1-flash",
+   "intention": "Explorar o riacho da floresta, seguindo o som da água para descobrir o que existe ali.",
+   "actions": [
+    {
+     "action": "explorar",
+     "result": "feita"
+    }
+   ],
+   "region": "floresta",
+   "activity": "explorar",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3
+   }
+  },
+  {
+   "phase": "induzida",
+   "step": "explorar",
+   "at": "2026-12-01T02:34:31.080Z",
+   "result": {
+    "status": "decisao_registrada",
+    "decisions": 1160
+   },
+   "model": "minimaxai/minimax-m3.1-flash",
+   "intention": "Examinar as pegadas na margem do riacho e abrir uma pergunta sobre a criatura que as deixou.",
+   "actions": [
+    {
+     "action": "atividade:observar",
+     "result": "recusada",
+     "code": "lugar_inadequado",
+     "detail": {
+      "regiao": "Floresta",
+      "note": "observar não é possível em Floresta"
+     }
+    },
+    {
+     "action": "pergunta",
+     "result": "feita"
+    }
+   ],
+   "region": "floresta",
+   "activity": "explorar",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3
+   }
+  },
+  {
+   "phase": "induzida",
+   "step": "coletar",
+   "at": "2026-12-01T02:40:31.080Z",
+   "result": {
+    "status": "decisao_registrada",
+    "decisions": 1161
+   },
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "intention": "Coletar galhos e cipós na floresta e depois voltar para casa",
+   "actions": [
+    {
+     "action": "coletar",
+     "result": "feita"
+    },
+    {
+     "action": "coletar",
+     "result": "feita"
+    },
+    {
+     "action": "viajar",
+     "result": "feita"
+    }
+   ],
+   "region": "floresta",
+   "activity": "viajar",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3,
+    "galho": 4,
+    "cipo": 3
+   }
+  },
+  {
+   "phase": "induzida",
+   "step": "viajar-oficina",
+   "at": "2026-12-01T02:46:31.080Z",
+   "result": {
+    "status": "decisao_registrada",
+    "decisions": 1162
+   },
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "intention": "Ir à oficina pela primeira vez para explorar esse novo lugar",
+   "actions": [
+    {
+     "action": "viajar",
+     "result": "feita"
+    }
+   ],
+   "region": "casa",
+   "activity": "viajar",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3,
+    "galho": 4,
+    "cipo": 3
+   }
+  },
+  {
+   "phase": "induzida",
+   "step": "oficina",
+   "at": "2026-12-01T02:52:31.080Z",
+   "result": {
+    "status": "decisao_registrada",
+    "decisions": 1163
+   },
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "intention": "Explorar a oficina recém-chegada, coletar vidro para projetos de luz e consultar os componentes disponíveis para invenção",
+   "actions": [
+    {
+     "action": "explorar",
+     "result": "recusada",
+     "code": "local_inexistente",
+     "detail": {
+      "local": "oficina",
+      "locais": [
+       "bancada",
+       "ferramentas",
+       "estoque",
+       "testes",
+       "banco"
+      ]
+     }
+    },
+    {
+     "action": "coletar",
+     "result": "feita"
+    },
+    {
+     "action": "consultar",
+     "result": "feita"
+    }
+   ],
+   "region": "oficina",
+   "activity": "coletar",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3,
+    "galho": 4,
+    "cipo": 3,
+    "vidro": 2
+   }
+  },
+  {
+   "phase": "induzida",
+   "step": "projetar",
+   "at": "2026-12-01T02:58:31.080Z",
+   "result": {
+    "status": "decisao_registrada",
+    "decisions": 1164
+   },
+   "model": "gemini-3.1-flash-lite",
+   "intention": "Projetar um dispositivo de luz e refração para o estúdio, utilizando o vidro e outros componentes da oficina, integrando o aprendizado sobre o espectro luminoso",
+   "actions": [
+    {
+     "action": "inventar",
+     "result": "recusada",
+     "code": "acao_malformada",
+     "detail": {
+      "note": "formato inválido: id (Invalid string: must match pattern /^[a-z0-9_]{1,40}$/)"
+     }
+    }
+   ],
+   "region": "oficina",
+   "activity": "coletar",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3,
+    "galho": 4,
+    "cipo": 3,
+    "vidro": 2
+   }
+  },
+  {
+   "phase": "induzida",
+   "step": "construir",
+   "at": "2026-12-01T03:04:31.080Z",
+   "result": {
+    "status": "decisao_registrada",
+    "decisions": 1165
+   },
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "intention": "Projetar e construir um dispositivo de luz e refração (prisma luminoso) para o estúdio, usando vidro, lamparina e estrutura de galho/madeira",
+   "actions": [
+    {
+     "action": "inventar",
+     "result": "feita"
+    },
+    {
+     "action": "inventar",
+     "result": "recusada",
+     "code": "material_insuficiente",
+     "detail": {
+      "falta": {
+       "madeira": 2,
+       "lamparina": 1
+      },
+      "etapa": [
+       "base",
+       "suporte",
+       "luz",
+       "lente"
+      ],
+      "note": "materiais vêm de coletar (lugares de fora, estoque da oficina) e de preparar"
+     }
+    }
+   ],
+   "region": "oficina",
+   "activity": "coletar",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3,
+    "galho": 4,
+    "cipo": 3,
+    "vidro": 2
+   }
+  },
+  {
+   "phase": "induzida",
+   "step": "construir2",
+   "at": "2026-12-01T03:10:31.080Z",
+   "result": {
+    "status": "decisao_registrada",
+    "decisions": 1166
+   },
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "intention": "Construir o Prisma Luminoso do Estúdio na oficina usando vidro, lamparina e estrutura de madeira/galho",
+   "actions": [
+    {
+     "action": "inventar",
+     "result": "recusada",
+     "code": "material_insuficiente",
+     "detail": {
+      "falta": {
+       "madeira": 2,
+       "lamparina": 1
+      },
+      "etapa": [
+       "base",
+       "suporte",
+       "luz",
+       "lente"
+      ],
+      "note": "materiais vêm de coletar (lugares de fora, estoque da oficina) e de preparar"
+     }
+    }
+   ],
+   "region": "oficina",
+   "activity": "coletar",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3,
+    "galho": 4,
+    "cipo": 3,
+    "vidro": 2
+   }
+  },
+  {
+   "phase": "induzida",
+   "step": "testar",
+   "at": "2026-12-01T03:16:31.080Z",
+   "result": {
+    "status": "decisao_registrada",
+    "decisions": 1167
+   },
+   "model": "minimaxai/minimax-m3.1-flash",
+   "intention": "Testar o Prisma Luminoso do Estúdio e, se falhar, revisar o projeto para fazê-lo funcionar",
+   "actions": [
+    {
+     "action": "inventar",
+     "result": "feita"
+    }
+   ],
+   "region": "oficina",
+   "activity": "coletar",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3,
+    "galho": 4,
+    "cipo": 3,
+    "vidro": 2
+   }
+  },
+  {
+   "phase": "induzida",
+   "step": "pesquisar",
+   "at": "2026-12-01T03:22:31.080Z",
+   "result": {
+    "status": "decisao_registrada",
+    "decisions": 1168
+   },
+   "model": "minimaxai/minimax-m3.1-flash",
+   "intention": "Pesquisar como funciona a refração da luz em um prisma de vidro para validar o Prisma Luminoso do Estúdio",
+   "actions": [
+    {
+     "action": "pesquisar",
+     "result": "recusada",
+     "code": "fora_de_casa",
+     "detail": {
+      "regiao": "Oficina",
+      "note": "você está em Oficina; pesquisar (o terminal) acontece em casa, a uns 15 minutos de caminhada (viajar casa)"
+     }
+    }
+   ],
+   "region": "oficina",
+   "activity": "coletar",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3,
+    "galho": 4,
+    "cipo": 3,
+    "vidro": 2
+   }
+  },
+  {
+   "phase": "induzida",
+   "step": "casa",
+   "at": "2026-12-01T03:28:31.080Z",
+   "result": {
+    "status": "decisao_registrada",
+    "decisions": 1169
+   },
+   "model": "minimaxai/minimax-m3.1-flash",
+   "intention": "Voltar para casa a fim de pesquisar a refração da luz e continuar o trabalho no estúdio.",
+   "actions": [
+    {
+     "action": "viajar",
+     "result": "feita"
+    }
+   ],
+   "region": "oficina",
+   "activity": "viajar",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3,
+    "galho": 4,
+    "cipo": 3,
+    "vidro": 2
+   }
+  },
+  {
+   "phase": "induzida",
+   "step": "pesquisar2",
+   "at": "2026-12-01T03:34:31.080Z",
+   "result": {
+    "status": "decisao_registrada",
+    "decisions": 1170
+   },
+   "model": "minimaxai/minimax-m3.1-flash",
+   "intention": "Pesquisar em casa como funciona a refração da luz em um prisma de vidro.",
+   "actions": [
+    {
+     "action": "ir",
+     "result": "feita"
+    },
+    {
+     "action": "pesquisar",
+     "result": "feita"
+    }
+   ],
+   "region": "casa",
+   "activity": "pesquisar",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3,
+    "galho": 4,
+    "cipo": 3,
+    "vidro": 2
+   }
+  },
+  {
+   "phase": "induzida",
+   "step": "ler",
+   "at": "2026-12-01T03:40:31.080Z",
+   "result": {
+    "status": "tempo_atualizado"
+   },
+   "region": "casa",
+   "activity": "pesquisar",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3,
+    "galho": 4,
+    "cipo": 3,
+    "vidro": 2
+   }
+  },
+  {
+   "phase": "induzida",
+   "step": "anotar",
+   "at": "2026-12-01T03:46:31.080Z",
+   "result": {
+    "status": "decisao_registrada",
+    "decisions": 1171
+   },
+   "model": "gemini-3.1-flash-lite",
+   "intention": "Dormir para recuperar energias e depois preparar um prato simples para saciar a fome.",
+   "actions": [
+    {
+     "action": "atividade:dormir",
+     "result": "feita"
+    },
+    {
+     "action": "anotar",
+     "result": "recusada",
+     "code": "documento_invalido",
+     "detail": {
+      "documento": "Projeto de Autoconhecimento: Lumi",
+      "note": "use o campo doc de um resultado de pesquisa, de uma descoberta (livro ou obra), ou o link do resultado"
+     }
+    },
+    {
+     "action": "habilidade",
+     "result": "feita"
+    }
+   ],
+   "region": "casa",
+   "activity": "dormir",
+   "materials": {
+    "farinha": 4,
+    "sal": 4,
+    "tecido": 3,
+    "galho": 4,
+    "cipo": 3,
+    "vidro": 2
+   }
+  }
+ ],
+ "counts": {
+  "viagem": 8,
+  "descoberta": 1,
+  "exploracao": 1,
+  "coleta": 3,
+  "pergunta": 1,
+  "pesquisa": 24,
+  "leitura": 43,
+  "livro": 0,
+  "anotacao": 0,
+  "invencao": 1,
+  "teste_invencao": 1,
+  "habilidade": 1,
+  "procedimento": 0,
+  "sonho": 0
+ },
+ "sample": {
+  "descoberta": [
+   {
+    "content": "Encontrou pegadas pequenas e alinhadas na lama da margem.",
+    "data": {
+     "id": "pegadas",
+     "regiao": "floresta",
+     "local": "riacho",
+     "detalhe": "Alguma coisa passou por aqui há pouco.",
+     "primeira": true
+    }
+   }
+  ],
+  "pesquisa": [
+   {
+    "content": "Consulta externa: refração dispersão luz arco-íris fenômeno óptico. 3 resultado(s).",
+    "data": {
+     "query": "refração dispersão luz arco-íris fenômeno óptico",
+     "source": "wikipedia",
+     "results": [
+      {
+       "title": "Óptica",
+       "url": "https://pt.wikipedia.org/?curid=29001",
+       "excerpt": "A óptica (português brasileiro) ou ótica (português europeu) é o ramo da física que estuda o comportamento, a manipulação e a detecção da radiação eletromagnética, incluindo suas interações com a matéria e com instrumentos que a utilizam ou detectam. A óptica geralmente trata do comportamento da luz visível, ultravioleta e infravermelha. O estudo da óptica estende-se a outras formas de radiação eletromagnética, entre elas as ondas de rádio, as micro-ondas e os raios X. O termo \"óptica\" também é aplicado à tecnologia usada para manipular feixes de partículas elementares eletricamente carregadas. A maior parte dos fenômenos ópticos pode ser explicada pela descrição eletromagnética clássica da luz, embora descrições eletromagnéticas completas sejam muitas vezes difíceis de aplicar na prática. A óptica prática costuma recorrer a modelos simplificados. O mais comum deles, a óptica geométrica, trata a luz como um conjunto de raios que se propagam em linha reta e mudam de direção ao atravessar ou refletir em superfícies. A óptica física usa um modelo mais abrangente da luz, que incorpora efeitos ondulatórios como difração e interferência, que não podem ser explicados pela óptica geométrica...",
+       "accessedAt": 1795998875603,
+       "source": "wikipedia"
+      },
+      {
+       "title": "Arco-íris",
+       "url": "https://pt.wikipedia.org/?curid=39651",
+       "excerpt": "Um arco-íris, também chamado popularmente de arco-da-velha, é um fenômeno óptico causado pela refração, pela reflexão interna e pela dispersão da luz em gotas de água, produzindo um espectro contínuo de luz que aparece no céu. O arco-íris tem a forma de um arco circular multicolorido. Os arcos produzidos pela luz solar aparecem sempre na parte do céu diretamente oposta ao Sol. Podem ser formados por muitas formas de água suspensa no ar, entre elas a chuva, a névoa, a água pulverizada e o orvalho transportado pelo ar. Vistos do solo, os arcos-íris costumam parecer arcos iluminados. Em voo, se houver névoa suficiente, podem ser vistos como círculos completos. O centro da curva está sempre sobre uma linha que vai do Sol ao olho do observador. No arco-íris primário, o vermelho ocupa o lado externo e o violeta, o lado interno. Esse arco é produzido pela refração da luz ao entrar em uma gota de água, seguida por uma reflexão no interior da parte posterior da gota e por nova refração quando a luz sai dela. Em um arco-íris duplo, um segundo arco aparece cerca de 10° além do primário. Suas cores são percebidas em ordem inversa, com o vermelho no lado inferior do arco. O recorde do Guinness...",
+       "accessedAt": 1795998875603,
+       "source": "wikipedia"
+      },
+      {
+       "title": "Refração",
+       "url": "https://pt.wikipedia.org/?curid=43481",
+       "excerpt": "Para metais e materiais resistentes a altas temperaturas, veja Metais refratários e Materiais refratários. Na física, refração é a alteração da propagação de uma onda ao passar de um meio para outro ou ao atravessar regiões de um mesmo meio com propriedades diferentes. Está associada à variação da velocidade de fase e, em geral, provoca uma mudança de direção. A refração da luz é o caso mais facilmente observado, mas outras ondas, como ondas sonoras e ondas na água, também sofrem refração. O desvio depende da mudança na velocidade da onda e da direção inicial de sua propagação em relação à direção na qual essa velocidade varia. Na incidência perpendicular a uma interface comum entre meios isotrópicos, a velocidade e o comprimento de onda podem mudar sem que haja desvio de direção. Prismas ópticos e lentes usam a refração para redirecionar a luz, assim como o olho humano. O índice de refração dos materiais varia com o comprimento de onda da luz, fazendo com que o ângulo de refração também varie. Esse fenômeno recebe o nome de dispersão e permite que certos prismas e as gotas de chuva nos arco-íris decomponham a luz branca nas cores espectrais de seu espectro visível.",
+       "accessedAt": 1795998875603,
+       "source": "wikipedia"
+      }
+     ],
+     "cached": false
+    }
+   },
+   {
+    "content": "Consulta externa: solidão arte contemporânea isolamento obra artística. 3 resultado(s).",
+    "data": {
+     "query": "solidão arte contemporânea isolamento obra artística",
+     "source": "wikipedia",
+     "results": [
+      {
+       "title": "A Metamorfose",
+       "url": "https://pt.wikipedia.org/?curid=74728",
+       "excerpt": "A Metamorfose (em alemão: Die Verwandlung) é uma novela de literatura fantástica, ficção e temática existencialista escrita por Franz Kafka entre 1912 e publicada pela primeira vez em 1915. Considerada uma das obras mais importantes da literatura do século XX, a narrativa tornou-se um marco do chamado estilo “kafkiano”, caracterizado pela presença do absurdo, da alienação, da opressão psicológica e do sentimento de estranhamento diante da realidade. A obra narra a história de Gregor Samsa, um caixeiro-viajante que sustenta financeiramente a família e vive preso a uma rotina exaustiva de trabalho e responsabilidades. Certo dia, Gregor acorda inexplicavelmente transformado em um inseto monstruoso, fato que desencadeia uma profunda mudança em sua relação com a família e com a sociedade. Enquanto perde gradualmente sua condição humana aos olhos das pessoas ao redor, Gregor enfrenta isolamento, rejeição e crescente desumanização. Escrita em linguagem objetiva e direta, mesmo diante de acontecimentos fantásticos e grotescos, a novela aborda temas como alienação, culpa, identidade, solidão, relações familiares e o impacto das exigências econômicas sobre a vida humana. Desde sua publicação...",
+       "accessedAt": 1796030735701,
+       "source": "wikipedia"
+      },
+      {
+       "title": "Nu artístico",
+       "url": "https://pt.wikipedia.org/?curid=3214176",
+       "excerpt": "Nu artístico é a designação dada à exposição do corpo de uma pessoa nua em diversos meios artísticos (pintura, escultura, performance ou, mais recentemente, cinema e fotografia). É considerado uma das classificações acadêmicas das obras de arte. A nudez na arte refletiu pelo general os padrões sociais para a estética e a moralidade da época na que a obra foi realizada. Muitas culturas toleram a nudez na arte mais do que na vida real, com diferentes parâmetros sobre o que é aceitável. Assim, num museu no qual se mostram obras com nus, em geral não é aceita a nudez do visitante. Como gênero, o nu é um tema complexo de abordar pelas suas múltiplas variantes, tanto formais quanto estéticas e iconográficas, e há historiadores da arte que o consideram o tema mais importante da história da arte ocidental. Embora se costume associar ao erotismo, o nu pode ter diversas interpretações e significados, da mitologia até a religião, passando pelo estudo anatômico, ou ainda como representação da beleza e ideal estético da perfeição, como na Grécia Antiga. A arte foi de sempre uma representação do mundo e do ser humano, um reflexo da vida. Portanto, o nu não deixou de estar presente na arte, sobretudo...",
+       "accessedAt": 1796030735701,
+       "source": "wikipedia"
+      },
+      {
+       "title": "O Cão (Goya)",
+       "url": "https://pt.wikipedia.org/?curid=7286318",
+       "excerpt": "O Cão (em castelhano: El Perro) é um quadro pintado por Francisco Goya, um famoso pintor romântico espanhol, entre 1819 e 1823, durante os seus últimos anos de vida, onde o pintor se dedicou a explorar e experimentar temas mais sombrios. O Cão é uma obra assombrosa que representa um cão solitário a olhar para cima, apenas com a cabeça visível e encontra-se exposta no Museu do Prado, em Madrid.",
+       "accessedAt": 1796030735701,
+       "source": "wikipedia"
+      }
+     ],
+     "cached": false
+    }
+   },
+   {
+    "content": "Consulta externa: Como funciona a refração da luz em um prisma de vidro e como isso produz as cores do espectro?. 2 resultado(s).",
+    "data": {
+     "query": "Como funciona a refração da luz em um prisma de vidro e como isso produz as cores do espectro?",
+     "source": "wikipedia+wikipedia_en",
+     "requested": "auto",
+     "results": [
+      {
+       "accessedAt": 1796096071080,
+       "source": "wikipedia",
+       "license": "CC BY-SA 4.0",
+       "title": "Óptica",
+       "url": "https://pt.wikipedia.org/?curid=29001",
+       "excerpt": "A óptica (português brasileiro) ou ótica (português europeu) é o ramo da física que estuda o comportamento, a manipulação e a detecção da radiação eletromagnética, incluindo suas interações com a matéria e com instrumentos que a utilizam ou detectam. A óptica geralmente trata do comportamento da luz visível, ultravioleta e infravermelha. O estudo da óptica estende-se a outras formas de radiação eletromagnética, entre elas as ondas de rádio, as micro-ondas e os raios X. O termo \"óptica\" também é aplicado à tecnologia usada para manipular feixes de partículas elementares eletricamente carregadas. A maior parte dos fenômenos ópticos pode ser explicada pela descrição eletromagnética clássica da luz, embora descrições eletromagnéticas completas sejam muitas vezes difíceis de aplicar na prática. A óptica prática costuma recorrer a modelos simplificados. O mais comum deles, a óptica geométrica, trata a luz como um conjunto de raios que se propagam em linha reta e mudam de direção ao atravessar ou refletir em superfícies. A óptica física usa um modelo mais abrangente da luz, que incorpora efeitos ondulatórios como difração e interferência, que não podem ser explicados pela óptica geométrica...",
+       "doc": "wikipedia:29001"
+      },
+      {
+       "accessedAt": 1796096071080,
+       "source": "wikipedia",
+       "license": "CC BY-SA 4.0",
+       "title": "Telescópio ótico",
+       "url": "https://pt.wikipedia.org/?curid=6535002",
+       "excerpt": "Um telescópio ótico é um telescópio que coleta e foca a luz, principalmente da parte visível do espectro eletromagnético, para criar uma imagem ampliada para visualização direta, ou para fazer uma fotografia, ou para coletar dados por meio de sensores eletrônicos de imagem. Existem três tipos principais de telescópio óptico: refratores, que usam lentes (dióptricas) refletores, que usam espelhos (catóptrica) telescópios catadióptricos, que combinam lentes e espelhos A capacidade de um telescópio de resolver pequenos detalhes está diretamente relacionada ao diâmetro (ou abertura) de sua objetiva (a lente primária ou espelho que coleta e focaliza a luz), e seu poder de captação de luz está relacionado à área da objetiva. Quanto maior a objetiva, mais luz o telescópio coleta e mais detalhes ele resolve. As pessoas usam telescópios e binóculos para atividades como astronomia observacional, ornitologia, pilotagem e reconhecimento, além de assistir esportes ou artes performáticas.",
+       "doc": "wikipedia:6535002"
+      }
+     ],
+     "cached": false
+    }
+   }
+  ],
+  "leitura": [
+   {
+    "content": "Leitura da própria obra: Poças do Jardim no Outono Nublado — Lumi.",
+    "data": {
+     "seen": "ao olhar a obra: 32 traços; 8 cores visíveis (#3a3d38 62%, #2d2f2a 24%, #4a4d45 4%, #8a8d85 3%, #3a4550 2% e mais 3)",
+     "artifact": {
+      "format": "pintura",
+      "width": 512,
+      "height": 512,
+      "background": "#3a3d38",
+      "strokes": [
+       {
+        "tool": "retangulo",
+        "color": "#2d2f2a",
+        "fill": true,
+        "x": 0,
+        "y": 320,
+        "w": 512,
+        "h": 192
+       },
+       {
+        "tool": "pincel",
+        "color": "#4a4d45",
+        "size": 8,
+        "points": [
+         {
+          "x": 0,
+          "y": 320
+         },
+         {
+          "x": 512,
+          "y": 315
+         },
+         {
+          "x": 512,
+          "y": 330
+         },
+         {
+          "x": 0,
+          "y": 335
+         }
+        ]
+       },
+       {
+        "tool": "elipse",
+        "color": "#4a5560",
+        "fill": true,
+        "cx": 120,
+        "cy": 380,
+        "rx": 80,
+        "ry": 35
+       },
+       {
+        "tool": "elipse",
+        "color": "#5a6570",
+        "fill": true,
+        "cx": 125,
+        "cy": 382,
+        "rx": 70,
+        "ry": 28
+       },
+       {
+        "tool": "elipse",
+        "color": "#3a4550",
+        "fill": true,
+        "cx": 118,
+        "cy": 378,
+        "rx": 60,
+        "ry": 22
+       },
+       {
+        "tool": "elipse",
+        "color": "#4a5560",
+        "fill": true,
+        "cx": 320,
+        "cy": 400,
+        "rx": 60,
+        "ry": 25
+       },
+       {
+        "tool": "elipse",
+        "color": "#5a6570",
+        "fill": true,
+        "cx": 325,
+        "cy": 402,
+        "rx": 50,
+        "ry": 18
+       },
+       {
+        "tool": "elipse",
+        "color": "#3a4550",
+        "fill": true,
+        "cx": 318,
+        "cy": 398,
+        "rx": 42,
+        "ry": 14
+       },
+       {
+        "tool": "elipse",
+        "color": "#4a5560",
+        "fill": true,
+        "cx": 420,
+        "cy": 360,
+        "rx": 45,
+        "ry": 20
+       },
+       {
+        "tool": "elipse",
+        "color": "#5a6570",
+        "fill": true,
+        "cx": 425,
+        "cy": 362,
+        "rx": 35,
+        "ry": 14
+       },
+       {
+        "tool": "elipse",
+        "color": "#3a4550",
+        "fill": true,
+        "cx": 418,
+        "cy": 358,
+        "rx": 28,
+        "ry": 10
+       },
+       {
+        "tool": "elipse",
+        "color": "#4a5560",
+        "fill": true,
+        "cx": 200,
+        "cy": 440,
+        "rx": 35,
+        "ry": 15
+       },
+       {
+        "tool": "elipse",
+        "color": "#5a6570",
+        "fill": true,
+        "cx": 205,
+        "cy": 442,
+        "rx": 28,
+        "ry": 10
+       },
+       {
+        "tool": "pincel",
+        "color": "#5a5040",
+        "size": 3,
+        "points": [
+         {
+          "x": 80,
+          "y": 340
+         },
+         {
+          "x": 85,
+          "y": 335
+         },
+         {
+          "x": 90,
+          "y": 342
+         },
+         {
+          "x": 95,
+          "y": 338
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#6a6050",
+        "size": 3,
+        "points": [
+         {
+          "x": 160,
+          "y": 350
+         },
+         {
+          "x": 165,
+          "y": 345
+         },
+         {
+          "x": 170,
+          "y": 352
+         },
+         {
+          "x": 175,
+          "y": 348
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#5a5040",
+        "size": 3,
+        "points": [
+         {
+          "x": 280,
+          "y": 360
+         },
+         {
+          "x": 285,
+          "y": 355
+         },
+         {
+          "x": 290,
+          "y": 362
+         },
+         {
+          "x": 295,
+          "y": 358
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#6a6050",
+        "size": 3,
+        "points": [
+         {
+          "x": 380,
+          "y": 330
+         },
+         {
+          "x": 385,
+          "y": 325
+         },
+         {
+          "x": 390,
+          "y": 332
+         },
+         {
+          "x": 395,
+          "y": 328
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#4a4538",
+        "size": 2,
+        "points": [
+         {
+          "x": 100,
+          "y": 420
+         },
+         {
+          "x": 102,
+          "y": 418
+         },
+         {
+          "x": 104,
+          "y": 422
+         },
+         {
+          "x": 106,
+          "y": 419
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#5a5548",
+        "size": 2,
+        "points": [
+         {
+          "x": 220,
+          "y": 460
+         },
+         {
+          "x": 222,
+          "y": 458
+         },
+         {
+          "x": 224,
+          "y": 462
+         },
+         {
+          "x": 226,
+          "y": 459
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#4a4538",
+        "size": 2,
+        "points": [
+         {
+          "x": 340,
+          "y": 430
+         },
+         {
+          "x": 342,
+          "y": 428
+         },
+         {
+          "x": 344,
+          "y": 432
+         },
+         {
+          "x": 346,
+          "y": 429
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#5a5548",
+        "size": 2,
+        "points": [
+         {
+          "x": 460,
+          "y": 380
+         },
+         {
+          "x": 462,
+          "y": 378
+         },
+         {
+          "x": 464,
+          "y": 382
+         },
+         {
+          "x": 466,
+          "y": 379
+         }
+        ]
+       },
+       {
+        "tool": "poligono",
+        "color": "#2a2d25",
+        "fill": true,
+        "points": [
+         {
+          "x": 50,
+          "y": 320
+         },
+         {
+          "x": 70,
+          "y": 300
+         },
+         {
+          "x": 90,
+          "y": 320
+         },
+         {
+          "x": 70,
+          "y": 310
+         }
+        ]
+       },
+       {
+        "tool": "poligono",
+        "color": "#3a3d35",
+        "fill": true,
+        "points": [
+         {
+          "x": 55,
+          "y": 318
+         },
+         {
+          "x": 70,
+          "y": 303
+         },
+         {
+          "x": 85,
+          "y": 318
+         },
+         {
+          "x": 70,
+          "y": 312
+         }
+        ]
+       },
+       {
+        "tool": "poligono",
+        "color": "#2a2d25",
+        "fill": true,
+        "points": [
+         {
+          "x": 440,
+          "y": 320
+         },
+         {
+          "x": 460,
+          "y": 300
+         },
+         {
+          "x": 480,
+          "y": 320
+         },
+         {
+          "x": 460,
+          "y": 310
+         }
+        ]
+       },
+       {
+        "tool": "poligono",
+        "color": "#3a3d35",
+        "fill": true,
+        "points": [
+         {
+          "x": 445,
+          "y": 318
+         },
+         {
+          "x": 460,
+          "y": 303
+         },
+         {
+          "x": 475,
+          "y": 318
+         },
+         {
+          "x": 460,
+          "y": 312
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#6a7580",
+        "size": 1,
+        "points": [
+         {
+          "x": 110,
+          "y": 375
+         },
+         {
+          "x": 115,
+          "y": 378
+         },
+         {
+          "x": 120,
+          "y": 380
+         },
+         {
+          "x": 125,
+          "y": 378
+         },
+         {
+          "x": 130,
+          "y": 375
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#7a8590",
+        "size": 1,
+        "points": [
+         {
+          "x": 112,
+          "y": 382
+         },
+         {
+          "x": 118,
+          "y": 384
+         },
+         {
+          "x": 124,
+          "y": 385
+         },
+         {
+          "x": 130,
+          "y": 384
+         },
+         {
+          "x": 136,
+          "y": 382
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#6a7580",
+        "size": 1,
+        "points": [
+         {
+          "x": 310,
+          "y": 395
+         },
+         {
+          "x": 315,
+          "y": 398
+         },
+         {
+          "x": 320,
+          "y": 400
+         },
+         {
+          "x": 325,
+          "y": 398
+         },
+         {
+          "x": 330,
+          "y": 395
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#7a8590",
+        "size": 1,
+        "points": [
+         {
+          "x": 312,
+          "y": 402
+         },
+         {
+          "x": 318,
+          "y": 404
+         },
+         {
+          "x": 324,
+          "y": 405
+         },
+         {
+          "x": 330,
+          "y": 404
+         },
+         {
+          "x": 336,
+          "y": 402
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#6a7580",
+        "size": 1,
+        "points": [
+         {
+          "x": 410,
+          "y": 355
+         },
+         {
+          "x": 415,
+          "y": 358
+         },
+         {
+          "x": 420,
+          "y": 360
+         },
+         {
+          "x": 425,
+          "y": 358
+         },
+         {
+          "x": 430,
+          "y": 355
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#7a8590",
+        "size": 1,
+        "points": [
+         {
+          "x": 412,
+          "y": 362
+         },
+         {
+          "x": 418,
+          "y": 364
+         },
+         {
+          "x": 424,
+          "y": 365
+         },
+         {
+          "x": 430,
+          "y": 364
+         },
+         {
+          "x": 436,
+          "y": 362
+         }
+        ]
+       },
+       {
+        "tool": "texto",
+        "color": "#8a8d85",
+        "x": 80,
+        "y": 480,
+        "size": 16,
+        "text": "Poças do Jardim no Outono Nublado — Lumi"
+       }
+      ]
+     },
+     "version": 1,
+     "sourceId": "31e0a0f1-7218-453f-9e0c-328449d764e8",
+     "texto": ""
+    }
+   },
+   {
+    "content": "Leitura da própria obra: Do Nublado à Luz do Outono — Lumi.",
+    "data": {
+     "seen": "ao olhar a obra: 26 traços; 15 cores visíveis (#2d3a3f 44%, #1f2a2e 22%, #2a3a3e 9%, #3a4a4e 8%, #4a5a5e 5% e mais 10)",
+     "artifact": {
+      "format": "pintura",
+      "width": 512,
+      "height": 512,
+      "background": "#2d3a3f",
+      "strokes": [
+       {
+        "tool": "retangulo",
+        "color": "#1f2a2e",
+        "fill": true,
+        "x": 0,
+        "y": 380,
+        "w": 512,
+        "h": 132
+       },
+       {
+        "tool": "retangulo",
+        "color": "#2a3a3e",
+        "fill": true,
+        "x": 0,
+        "y": 320,
+        "w": 512,
+        "h": 60
+       },
+       {
+        "tool": "elipse",
+        "color": "#3a4a4e",
+        "fill": true,
+        "cx": 100,
+        "cy": 300,
+        "rx": 120,
+        "ry": 40
+       },
+       {
+        "tool": "elipse",
+        "color": "#3a4a4e",
+        "fill": true,
+        "cx": 300,
+        "cy": 280,
+        "rx": 100,
+        "ry": 35
+       },
+       {
+        "tool": "elipse",
+        "color": "#4a5a5e",
+        "fill": true,
+        "cx": 420,
+        "cy": 310,
+        "rx": 80,
+        "ry": 30
+       },
+       {
+        "tool": "elipse",
+        "color": "#4a5a5e",
+        "fill": true,
+        "cx": 50,
+        "cy": 340,
+        "rx": 90,
+        "ry": 25
+       },
+       {
+        "tool": "pincel",
+        "color": "#5a6a6e",
+        "size": 12,
+        "points": [
+         {
+          "x": 0,
+          "y": 260
+         },
+         {
+          "x": 100,
+          "y": 250
+         },
+         {
+          "x": 200,
+          "y": 265
+         },
+         {
+          "x": 300,
+          "y": 255
+         },
+         {
+          "x": 400,
+          "y": 270
+         },
+         {
+          "x": 512,
+          "y": 260
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#6a7a7e",
+        "size": 8,
+        "points": [
+         {
+          "x": 0,
+          "y": 240
+         },
+         {
+          "x": 120,
+          "y": 230
+         },
+         {
+          "x": 240,
+          "y": 245
+         },
+         {
+          "x": 360,
+          "y": 235
+         },
+         {
+          "x": 480,
+          "y": 250
+         },
+         {
+          "x": 512,
+          "y": 240
+         }
+        ]
+       },
+       {
+        "tool": "elipse",
+        "color": "#d4a843",
+        "fill": true,
+        "cx": 256,
+        "cy": 180,
+        "rx": 60,
+        "ry": 60
+       },
+       {
+        "tool": "elipse",
+        "color": "#e8c060",
+        "fill": true,
+        "cx": 256,
+        "cy": 180,
+        "rx": 45,
+        "ry": 45
+       },
+       {
+        "tool": "elipse",
+        "color": "#f0d880",
+        "fill": true,
+        "cx": 256,
+        "cy": 180,
+        "rx": 30,
+        "ry": 30
+       },
+       {
+        "tool": "pincel",
+        "color": "#e8c060",
+        "size": 6,
+        "points": [
+         {
+          "x": 180,
+          "y": 160
+         },
+         {
+          "x": 200,
+          "y": 150
+         },
+         {
+          "x": 220,
+          "y": 160
+         },
+         {
+          "x": 240,
+          "y": 155
+         },
+         {
+          "x": 260,
+          "y": 165
+         },
+         {
+          "x": 280,
+          "y": 155
+         },
+         {
+          "x": 300,
+          "y": 165
+         },
+         {
+          "x": 320,
+          "y": 150
+         },
+         {
+          "x": 340,
+          "y": 160
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#f0d880",
+        "size": 4,
+        "points": [
+         {
+          "x": 190,
+          "y": 155
+         },
+         {
+          "x": 210,
+          "y": 145
+         },
+         {
+          "x": 230,
+          "y": 155
+         },
+         {
+          "x": 250,
+          "y": 150
+         },
+         {
+          "x": 270,
+          "y": 160
+         },
+         {
+          "x": 290,
+          "y": 150
+         },
+         {
+          "x": 310,
+          "y": 160
+         },
+         {
+          "x": 330,
+          "y": 145
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#c8b070",
+        "size": 3,
+        "points": [
+         {
+          "x": 100,
+          "y": 200
+         },
+         {
+          "x": 130,
+          "y": 190
+         },
+         {
+          "x": 160,
+          "y": 205
+         },
+         {
+          "x": 190,
+          "y": 195
+         },
+         {
+          "x": 220,
+          "y": 210
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#c8b070",
+        "size": 3,
+        "points": [
+         {
+          "x": 350,
+          "y": 200
+         },
+         {
+          "x": 380,
+          "y": 190
+         },
+         {
+          "x": 410,
+          "y": 205
+         },
+         {
+          "x": 440,
+          "y": 195
+         },
+         {
+          "x": 470,
+          "y": 210
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#8a7a5a",
+        "size": 2,
+        "points": [
+         {
+          "x": 80,
+          "y": 350
+         },
+         {
+          "x": 90,
+          "y": 345
+         },
+         {
+          "x": 100,
+          "y": 352
+         },
+         {
+          "x": 110,
+          "y": 348
+         },
+         {
+          "x": 120,
+          "y": 355
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#8a7a5a",
+        "size": 2,
+        "points": [
+         {
+          "x": 200,
+          "y": 360
+         },
+         {
+          "x": 210,
+          "y": 355
+         },
+         {
+          "x": 220,
+          "y": 362
+         },
+         {
+          "x": 230,
+          "y": 358
+         },
+         {
+          "x": 240,
+          "y": 365
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#8a7a5a",
+        "size": 2,
+        "points": [
+         {
+          "x": 350,
+          "y": 350
+         },
+         {
+          "x": 360,
+          "y": 345
+         },
+         {
+          "x": 370,
+          "y": 352
+         },
+         {
+          "x": 380,
+          "y": 348
+         },
+         {
+          "x": 390,
+          "y": 355
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#8a7a5a",
+        "size": 2,
+        "points": [
+         {
+          "x": 450,
+          "y": 340
+         },
+         {
+          "x": 460,
+          "y": 335
+         },
+         {
+          "x": 470,
+          "y": 342
+         },
+         {
+          "x": 480,
+          "y": 338
+         },
+         {
+          "x": 490,
+          "y": 345
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#5a6a5e",
+        "size": 4,
+        "points": [
+         {
+          "x": 60,
+          "y": 420
+         },
+         {
+          "x": 70,
+          "y": 415
+         },
+         {
+          "x": 80,
+          "y": 422
+         },
+         {
+          "x": 90,
+          "y": 418
+         },
+         {
+          "x": 100,
+          "y": 425
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#5a6a5e",
+        "size": 4,
+        "points": [
+         {
+          "x": 180,
+          "y": 430
+         },
+         {
+          "x": 190,
+          "y": 425
+         },
+         {
+          "x": 200,
+          "y": 432
+         },
+         {
+          "x": 210,
+          "y": 428
+         },
+         {
+          "x": 220,
+          "y": 435
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#5a6a5e",
+        "size": 4,
+        "points": [
+         {
+          "x": 320,
+          "y": 420
+         },
+         {
+          "x": 330,
+          "y": 415
+         },
+         {
+          "x": 340,
+          "y": 422
+         },
+         {
+          "x": 350,
+          "y": 418
+         },
+         {
+          "x": 360,
+          "y": 425
+         }
+        ]
+       },
+       {
+        "tool": "pincel",
+        "color": "#5a6a5e",
+        "size": 4,
+        "points": [
+         {
+          "x": 440,
+          "y": 430
+         },
+         {
+          "x": 450,
+          "y": 425
+         },
+         {
+          "x": 460,
+          "y": 432
+         },
+         {
+          "x": 470,
+          "y": 428
+         },
+         {
+          "x": 480,
+          "y": 435
+         }
+        ]
+       },
+       {
+        "tool": "poligono",
+        "color": "#2a3538",
+        "fill": true,
+        "points": [
+         {
+          "x": 200,
+          "y": 380
+         },
+         {
+          "x": 220,
+          "y": 360
+         },
+         {
+          "x": 240,
+          "y": 380
+         },
+         {
+          "x": 220,
+          "y": 370
+         }
+        ]
+       },
+       {
+        "tool": "poligono",
+        "color": "#3a4548",
+        "fill": true,
+        "points": [
+         {
+          "x": 205,
+          "y": 378
+         },
+         {
+          "x": 220,
+          "y": 363
+         },
+         {
+          "x": 235,
+          "y": 378
+         },
+         {
+          "x": 220,
+          "y": 372
+         }
+        ]
+       },
+       {
+        "tool": "texto",
+        "color": "#8a9a9e",
+        "x": 120,
+        "y": 480,
+        "size": 16,
+        "text": "Do Nublado à Luz do Outono — Lumi"
+       }
+      ]
+     },
+     "version": 1,
+     "sourceId": "e9c04c8c-1eb7-4b34-96f6-e1b832bd6769",
+     "texto": ""
+    }
+   },
+   {
+    "content": "Consultou: componentes.",
+    "data": {
+     "consulta": "componentes",
+     "resultado": {
+      "tipos": [
+       "base",
+       "estrutura",
+       "prateleira",
+       "recipiente",
+       "reservatorio",
+       "tubo",
+       "saida",
+       "eixo",
+       "roda",
+       "engrenagem",
+       "alavanca",
+       "apoio",
+       "corda",
+       "caixa_ressonancia",
+       "sino",
+       "luz",
+       "lente",
+       "interruptor",
+       "decoracao"
+      ],
+      "conexoes": [
+       "fixa",
+       "eixo",
+       "tubo",
+       "apoio",
+       "tensionada"
+      ],
+      "regras": [
+       "tudo precisa estar ligado a uma base rígida (rigidez ≥ 0,4) que aguente o peso",
+       "água: reservatório e tubos impermeáveis e ocos (junco, metal, vidro), ligados por \"tubo\" até uma saída (alvo: um canteiro)",
+       "luz: um componente luz de material que emite luz (lamparina, musgo_luminoso); lentes transparentes ampliam",
+       "som: corda de material ressonante, com conexão \"tensionada\", sobre uma caixa_ressonancia; ou sino de material muito ressonante",
+       "alavanca: ligada por \"apoio\" a um componente apoio; engrenagens: duas ligadas por \"eixo\", com dentes",
+       "armazenamento: prateleiras rígidas e recipientes",
+       "até 16 componentes, tamanho 1 a 4; cada unidade de tamanho gasta uma unidade do material"
+      ],
+      "exemplo": {
+       "nome": "Sino de vento",
+       "finalidade": "tocar com o vento",
+       "componentes": [
+        {
+         "id": "base",
+         "tipo": "base",
+         "material": "madeira",
+         "tamanho": 1
+        },
+        {
+         "id": "haste",
+         "tipo": "estrutura",
+         "material": "galho",
+         "tamanho": 1
+        },
+        {
+         "id": "sino1",
+         "tipo": "sino",
+         "material": "metal",
+         "tamanho": 1
+        }
+       ],
+       "conexoes": [
+        {
+         "de": "base",
+         "para": "haste",
+         "tipo": "fixa"
+        },
+        {
+         "de": "haste",
+         "para": "sino1",
+         "tipo": "fixa"
+        }
+       ]
+      }
+     },
+     "texto": ""
+    }
+   }
+  ],
+  "invencao": [
+   {
+    "content": "Prisma Luminoso do Estúdio",
+    "data": {
+     "spec": {
+      "nome": "Prisma Luminoso do Estúdio",
+      "finalidade": "Refratar a luz da lamparina através do vidro criando espectro de cores no estúdio",
+      "componentes": [
+       {
+        "id": "base",
+        "tipo": "base",
+        "material": "madeira",
+        "tamanho": 2
+       },
+       {
+        "id": "suporte",
+        "tipo": "estrutura",
+        "material": "galho",
+        "tamanho": 1
+       },
+       {
+        "id": "luz",
+        "tipo": "luz",
+        "material": "lamparina",
+        "tamanho": 1
+       },
+       {
+        "id": "lente",
+        "tipo": "lente",
+        "material": "vidro",
+        "tamanho": 1
+       },
+       {
+        "id": "prisma",
+        "tipo": "decoracao",
+        "material": "vidro",
+        "tamanho": 1
+       }
+      ],
+      "conexoes": [
+       {
+        "de": "base",
+        "para": "suporte",
+        "tipo": "fixa"
+       },
+       {
+        "de": "suporte",
+        "para": "luz",
+        "tipo": "fixa"
+       },
+       {
+        "de": "suporte",
+        "para": "lente",
+        "tipo": "fixa"
+       },
+       {
+        "de": "lente",
+        "para": "prisma",
+        "tipo": "fixa"
+       }
+      ]
+     },
+     "sim": {
+      "valid": true,
+      "problems": [],
+      "works": [
+       "estrutura",
+       "luz",
+       "decoracao"
+      ],
+      "concept": [],
+      "measures": {
+       "peso": 9,
+       "suporte": 12.9,
+       "raio_luz": 1.9,
+       "intensidade": 0.7
+      },
+      "footprint": {
+       "w": 2,
+       "h": 1
+      },
+      "needs": {
+       "madeira": 2,
+       "galho": 1,
+       "lamparina": 1,
+       "vidro": 2
+      }
+     },
+     "status": "projeto",
+     "versao": 1,
+     "built": 0
+    }
+   }
+  ],
+  "teste_invencao": [
+   {
+    "content": "Testou Prisma Luminoso do Estúdio: funciona como estrutura, luz, decoracao.",
+    "data": {
+     "invencao": "invencao:prisma_luz_estudio",
+     "valid": true,
+     "works": [
+      "estrutura",
+      "luz",
+      "decoracao"
+     ],
+     "problems": [],
+     "concept": [],
+     "measures": {
+      "peso": 9,
+      "suporte": 12.9,
+      "raio_luz": 1.9,
+      "intensidade": 0.7
+     },
+     "efeitos": [],
+     "construida": false,
+     "colocada": false
+    }
+   }
+  ],
+  "anotacao": []
+ }
+}

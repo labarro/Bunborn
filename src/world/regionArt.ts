@@ -47,7 +47,8 @@ const palettes: Record<Tile, (season: string, id: RegionId) => string> = {
 };
 
 export type RegionScene = { canvas: HTMLCanvasElement; hotspots: Record<string, { x: number; y: number; label: string }>; rabbit?: { x: number; y: number } };
-export function drawRegion(id: RegionId, opts: { vm: number; rabbitAt?: string | null; fur?: string; sleeping?: boolean }): RegionScene {
+export type BuiltStructure = { id: string; tipo: string; nome: string; stage: number; status: string; total: number };
+export function drawRegion(id: RegionId, opts: { vm: number; rabbitAt?: string | null; fur?: string; sleeping?: boolean; structures?: BuiltStructure[] }): RegionScene {
   const reg = regions[id];
   const { w, h } = reg.size;
   const inside = indoor(id);
@@ -92,6 +93,7 @@ export function drawRegion(id: RegionId, opts: { vm: number; rabbitAt?: string |
   }
   // Scenery, furniture and features, back to front.
   const items: { d: number; draw: () => void }[] = [];
+  const hotspotsExtra: RegionScene['hotspots'] = {};
   const occupied = (x: number, y: number) => reg.features.some((f) => Math.abs(f.x - x) <= 1 && Math.abs(f.y - y) <= 1);
   if (!inside)
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -110,7 +112,16 @@ export function drawRegion(id: RegionId, opts: { vm: number; rabbitAt?: string |
     }
   if (id === 'campos') items.push({ d: 14 + 4 - 2, draw: () => mound(I, 14, 4, season) });
   if (inside) furnish(id, w, h, items, light);
-  const hotspots: RegionScene['hotspots'] = {};
+  // Structures she built here: on free ground, at a spot fixed by their id (same place every time).
+  for (const st of opts.structures ?? []) {
+    let sx = 2 + (st.id.length * 7) % Math.max(1, w - 4), sy = 2 + (st.id.charCodeAt(0) * 3) % Math.max(1, h - 4);
+    for (let k = 0; k < 40 && (occupied(sx, sy) || ['water', 'path'].includes(terrain(id, sx, sy))); k++) { sx = 1 + ((sx + 3) % (w - 2)); sy = 1 + ((sy + (k % 3 === 0 ? 1 : 0)) % (h - 2)); }
+    const fx = sx, fy = sy;
+    items.push({ d: fx + fy + 0.7, draw: () => structure(I, fx, fy, st, season) });
+    const [hx, hy] = I.at(fx + 0.5, fy + 0.5, 6);
+    (hotspotsExtra[st.id] = { x: hx, y: hy, label: st.nome + (st.status === 'pronta' ? '' : st.status === 'aguardando_aprovacao' ? ' (aguardando aprovação)' : ' (em construção, ' + st.stage + '/' + st.total + ')') });
+  }
+  const hotspots: RegionScene['hotspots'] = { ...hotspotsExtra };
   for (const f of reg.features) {
     const onWall = wallKinds.has(f.kind) && (f.x === 0 || f.y === 0);
     items.push({ d: onWall ? -1 + (f.x + f.y) * 0.01 : f.x + f.y + 0.6, draw: () => feature(I, f, opts.vm, season, light, wx.condition) });
@@ -222,6 +233,24 @@ function sawhorse(I: Iso, x: number, y: number) { I.box(x + 0.1, y + 0.4, x + 0.
 function desk(I: Iso, x: number, y: number) { I.box(x + 0.05, y + 0.15, x + 0.95, y + 0.85, 0, 13, wood); I.box(x + 0.2, y + 0.3, x + 0.5, y + 0.5, 13, 16, hex('#3a5a8a')); I.box(x + 0.55, y + 0.35, x + 0.85, y + 0.6, 13, 14, hex('#f3ead7')); }
 function globe(I: Iso, x: number, y: number) { const [cx, cy] = I.at(x + 0.5, y + 0.5); I.px.rect(cx - 1, cy - 12, 3, 12, dark); I.px.ellipse(cx, cy - 18, 6, 6, hex('#4a7fb3'), 0.35); I.px.ellipse(cx - 2, cy - 19, 2.5, 2, hex('#7fae5a')); }
 
+/** A structure she built (or is building): scaffolding while unfinished, by type when ready. */
+function structure(I: Iso, x: number, y: number, st: BuiltStructure, season: string) {
+  const done = st.status === 'pronta';
+  const frac = st.total ? st.stage / st.total : 0;
+  const box = (u0: number, v0: number, u1: number, v1: number, z0: number, z1: number, c: RGBA) => I.box(x + u0, y + v0, x + u1, y + v1, z0, z1, c);
+  if (st.status === 'aguardando_aprovacao') { for (const [u, v] of [[0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]]) box(u - 0.03, v - 0.03, u + 0.03, v + 0.03, 0, 10, hex('#c9a27e')); const [a, b] = I.at(x + 0.1, y + 0.1, 8), [c, d] = I.at(x + 0.9, y + 0.1, 8); I.px.line(a, b, c, d, hex('#d6455b')); return; }
+  if (!done) { box(0.1, 0.1, 0.9, 0.9, 0, 3, hex('#9a958c')); const hgt = 6 + frac * 26; for (const [u, v] of [[0.15, 0.15], [0.85, 0.15], [0.15, 0.85], [0.85, 0.85]]) box(u - 0.04, v - 0.04, u + 0.04, v + 0.04, 3, 3 + hgt, wood); const [a, b] = I.at(x + 0.15, y + 0.85, 3 + hgt), [c, d] = I.at(x + 0.85, y + 0.85, 3 + hgt); I.px.line(a, b, c, d, wood); return; }
+  switch (st.tipo) {
+    case 'banco_externo': box(0.15, 0.35, 0.85, 0.65, 6, 8, wood); box(0.2, 0.4, 0.28, 0.6, 0, 6, dark); box(0.72, 0.4, 0.8, 0.6, 0, 6, dark); break;
+    case 'mirante': for (const [u, v] of [[0.15, 0.15], [0.85, 0.15], [0.15, 0.85], [0.85, 0.85]]) box(u - 0.04, v - 0.04, u + 0.04, v + 0.04, 0, 30, dark); box(0.05, 0.05, 0.95, 0.95, 30, 33, wood); box(0.05, 0.9, 0.95, 0.95, 33, 40, wood); break;
+    case 'ponte': box(0, 0.3, 1, 0.7, 4, 6, wood); box(0, 0.3, 1, 0.34, 6, 12, dark); box(0, 0.66, 1, 0.7, 6, 12, dark); break;
+    case 'caminho': for (let i = 0; i < 6; i++) { const [a, b] = I.at(x + 0.15 + (i % 3) * 0.3, y + 0.2 + Math.floor(i / 3) * 0.5); I.px.ellipse(a, b, 4, 2, hex('#b9b4aa'), 0.3); } break;
+    case 'canteiro_externo': box(0.1, 0.1, 0.9, 0.9, 0, 4, hex('#7a5a43')); { const [a, b] = I.at(x + 0.5, y + 0.5, 4); I.px.ellipse(a, b - 3, 6, 3, hex(season === 'inverno' ? '#9bb0a0' : '#6faa55'), 0.3); } break;
+    case 'estufa': box(0.05, 0.05, 0.95, 0.95, 0, 4, hex('#9a958c')); I.top(x + 0.05, y + 0.05, x + 0.95, y + 0.95, 26, [207, 232, 239, 170]); I.left(x + 0.05, x + 0.95, y + 0.95, 4, 26, [207, 232, 239, 150]); I.right(x + 0.95, y + 0.05, y + 0.95, 4, 26, [190, 220, 230, 150]); { const [a, b] = I.at(x + 0.5, y + 0.6, 6); I.px.ellipse(a, b - 4, 7, 4, hex('#5f9a52'), 0.3); } break;
+    case 'abrigo': box(0.1, 0.1, 0.9, 0.9, 0, 18, hex('#a7754c')); { const [a, b] = I.at(x + 0.1, y + 0.9, 18), [c, d] = I.at(x + 0.9, y + 0.9, 18), [e, g] = I.at(x + 0.5, y + 0.5, 32); I.px.poly([[a, b], [c, d], [e, g]], hex('#9fae62')); } break;
+    default: box(0.2, 0.2, 0.8, 0.3, 0, 26, wood); box(0.2, 0.2, 0.8, 0.26, 10, 24, hex('#f2ece0'));
+  }
+}
 function feature(I: Iso, f: Feature, vm: number, season: string, light: number, cond: string) {
   currentI = I;
   const { x: fx, y: fy } = f;

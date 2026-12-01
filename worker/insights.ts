@@ -132,7 +132,7 @@ export async function atlas(env: Env) {
 export async function beyond(env: Env) {
   return cached(env, 'beyond', 60000, async () => {
     const store = new Store(env.DB);
-    const kinds = ['livro', 'anotacao', 'pergunta', 'invencao', 'teste_invencao', 'descoberta', 'receita', 'aspiracao', 'significado', 'vitrine', 'sonho', 'recomendacao', 'viagem', 'coleta', 'exploracao', 'uso_invencao'] as const;
+    const kinds = ['construcao', 'livro', 'anotacao', 'pergunta', 'invencao', 'teste_invencao', 'descoberta', 'receita', 'aspiracao', 'significado', 'vitrine', 'sonho', 'recomendacao', 'viagem', 'coleta', 'exploracao', 'uso_invencao'] as const;
     const lists = await Promise.all(kinds.map((k) => store.latest(k, k === 'descoberta' || k === 'anotacao' ? 40 : 20)));
     const by = Object.fromEntries(kinds.map((k, i) => [k, lists[i]])) as Record<(typeof kinds)[number], Awaited<ReturnType<Store['latest']>>>;
     const pick = (r: { id: string; entityId: string; content: string; data: Record<string, unknown>; realAt: number; virtualAt: number }) => ({ id: r.id, entityId: r.entityId, content: r.content, data: r.data, realAt: r.realAt, virtualAt: r.virtualAt });

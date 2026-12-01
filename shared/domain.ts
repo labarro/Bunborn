@@ -4,6 +4,7 @@ import { species, type Plot } from './world.ts';
 import { regionIds, type WorldState } from './regions.ts';
 import { inventionSpecSchema } from './inventions.ts';
 import { materialIds } from './materials.ts';
+import { structureTypes } from './structures.ts';
 export const categories = [
   'episodica',
   'semantica',
@@ -239,6 +240,8 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('aspiracao'), acao: z.enum(['declarar', 'revisar', 'abandonar']), id: short, texto: z.string().max(400).nullable(), evidence: z.array(z.string().max(100)).max(8) }).strict(),
   z.object({ type: z.literal('significado'), alvo: short, texto: z.string().min(1).max(400), evidence }).strict(),
   z.object({ type: z.literal('compartilhar'), alvo: short, nota: z.string().max(400).nullable() }).strict(),
+  // Building outside (world building): plan, advance stage by stage with real materials, abandon or resume.
+  z.object({ type: z.literal('construcao'), acao: z.enum(['projetar', 'avancar', 'abandonar', 'retomar']), id: z.string().regex(/^[a-z0-9_]{1,40}$/), tipo: z.enum(Object.keys(structureTypes) as [string, ...string[]]).nullable(), nome: z.string().max(80).nullable() }).strict(),
 ]);
 export const decisionSchema = z
   .object({

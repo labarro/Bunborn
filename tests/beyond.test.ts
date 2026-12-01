@@ -263,3 +263,33 @@ describe('Neural Atlas with the world beyond', () => {
     expect(a.nodes.find((n) => n.id === 'n:invencao:lira')!.description).toMatch(/Funciona \(simulado\): som/);
   });
 });
+
+describe('world building (structures outside, in stages)', () => {
+  it('a small structure goes stage by stage with real materials; a large one waits for the observer; a ready shelter allows sleep away', async () => {
+    const { env, store, t0 } = await setup((s) => { s.world = { ...initialWorldFor(), region: 'campos', visited: { casa: 0, campos: 0 }, materials: { madeira: 2, resina: 1, pedra: 4 } }; });
+    await tickAt(env, t0 + 1000, [{ type: 'construcao', acao: 'projetar', id: 'banco_colina', tipo: 'banco_externo', nome: 'Banco da colina' }, { type: 'construcao', acao: 'avancar', id: 'banco_colina', tipo: null, nome: null }]);
+    let s = (await store.state())!;
+    expect(s.world!.structures![0]).toMatchObject({ stage: 1, status: 'em_construcao' });
+    expect(s.world!.materials.madeira).toBe(0);
+    await tickAt(env, t0 + 400000, [{ type: 'construcao', acao: 'avancar', id: 'banco_colina', tipo: null, nome: null }]);
+    s = (await store.state())!;
+    expect(s.world!.structures![0].status).toBe('pronta');
+    await tickAt(env, t0 + 800000, [{ type: 'construcao', acao: 'projetar', id: 'abrigo1', tipo: 'abrigo', nome: 'Abrigo do campo' }, { type: 'construcao', acao: 'avancar', id: 'abrigo1', tipo: null, nome: null }]);
+    const o = await outcomes(store);
+    expect(o[1]).toMatchObject({ result: 'recusada', code: 'aguardando_aprovacao' });
+    // Lake does not take a bridge: the place decides what can be built.
+    await tickAt(env, t0 + 1200000, [{ type: 'construcao', acao: 'projetar', id: 'ponte1', tipo: 'ponte', nome: null }]);
+    expect((await outcomes(store))[0]).toMatchObject({ result: 'recusada', code: 'lugar_inadequado' });
+  });
+});
+
+describe('homologation fixes (01/12, real models)', () => {
+  it('observing away uses a spot that offers it; exploring accepts the spot name', async () => {
+    const { env, store, t0 } = await setup((s) => { s.world = { ...initialWorldFor(), region: 'floresta', visited: { casa: 0, floresta: 0 } }; });
+    await tickAt(env, t0 + 1000, [{ type: 'atividade', activity: 'observar', minutes: 20, objectId: 'riacho' }]);
+    expect((await outcomes(store))[0]).toMatchObject({ result: 'feita' });
+    expect((await store.state())!.activity.target).toBe('floresta:riacho');
+    await tickAt(env, t0 + 400000, [{ type: 'explorar', local: 'Carvalho antigo' }]);
+    expect((await outcomes(store))[0]).toMatchObject({ result: 'feita' });
+  });
+});

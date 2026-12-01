@@ -425,5 +425,12 @@
     "type": "compartilhar",
     "alvo": "string maxLength 160",
     "nota": "string maxLength 400 | null"
+  },
+  {
+    "type": "construcao",
+    "acao": "projetar|avancar|abandonar|retomar",
+    "id": "string",
+    "tipo": "banco_externo|mirante|ponte|caminho|canteiro_externo|estufa|abrigo|galeria_externa | null",
+    "nome": "string maxLength 80 | null"
   }
 ]

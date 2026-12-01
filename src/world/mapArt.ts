@@ -51,7 +51,7 @@ export function drawMap(w: WorldState | undefined, vm: number, travelProgress: n
   for (const r of regionIds) {
     if (!known.has(r)) continue;
     const { x, y } = mapPos[r];
-    const visited = !!w && r in w.visited;
+    const visited = r === 'casa' || (!!w && r in w.visited);
     drawIcon(px, r, x, y, visited);
   }
   // Night tint.

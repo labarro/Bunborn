@@ -38,3 +38,13 @@ Atualizado em 24/11/2026 (UTC). Agente único, sem subagentes. Nascimento perman
 - [x] Destaques, Diário de bordo, contador de visitantes, prévia de compartilhamento, listas do mais recente para o mais antigo.
 - [x] Validação por ação (uma ação malformada não descarta a decisão inteira).
 - [x] Produção com todo o teto global de IA; a homologação pausada não consome cota.
+
+## A World Beyond (01/12/2026)
+
+- [x] Diagnóstico da trajetória (WORLD.md §1)
+- [x] Fontes reais verificadas localmente e na Cloudflare (EXTERNAL_KNOWLEDGE.md); bug de `fetch` só no Worker encontrado e corrigido
+- [x] Pesquisa unificada, leitura progressiva, notas, perguntas, biblioteca, atualidades, consultar
+- [x] Regiões, viagens, exploração, recursos, descobertas, sentidos, materiais, invenções, culinária, construções, aspirações, significado, vitrine, sonhos
+- [x] Aba Mundo e casa vazia quando ela sai; Neural Atlas com os novos tipos
+- [x] Testes determinísticos (beyond.test.ts) e homologação cognitiva com modelos reais em cópia descartável (`artifacts/beyond/`)
+- [ ] Observação de 24 h, 72 h e 7 dias (`node scripts/beyond-observation.mjs 24 <início>`), que depende do tempo passar

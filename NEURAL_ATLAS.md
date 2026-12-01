@@ -152,3 +152,18 @@ Medido em Chromium headless sem GPU. O heap ficou em 16 MB.
 - **Agrupamentos:** são por estrutura e termos, sem embeddings.
 - **Posições:** ficam neste navegador, e outro navegador começa do zero.
 - **Desempenho acima de alguns milhares de nós:** não foi testado.
+
+## Um mundo além da casa (01/12/2026)
+
+Novos tipos de nó:
+- **documento lido ▬:** registro `livro`, que absorve as leituras e anotações dele;
+- **pergunta;**
+- **invenção ⯃:** a descrição diz o que a simulação confirmou e o que não funcionou;
+- **descoberta ✦.**
+
+Ligações só por registro:
+- conceito que cita uma leitura → "aprendido através de" o documento;
+- pergunta nascida de uma anotação → "surgiu da leitura de";
+- descoberta de um livro → "levou à leitura de".
+
+Invenção sem evidência citada fica sem ligação.

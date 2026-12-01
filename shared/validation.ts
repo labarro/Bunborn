@@ -108,6 +108,7 @@ export const stateSchema = z
       materials: z.record(z.string().max(40), z.number().int().min(0).max(999)),
       travel: z.object({ from: z.string().max(20), to: z.string().max(20), departed: time, arrives: time, via: z.array(z.string().max(20)).max(10) }).strict().optional(),
       at: z.string().max(60).optional(),
+      structures: z.array(z.object({ id: z.string().max(40), tipo: z.string().max(30), nome: z.string().max(80), regiao: z.string().max(20), stage: z.number().int().min(0).max(10), status: z.enum(['aguardando_aprovacao', 'em_construcao', 'pronta', 'abandonada']), startedAt: time }).strict()).max(24).optional(),
       pratos: z.array(z.object({ id: z.string().max(60), nome: z.string().max(80), fome: z.number(), sede: z.number(), harmonia: z.number(), textura: z.string().max(80), sabor: z.string().max(200) }).strict()).max(8).optional(),
     }).strict().optional(),
     complexNext: z.boolean(),

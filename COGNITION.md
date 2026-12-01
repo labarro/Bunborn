@@ -194,3 +194,15 @@ O modelo escolhe dentre ferramentas permitidas e pode recusar sugestões do obse
 ## Conceitos (28/11)
 
 A ação `conceito` registra uma ideia que ela entendeu, com evidências. Uma busca, sozinha, não é um conceito. `relacionar` liga dois conceitos. O contexto traz até 10 conceitos e 10 relações. Detalhes em NEURAL_ATLAS.md.
+
+## Um mundo além da casa (01/12/2026)
+
+- **Núcleo do prompt:** uma frase honesta sobre o mundo simulado no lugar das três menções a "simulação" (diagnóstico em WORLD.md).
+- **Módulo world:** descreve o mundo de fora, a oficina, a culinária, a pesquisa real e a leitura como possibilidades ("se e quando quiser").
+- **Contexto:**
+  - `place`, `senses`;
+  - `knowledge.reading`, `knowledge.openQuestions`;
+  - `aspirations`, `inventions` e `lastDream` (só quando existem).
+- **Catálogos:** só via `consultar`.
+- **Ações novas:** ler, anotar, pergunta, biblioteca, atualidades, consultar, viajar, explorar, coletar, preparar, inventar, cozinhar, construcao, aspiracao, significado e compartilhar.
+- **Tamanho:** contratos de 8,3 KB para 12,4 KB.

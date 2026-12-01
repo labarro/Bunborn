@@ -74,3 +74,24 @@ Decisões:
 - O ritmo de decisões não aumentou.
 
 Detalhes em [COGNITIVE_ROUTING.md](COGNITIVE_ROUTING.md), [AI_PROVIDERS.md](AI_PROVIDERS.md) e [MODEL_BENCHMARKS.md](MODEL_BENCHMARKS.md).
+
+## A World Beyond (01/12/2026)
+
+Fases e dependências:
+
+| Fase | Depende de | Conteúdo |
+|---|---|---|
+| 1. Diagnóstico | — | Trajetória (backup fea7d950), prompt, memória, ferramentas |
+| 2. Conhecimento real | 1 | 15 fontes verificadas, roteamento, leitura em seções, feeds |
+| 3. Biblioteca | 2 | Registros `livro`, notas, perguntas, cache de documentos (migração 0012) |
+| 4. Mundo exterior | — | Regiões, viagens, descobertas, recursos renováveis, persistência determinística |
+| 5. Sentidos | 4 | `shared/senses.ts` |
+| 6. Invenções | 4 | Materiais, linguagem declarativa, simulação, construção, uso |
+| 7–8. Aplicação e construções | 6 | Testes como evidência, estruturas por etapas com aprovação |
+| 9–12. Culinária, aspirações, sonhos, vitrine | 4, 6 | Pratos, aspiração/significado/compartilhar, sonhos marcados |
+| 13. Interface | 2–9 | Aba Mundo (mapa, lugar, biblioteca, oficina, descobertas, pessoal), casa vazia quando ela sai |
+| 14. Cognição | 2–9 | Contexto compacto, `consultar` sob demanda, prompt sem enquadramento repetido de simulação |
+| 16. Homologação | todas | Testes determinísticos, fontes na Cloudflare, modelos reais em cópia descartável, capturas |
+| 17. Entrega | 16 | Documentação, backup, migração, implantação |
+
+Restrições mantidas: agente único, sem reset, sem custos, sem modelos locais, nada obrigatório para ela.

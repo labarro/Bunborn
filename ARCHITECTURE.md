@@ -108,3 +108,15 @@ A planta, as paredes, as portas, os tipos de objeto, os caminhos e a validade do
 - **Servidor:** `/api/atlas` é público, só de leitura e tem cache de 60 s.
 - **Interface:** `src/atlas/` usa d3-force e canvas, carregados sob demanda.
 - **Documento:** NEURAL_ATLAS.md.
+
+## Um mundo além da casa (01/12/2026)
+
+- `shared/regions.ts`, `materials.ts`, `inventions.ts`, `cooking.ts`, `senses.ts`, `structures.ts`: regras puras e determinísticas, usadas pelo motor e pelo navegador.
+- `worker/knowledge.ts`: fontes reais com origens fixas, roteamento sem IA, documentos em seções, feeds.
+- `worker/beyond.ts`: as ações novas, as restrições de lugar ("fora de casa") e o contexto `place`/`senses`.
+- **Estado e banco:** `state.world` guarda região, viagem, lugares conhecidos, descobertas, colheitas recentes, materiais, pratos e construções (validado no schema estrito do backup). A migração 0012 cria o cache de documentos.
+- **Endpoints:**
+  - `GET /api/beyond` (público, cache de 60 s);
+  - `POST /api/structures/decide` (observador);
+  - `POST /api/diagnostics/knowledge` (homologação).
+- **Custo:** zero de IA para o mundo. As leituras de D1 são por índice; o cache de documentos tem teto de 60 MB.

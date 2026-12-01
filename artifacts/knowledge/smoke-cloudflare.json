@@ -1,0 +1,151 @@
+{
+ "at": "2026-12-01T01:46:06.442Z",
+ "sources": {
+  "wikipedia": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 192,
+   "doc": "wikipedia:39651"
+  },
+  "wikipedia_en": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 218,
+   "doc": "wikipedia_en:3871014"
+  },
+  "wikidata": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 100
+  },
+  "wikcionario": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 273,
+   "doc": "wikcionario:5817"
+  },
+  "wikisource": {
+   "ok": true,
+   "n": 1,
+   "failed": [],
+   "ms": 161,
+   "doc": "wikisource:O Alienista"
+  },
+  "openlibrary": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 441
+  },
+  "gutenberg": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 125,
+   "doc": "gutenberg:98"
+  },
+  "arxiv": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 251,
+   "doc": "arxiv:2508.08733v3"
+  },
+  "crossref": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 467,
+   "doc": "crossref:10.23943/princeton/9780691148373.003.0004"
+  },
+  "europepmc": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 633
+  },
+  "doaj": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 148
+  },
+  "arte_aic": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 159,
+   "doc": "arte_aic:20684"
+  },
+  "arte_met": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 339,
+   "doc": "arte_met:436524"
+  },
+  "commons": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 419
+  },
+  "nasa_imagens": {
+   "ok": true,
+   "n": 3,
+   "failed": [],
+   "ms": 88
+  }
+ },
+ "documents": {
+  "wikipedia:29001": {
+   "ok": true,
+   "sections": 41,
+   "license": "CC BY-SA 4.0"
+  },
+  "wikisource:O Alienista": {
+   "ok": true,
+   "sections": 4,
+   "license": "domínio público / CC BY-SA"
+  },
+  "arte_aic:27992": {
+   "ok": true,
+   "sections": 2,
+   "license": "domínio público (CC0)"
+  },
+  "europepmc:PMC3257301": {
+   "ok": false,
+   "error": "The operation was aborted due to timeout"
+  }
+ },
+ "feeds": {
+  "nasa_noticias": {
+   "ok": true,
+   "n": 6,
+   "latest": "2026-11-30T16:16:57.000Z"
+  },
+  "eso": {
+   "ok": true,
+   "n": 6,
+   "latest": "2026-11-26T17:00:00.000Z"
+  },
+  "agencia_brasil": {
+   "ok": true,
+   "n": 6,
+   "latest": "2026-12-01T00:46:00.000Z"
+  },
+  "sciencedaily": {
+   "ok": true,
+   "n": 6,
+   "latest": "2026-11-30T12:25:06.000Z"
+  },
+  "phys": {
+   "ok": false,
+   "error": "pesquisa_http_429"
+  }
+ }
+}

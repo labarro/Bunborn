@@ -1970,6 +1970,65 @@
               "nota"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "construcao"
+              },
+              "acao": {
+                "type": "string",
+                "enum": [
+                  "projetar",
+                  "avancar",
+                  "abandonar",
+                  "retomar"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "tipo": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "banco_externo",
+                      "mirante",
+                      "ponte",
+                      "caminho",
+                      "canteiro_externo",
+                      "estufa",
+                      "abrigo",
+                      "galeria_externa"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "nome": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "acao",
+              "id",
+              "tipo",
+              "nome"
+            ],
+            "additionalProperties": false
           }
         ]
       },

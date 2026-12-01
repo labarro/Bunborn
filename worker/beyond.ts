@@ -6,13 +6,14 @@ import { regions, regionIds, route, travelMinutes, available, explore, initialWo
 import { materials, preparations } from '../shared/materials';
 import { simulate, componentTypes, type InventionSpec } from '../shared/inventions';
 import { cook } from '../shared/cooking';
+import { structureTypes } from '../shared/structures';
 import { sense, taste } from '../shared/senses';
 import { roomAt } from '../shared/house';
 import { growth, species } from '../shared/world';
 import { search, openDocument, loadChapter, readFeed, routeFeed, docFromUrl, docIdPattern, sources, feeds, type SourceId } from './knowledge';
 import { Store, ToolError, entry } from './store';
 
-export const beyondTypes = new Set(['ler', 'anotar', 'pergunta', 'biblioteca', 'atualidades', 'consultar', 'viajar', 'explorar', 'coletar', 'preparar', 'inventar', 'cozinhar', 'aspiracao', 'significado', 'compartilhar']);
+export const beyondTypes = new Set(['construcao', 'ler', 'anotar', 'pergunta', 'biblioteca', 'atualidades', 'consultar', 'viajar', 'explorar', 'coletar', 'preparar', 'inventar', 'cozinhar', 'aspiracao', 'significado', 'compartilhar']);
 export const worldOf = (s: State): WorldState => (s.world ??= initialWorld());
 export const regionOf = (s: State): RegionId => (s.world?.region as RegionId) ?? 'casa';
 /** Tools that need the house (its stations, furniture, garden). Away, they are refused with the distance home. */
@@ -157,7 +158,11 @@ export async function applyBeyond(a: Action, c: Ctx) {
       if (here === 'casa') throw new ToolError('nada_a_explorar', { note: 'a casa você já conhece; explorar é para os lugares de fora (viajar)' });
       busy(s);
       const reg = regions[here];
-      if (a.local && !reg.features.some((f) => f.id === a.local)) throw new ToolError('local_inexistente', { local: a.local, locais: reg.features.map((f) => f.id) });
+      // A spot by id or by its name; the region itself means anywhere in it.
+      const fold = (x: string) => x.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{M}/gu, '');
+      const spotOf = (q: string) => reg.features.find((f) => f.id === q || fold(f.label) === fold(q) || fold(f.label).includes(fold(q)));
+      if (a.local && fold(a.local) !== fold(reg.label) && a.local !== here && !spotOf(a.local)) throw new ToolError('local_inexistente', { local: a.local, locais: reg.features.map((f) => f.id) });
+      a.local = a.local && spotOf(a.local) ? spotOf(a.local)!.id : null;
       startAway(s, 'explorar', 30, a.local ?? reg.features[0]?.id ?? 'entrada');
       w.at = a.local ?? undefined;
       const r = explore(here, w, s.virtualMinutes, a.local);
@@ -215,6 +220,40 @@ export async function applyBeyond(a: Action, c: Ctx) {
       w.pratos = [...(w.pratos ?? []), { id, nome: dish.nome, fome: dish.fome, sede: dish.sede, harmonia: dish.harmonia, textura: dish.textura, sabor }];
       c.start('cozinhar', 20, 'comida');
       record('receita', `Cozinhou ${dish.nome}: ${sabor} (${dish.nota}).`, { prato: id, ...dish, sabor }, { category: 'procedimental', importance: 0.45 });
+      return;
+    }
+    // ── World building: structures outside, in stages, with real materials ─────────────────────
+    case 'construcao': {
+      const list = (w.structures ??= []);
+      const found = list.find((x) => x.id === a.id);
+      const eid = 'construcao:' + a.id;
+      if (a.acao === 'projetar') {
+        if (found) throw new ToolError('construcao_existente', { id: a.id, note: 'já existe uma construção com esse id' });
+        if (!a.tipo) throw new ToolError('acao_malformada', { note: 'projetar precisa do tipo (consultar lugares mostra onde cada um cabe)' });
+        const t = structureTypes[a.tipo];
+        if (!t.regions.includes(here)) throw new ToolError('lugar_inadequado', { tipo: t.label, note: `${t.label} pode ser construído em: ${t.regions.map((r) => regions[r].label).join(', ')}` });
+        if (list.filter((x) => x.status !== 'abandonada').length >= 12) throw new ToolError('construcoes_demais', { note: 'há 12 construções em andamento ou prontas' });
+        const st = { id: a.id, tipo: a.tipo, nome: (a.nome ?? t.label).slice(0, 80), regiao: here, stage: 0, status: (t.large ? 'aguardando_aprovacao' : 'em_construcao') as 'aguardando_aprovacao' | 'em_construcao', startedAt: Math.round(s.virtualMinutes) };
+        list.push(st);
+        record('construcao', `Planejou ${st.nome} (${t.label}) em ${regions[here].label}${t.large ? '; por mudar o mapa do mundo, aguarda a aprovação do observador' : ''}.`, { ...st, etapas: t.stages.map((x) => ({ nome: x.name, materiais: x.needs })) }, { entityId: eid, category: 'trabalho', importance: 0.5 });
+        return;
+      }
+      if (!found) throw new ToolError('construcao_inexistente', { id: a.id, note: 'projete antes com construcao projetar' });
+      const t = structureTypes[found.tipo];
+      if (a.acao === 'abandonar') { found.status = 'abandonada'; record('construcao', `Deixou de lado ${found.nome}.`, { ...found }, { entityId: eid, category: 'trabalho', importance: 0.35 }); return; }
+      if (a.acao === 'retomar') { if (found.status !== 'abandonada') throw new ToolError('nao_abandonada', { note: 'essa construção não foi abandonada' }); found.status = found.stage >= t.stages.length ? 'pronta' : t.large && found.stage === 0 ? 'aguardando_aprovacao' : 'em_construcao'; record('construcao', `Retomou ${found.nome}.`, { ...found }, { entityId: eid, category: 'trabalho', importance: 0.4 }); return; }
+      if (found.status === 'aguardando_aprovacao') throw new ToolError('aguardando_aprovacao', { note: 'o observador ainda não aprovou essa construção grande' });
+      if (found.status !== 'em_construcao') throw new ToolError('construcao_parada', { status: found.status });
+      if (found.regiao !== here) throw new ToolError('longe_da_obra', { note: `a obra fica em ${regions[found.regiao].label}` });
+      busy(s);
+      const stage = t.stages[found.stage];
+      const missing = Object.entries(stage.needs).filter(([m, q]) => (w.materials[m] ?? 0) < q);
+      if (missing.length) throw new ToolError('material_insuficiente', { etapa: stage.name, falta: Object.fromEntries(missing.map(([m, q]) => [m, q - (w.materials[m] ?? 0)])) });
+      for (const [m, q] of Object.entries(stage.needs)) w.materials[m] -= q;
+      found.stage += 1;
+      if (found.stage >= t.stages.length) found.status = 'pronta';
+      startAway(s, 'construir', 40, 'obra');
+      record('construcao', `${found.status === 'pronta' ? 'Terminou' : 'Avançou'} ${found.nome}: etapa ${stage.name}${found.status === 'pronta' ? ' (pronta)' : ` (${found.stage}/${t.stages.length})`}.`, { ...found, etapa: stage.name, gastou: stage.needs }, { entityId: eid, category: 'trabalho', importance: found.status === 'pronta' ? 0.6 : 0.45 });
       return;
     }
     // ── Personal direction, meaning and what she shows ────────────────────────────────────────
@@ -341,7 +380,7 @@ async function invent(a: Extract<Action, { type: 'inventar' }>, c: Ctx, w: World
 export function capabilities(s: State, topic: string) {
   const w = worldOf(s);
   if (topic === 'fontes') return { pesquisar: Object.entries(sources).map(([id, x]) => `${id}: ${x.label} — ${x.area}, ${x.content} (${x.readable === 'completo' ? 'leitura completa' : x.readable === 'resumo' ? 'só resumos' : 'fichas/metadados'})`), automatico: 'sem source, a pergunta escolhe as fontes', atualidades: Object.entries(feeds).map(([id, x]) => `${id}: ${x.label} — ${x.area}`) };
-  if (topic === 'lugares') return regionIds.map((r) => ({ id: r, nome: regions[r].label, conhecido: w.known.includes(r), visitado: r in w.visited, ...(w.known.includes(r) ? { descricao: regions[r].description, minutosDaqui: route(regionOf(s), r)?.minutes } : {}) }));
+  if (topic === 'lugares') return { lugares: regionIds.map((r) => ({ id: r, nome: regions[r].label, conhecido: w.known.includes(r), visitado: r in w.visited, ...(w.known.includes(r) ? { descricao: regions[r].description, minutosDaqui: route(regionOf(s), r)?.minutes } : {}) })), construcoes: Object.fromEntries(Object.entries(structureTypes).map(([k, t]) => [k, `${t.label}: ${t.description} Onde: ${t.regions.join(', ')}. Etapas: ${t.stages.map((x) => x.name + (Object.keys(x.needs).length ? ' (' + Object.entries(x.needs).map(([m, q]) => q + ' ' + m).join(', ') + ')' : '')).join(' → ')}${t.large ? '. Grande: precisa da aprovação do observador.' : ''}`])) };
   if (topic === 'materiais') return { tem: w.materials, propriedades: Object.fromEntries(Object.entries(materials).map(([k, m]) => [k, `${m.label}: rigidez ${m.rigidity}, peso ${m.weight}, ${m.watertight ? 'impermeável' : 'não segura água'}${m.hollow ? ', oco' : ''}${m.transparent ? ', transparente' : ''}${m.glows ? ', emite luz' : ''}, ressonância ${m.resonance}; vem de ${m.origin}`])), preparar: Object.fromEntries(Object.entries(preparations).map(([k, p]) => [k, p.label])) };
   if (topic === 'componentes') return { tipos: componentTypes, conexoes: ['fixa', 'eixo', 'tubo', 'apoio', 'tensionada'], regras: ['tudo precisa estar ligado a uma base rígida (rigidez ≥ 0,4) que aguente o peso', 'água: reservatório e tubos impermeáveis e ocos (junco, metal, vidro), ligados por "tubo" até uma saída (alvo: um canteiro)', 'luz: um componente luz de material que emite luz (lamparina, musgo_luminoso); lentes transparentes ampliam', 'som: corda de material ressonante, com conexão "tensionada", sobre uma caixa_ressonancia; ou sino de material muito ressonante', 'alavanca: ligada por "apoio" a um componente apoio; engrenagens: duas ligadas por "eixo", com dentes', 'armazenamento: prateleiras rígidas e recipientes', 'até 16 componentes, tamanho 1 a 4; cada unidade de tamanho gasta uma unidade do material'], exemplo: { nome: 'Sino de vento', finalidade: 'tocar com o vento', componentes: [{ id: 'base', tipo: 'base', material: 'madeira', tamanho: 1 }, { id: 'haste', tipo: 'estrutura', material: 'galho', tamanho: 1 }, { id: 'sino1', tipo: 'sino', material: 'metal', tamanho: 1 }], conexoes: [{ de: 'base', para: 'haste', tipo: 'fixa' }, { de: 'haste', para: 'sino1', tipo: 'fixa' }] } };
   if (topic === 'inventario') return { materiais: w.materials, pratos: w.pratos ?? [], guardados: (s.house?.inventory ?? []).map((o) => ({ id: o.id, nome: o.label, invencao: o.inventionId })) };
@@ -364,6 +403,7 @@ export function placeContext(s: State) {
     ...(traveling ? { viajando: { para: regions[w.travel!.to].label, faltamMinutosVirtuais: Math.round(w.travel!.arrives - vm) } } : {}),
     ...(here !== 'casa' ? { description: reg.description, features: reg.features.map((f) => ({ id: f.id, label: f.label, oferece: f.offers })), cuidados: reg.care } : {}),
     ...(here === 'observatorio' ? { ceu: skyReport(vm) } : {}),
+    ...((w.structures ?? []).some((x) => x.regiao === here && x.status !== 'abandonada') ? { construcoes: (w.structures ?? []).filter((x) => x.regiao === here && x.status !== 'abandonada').map((x) => ({ id: x.id, nome: x.nome, status: x.status, etapa: `${x.stage}/${structureTypes[x.tipo].stages.length}`, proxima: structureTypes[x.tipo].stages[x.stage]?.needs, oferece: x.status === 'pronta' ? structureTypes[x.tipo].offers : undefined })) } : {}),
     ...(resourcesHere.length ? { recursos: resourcesHere } : {}),
     outrosLugares: known,
     ...(Object.keys(w.materials).some((k) => w.materials[k] > 0) ? { carrega: Object.fromEntries(Object.entries(w.materials).filter(([, v]) => v > 0).slice(0, 14)) } : {}),
@@ -407,8 +447,13 @@ export function careAway(s: State, activity: string, objectId?: string | null): 
   }
   if (here === 'casa') return { target: '' };
   const how = (reg.care as Record<string, string | undefined>)[activity];
+  const shelter = (w.structures ?? []).find((x) => x.regiao === here && x.status === 'pronta' && structureTypes[x.tipo]?.offers.includes(activity));
+  if (shelter) return { target: `${here}:${shelter.id}` };
   if (activity === 'dormir') throw new ToolError('dormir_em_casa', { note: 'dormir de verdade só na cama de casa; aqui dá para descansar' });
-  if (!how) throw new ToolError('lugar_inadequado', { regiao: reg.label, note: `${activity} não é possível em ${reg.label}` });
+  // Observing or resting: any spot of the place that offers it (the riverbank, the pier, a bench).
+  const offering = reg.features.filter((x) => x.offers.includes(activity));
+  if (!how && !offering.length) throw new ToolError('lugar_inadequado', { regiao: reg.label, note: `${activity} não é possível em ${reg.label}` });
+  if (!how) { const chosen = offering.find((x) => x.id === objectId) ?? offering[0]; return { target: `${here}:${chosen.id}` }; }
   const f = reg.features.find((x) => x.offers.includes(activity) || x.label.toLocaleLowerCase('pt-BR').includes(how.split(' ')[0]));
   return { target: `${here}:${objectId && reg.features.some((x) => x.id === objectId) ? objectId : f?.id ?? 'lugar'}` };
 }
