@@ -48,3 +48,27 @@ Atualizado em 24/11/2026 (UTC). Agente único, sem subagentes. Nascimento perman
 - [x] Aba Mundo e casa vazia quando ela sai; Neural Atlas com os novos tipos
 - [x] Testes determinísticos (beyond.test.ts) e homologação cognitiva com modelos reais em cópia descartável (`artifacts/beyond/`)
 - [ ] Observação de 24 h, 72 h e 7 dias (`node scripts/beyond-observation.mjs 24 <início>`), que depende do tempo passar
+
+## Integridade cognitiva (04/12/2026)
+
+- [x] Backup completo e assinado da produção antes de tudo (`859dfc92`, 12 363 registros), retomada confirmada
+- [x] Linha de base com dados reais e causas comprovadas (AUDIT_2026_12_01.md, `artifacts/integrity/baseline-2026-12-01.json`)
+- [x] Resultados estruturados: status por ação, categorias e permanência de recusas, falhas do sistema nunca atribuídas a ela (`shared/outcomes.ts`)
+- [x] Plano da decisão: ações do corpo esperam a atividade em andamento (da mesma decisão ou anterior), validade de 6 h, substituição registrada
+- [x] Contexto com `oferece`, `aprendido`, `indisponivelAgora`, `pinturasPendentes`, `naoInvestigado`
+- [x] Observar de outro ponto de vista não é mais "nada novo"
+- [x] Pintura: briefing compacto com a versão anterior nas revisões; pendência com novas tentativas (no máximo uma por tick, nenhuma chamada extra)
+- [x] Cognição indisponível com ela ociosa não envelhece o corpo; interrupção registrada com a causa
+- [x] Anotação de integridade em textos escritos antes do resultado; memória episódica com o resultado de cada ação
+- [x] Dinâmica dos motivos: criar descarrega a vontade de criar; descobertas e acontecimentos alimentam a curiosidade
+- [x] Pista de memória a partir do presente; habituação para memórias repetidas
+- [x] Mistura involuntária de escrita detectada e tratada como falha do modelo
+- [x] AudioContext fechado de forma idempotente; música com piano roll
+- [x] Painel "Agora", painel de integridade (24 h/72 h/7 dias), personalidade por evidência, projetos com resultado concreto, interesses com evidências, legenda do mapa, separadores por dia
+- [x] Testes determinísticos (`tests/integrity.test.ts`, 47) e testes existentes atualizados: 220 passando
+- [x] Homologação com modelos reais na criatura descartável (2 rodadas; a 1ª revelou conflitos entre decisões, corrigidos antes da 2ª)
+- [x] Revisão visual em Chromium de 320 a 1920 px, sem erros de console e sem overflow (`scripts/integrity-visual.mjs`)
+- [x] Deploy na homologação (3 vezes) e na produção em 2026-12-05T02:17:59Z (versão 47503884), sem migração; a Lumi continuou (dormindo, saúde 100, sem falhas); `/api/integrity` e `/api/personality` públicos respondendo; ponto de partida salvo em `artifacts/integrity/report-production-2026-12-05-02-19.json`
+- [ ] Observação de 24 h, 72 h e 7 dias depois do deploy (`node scripts/integrity-report.mjs production <deploy>`), que depende do tempo passar
+- [ ] Acervo por formato com histórico de versões e comparação; trajetórias causais no Neural Atlas (próxima etapa)
+- [x] `/api/monitor`: contagem por tipo (tabela inteira) calculada no máximo a cada 10 min por isolate

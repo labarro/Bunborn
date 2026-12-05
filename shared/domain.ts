@@ -364,7 +364,19 @@ export type State = {
   working: string[];
   lastModel: string | null;
   lastDecisionAt?: number;
+  /**
+   * Cognitive Integrity (04/12): the rest of a decision whose actions wait for the body. Each item is
+   * an action she chose, in her order; it runs when the activity before it ends, or is cancelled
+   * (new decision with body actions, interromper, expiry), and its result is recorded either way.
+   */
+  plan?: PlanItem[];
+  /** Paintings she decided to make while the painter could not answer; retried by the engine. */
+  pendingPaintings?: PendingPainting[];
+  /** Set while cognition is unavailable and she is idle: her time waits (recorded when it ends). */
+  cognitiveHold?: { since: number; code: string; frozenMinutes: number };
 };
+export type PlanItem = { id: string; decisionId: string; index: number; label: string; action: Action; requestedAt: number; after: string };
+export type PendingPainting = { id: string; decisionId: string; action: Action; title: string; requestedAt: number; attempts: number; nextAttemptAt: number; lastError: string };
 export type RecordEntry = {
   seq?: number;
   id: string;
@@ -507,8 +519,11 @@ export function reconcile(input: State, now: number): { state: State; gap: boole
   // Discovering feeds curiosity and creating feeds creativity; without them both settle back slowly.
   const researchH = (over.pesquisar ?? 0) + (over.ler ?? 0) + (over.explorar ?? 0);
   const creativeH = (over.criar ?? 0) + (over.diario ?? 0) + (over.construir ?? 0) + (over.cozinhar ?? 0);
-  m.curiosidade = clamp(m.curiosidade + researchH * 8 + (55 - m.curiosidade) * Math.min(1, Math.max(0, awakeH - researchH) * 0.02));
-  m.criatividade = clamp(m.criatividade + creativeH * 10 + researchH * 3 + (40 - m.criatividade) * Math.min(1, Math.max(0, awakeH - creativeH - researchH) * 0.02));
+  // 04/12: researching keeps curiosity alive without inflating it (it was +8/h); novelty (discoveries,
+  // events) raises it in the engine. Creating spends the urge to create (it was +10/h, a loop that
+  // held it at ~99); research and exploration inspire it; without either it returns towards 50.
+  m.curiosidade = clamp(m.curiosidade + researchH * 3 + (55 - m.curiosidade) * Math.min(1, Math.max(0, awakeH - researchH) * 0.02));
+  m.criatividade = clamp(m.criatividade - creativeH * 6 + researchH * 5 + (50 - m.criatividade) * Math.min(1, Math.max(0, awakeH - creativeH - researchH) * 0.04));
   const critical = (n.fome >= 90 ? 1 : 0) + (n.sede >= 90 ? 1 : 0) + (n.sono >= 95 ? 1 : 0);
   m.satisfacao = clamp(m.satisfacao + (50 - m.satisfacao) * Math.min(1, hours * 0.05) - critical * hours * 2 + completed.filter((a) => ['comer', 'beber', 'dormir', 'higiene'].includes(a.kind)).length * 3);
   const target = (n.energia + n.saude + m.satisfacao) / 3 - m.frustracao / 3;

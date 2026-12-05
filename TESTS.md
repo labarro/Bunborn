@@ -144,3 +144,47 @@ node scripts/secret-scan.mjs
 ## Limites de inferência
 
 Fixtures e cenários induzidos não provam emergência. As 25 decisões reais da primeira criatura usaram relógio virtual acelerado em passos controlados (~28,6 h virtuais em ~25 min reais). O experimento de 24h usa tempo real e só será avaliado com os registros dele. Reservas de cota não equivalem a chamadas recebidas pelo Gemini.
+
+## Integridade cognitiva (04/12/2026)
+
+`tests/integrity.test.ts` (fixtures, bancos descartáveis), 47 testes:
+- **Taxonomia:** todo código tem categoria e permanência; códigos desconhecidos são internos, nunca culpa dela.
+- **Plano:**
+  - ir→beber→ir e criar→diário acontecem por inteiro;
+  - uma nova decisão substitui o plano (cancelamento registrado);
+  - expiração em 6 h.
+- **Contexto:**
+  - `oferece` nos objetos;
+  - recusa de **propriedade** vira `aprendido`; indisponibilidade **temporária**, não;
+  - observar de outro ponto de vista é aceito, do mesmo ponto é recusado.
+- **Pintura:**
+  - pendente, pintada depois, com nota de integridade e memória episódica com o resultado;
+  - briefing de revisão com a versão anterior e menos de 6 000 caracteres;
+  - desistência após 4 falhas.
+- **Tempo:**
+  - matriz de 5 estados × 6 durações (6 min a 72 h);
+  - congelamento por cognição indisponível só quando ociosa;
+  - uma decisão que falha não envelhece o corpo.
+- **Escrita:** mistura involuntária detectada; diário recusado com `idioma_involuntario`.
+- **Curiosidade e motivos:** descobertas sem investigação aparecem como fato; a criatividade não fica presa.
+
+Testes antigos foram atualizados para a nova semântica:
+- `engine`, `audit`, `store-reads`, `routing`, `physiology`, `features`, `house`, `learning`, `beyond`;
+- uma ação durante sono, viagem ou outra atividade agora **espera** em vez de ser recusada.
+
+Total: **220 aprovados**, 3 ignorados (rede).
+
+**Homologação com modelos reais** (criatura descartável da homologação, `scripts/cognitive-homologation.mjs 12`):
+- **Rodada 1** (`artifacts/integrity/homologation-round1.json`):
+  - 12 decisões com quatro modelos (MiniMax M3.1 Flash, Gemini 3.1 Flash Lite, Gemini 3 Flash, Nemotron);
+  - uma pintura real feita pelo Nemotron;
+  - 7 recusas: 4 `atividade_em_andamento` entre decisões diferentes, que levaram à correção acima, 1 `acao_malformada` (evidência como objeto, erro do modelo), 1 `etapa_sem_evidencia` e 1 `ingrediente_insuficiente`.
+- **Rodada 2** (`artifacts/integrity/homologation-round2.json`), depois da correção:
+  - 12 decisões com Gemini 3.1 Flash Lite, Gemini 3.5 Flash Lite e Nemotron;
+  - **15 de 15 ações feitas, 0 recusas**; categoria `cotidiana`, não mais presa em `criatividade`.
+  - Ressalva: a rodada caiu na noite dela (descanso e sono, uma resposta ao observador, um diário). É um período mais fácil que o da rodada 1 e não substitui a observação de 24 h, 72 h e 7 dias em produção.
+
+**Revisão visual** (`scripts/integrity-visual.mjs`):
+- Chromium, larguras de 320, 390, 768, 1440 e 1920 px;
+- casa, Diário, Personalidade, Projetos, Interesses, Acervo, Mundo e Monitoramento;
+- **40 telas, 0 erros de console, 0 overflow horizontal** (`artifacts/integrity/visual/`).

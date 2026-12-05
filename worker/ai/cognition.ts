@@ -7,7 +7,7 @@ import toolContracts from '../../shared/tool-contracts.json';
 import { modelKey, type Category, type ModelEntry } from '../../shared/ai-catalog';
 import compiledDecisionSchema from '../../shared/decision.schema.json';
 import { Store } from '../store';
-import { CognitiveError, instructionsFor, systemFor, type Env } from '../provider';
+import { CognitiveError, promptModules, systemFor, type Env } from '../provider';
 import { callModel, extractJson, ProviderFailure, type Keys } from './adapters';
 import { freshHealth, loadHealth, onFailure, onSuccess, saveHealth, type Health } from './health';
 import { defaultConfig, knownModels, PAINTER, rankModels, type AiConfig, type Usage } from './router';
@@ -197,7 +197,10 @@ export class RoutedProvider {
     const budget = this.env.BUDGET_DB ? new Store(this.env.BUDGET_DB) : this.store;
     const usage = await usageMap(this.store, budget, now);
     const decisionNumber = (context as { facts?: { decisionNumber?: number } }).facts?.decisionNumber ?? 1;
-    const system = instructionsFor(decisionNumber) + '\nContrato da pintura (obrigatório):\n' + JSON.stringify(paintingContract()) + '\n' + paintShape + '\n' + this.systemAddon;
+    // 04/12: the painter gets her identity and the safety rules (not the whole world/tool manual,
+    // ~12 KB) and a compact brief (engine paintBrief) instead of the full decision context.
+    void decisionNumber;
+    const system = [promptModules.core, promptModules.safety, 'Agora você vai pintar a obra que decidiu fazer (pedido em "Pintura que você decidiu fazer agora"; numa revisão, "revisao" traz a versão atual). Responda só com a pintura.'].join('\n') + '\nContrato da pintura (obrigatório):\n' + JSON.stringify(paintingContract()) + '\n' + paintShape + '\n' + this.systemAddon;
     const prompt = JSON.stringify(context) + '\n\nPintura que você decidiu fazer agora: ' + JSON.stringify(request);
     const bytes = new TextEncoder().encode(prompt + system).length;
     const inputFor = (m: ModelEntry) => estimateInput(bytes, m);

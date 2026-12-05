@@ -93,7 +93,8 @@ describe('context: continuity instead of echo', () => {
     await tick(env, Date.now() + 1000, fixture);
     const mems = await store.records('memoria');
     expect(mems.some((m) => /Contexto de continuidade|Associação afetiva/.test(m.content))).toBe(false);
-    expect(mems.some((m) => m.content.startsWith('Intenção: Ler sobre vulcões'))).toBe(true);
+    // 04/12: intended, tried and happened are kept apart.
+    expect(mems.some((m) => m.content.startsWith('Pretendia: Ler sobre vulcões. Tentou: atividade:descansar: feita'))).toBe(true);
   });
 });
 

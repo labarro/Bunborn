@@ -91,7 +91,8 @@ describe('places (root cause 27/11: 89 refusals of her own stations)', () => {
     await tick(env2, Date.now() + 1000, fixture([{ type: 'ir', destino: 'estudio' }, { type: 'ir', destino: 'quarto' }, { type: 'atividade', activity: 'comer', minutes: 10 }, { type: 'ir', destino: 'sala' }]));
     const o = await last(store2);
     expect(o.slice(0, 3).map((x) => x.result)).toEqual(['feita', 'feita', 'feita']);
-    expect(o[3]).toMatchObject({ result: 'recusada', code: 'atividade_em_andamento' });
+    // 04/12: a second ir in the same decision waits for what came before it (plan), instead of a refusal.
+    expect(o[3]).toMatchObject({ result: 'adiada' });
   });
 });
 

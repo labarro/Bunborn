@@ -173,7 +173,8 @@ export async function applyBeyond(a: Action, c: Ctx) {
       if (r.found && d.yields) for (const [m, q] of Object.entries(d.yields)) { w.materials[m] = (w.materials[m] ?? 0) + q; gained.push(`${q} ${materials[m].label}`); }
       if (r.found && d.reveals && !w.known.includes(d.reveals)) w.known.push(d.reveals);
       record('descoberta', `${r.found ? 'Encontrou' : 'Viu de novo'} ${d.label}${gained.length ? ` (guardou ${gained.join(', ')})` : ''}.`, { id: d.id, regiao: here, local: d.at, detalhe: d.detail, primeira: !!r.found, doc: d.doc, revela: r.found ? d.reveals : undefined, obtido: d.yields && r.found ? d.yields : undefined }, { origin: 'simulacao_deterministica', category: 'episodica', importance: r.found ? 0.6 : 0.3 });
-      s.motives.curiosidade = clamp(s.motives.curiosidade + (r.found ? 6 : 2));
+      s.motives.curiosidade = clamp(s.motives.curiosidade + (r.found ? 8 : 2));
+      if (r.found) s.motives.criatividade = clamp(s.motives.criatividade + 4);
       s.motives.tedio = clamp(s.motives.tedio - 8);
       return;
     }

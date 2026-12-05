@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity,
   Archive,
@@ -41,6 +41,8 @@ import {
   type State,
 } from '../shared/domain';
 import { ArtifactView } from './ArtifactView';
+import { IntegrityPanel, NowPanel } from './integrity';
+import { PersonalityPanel } from './personality';
 import {BirthRitual} from './BirthRitual';
 import { expressionFor } from '../shared/expression';
 import { Explanation } from './explain';
@@ -191,6 +193,51 @@ function virtualTime(s: State | null) {
 }
 const formatDate = (n: number) =>
   new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(n);
+const formatLabels: Record<string, string> = { pintura: 'Pinturas', musica: 'Músicas', texto: 'Textos', objeto: 'Objetos', pixels: 'Pixel art', outro: 'Outras' };
+const dayLabel = (n: number) => { const t = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(n); return t.charAt(0).toUpperCase() + t.slice(1); };
+/** Kinds that carry a title in content; everything else is text to be read, not a heading (04/12). */
+const titled = new Set(['artefato', 'projeto', 'interesse', 'identidade', 'recurso', 'conceito', 'habilidade', 'procedimento', 'experimento', 'livro', 'invencao', 'receita']);
+const kindLabels: Record<string, string> = {
+  diario: 'Diário · escrito por ela',
+  intencao: 'Intenção declarada',
+  artefato: 'Obra',
+  projeto: 'Projeto',
+  interesse: 'Interesse',
+  identidade: 'Identidade declarada',
+  comportamento: 'Tendência observada pelo motor',
+  conceito: 'Conceito',
+  relacao: 'Relação entre conceitos',
+  pesquisa: 'Pesquisa',
+  leitura: 'Leitura',
+  habitat: 'Casa',
+  erro_ferramenta: 'Ação não realizada',
+  resultado_acao: 'Resultado de uma etapa',
+  interrupcao: 'Interrupção do sistema',
+  atividade_concluida: 'Atividade concluída',
+  percepcao: 'Percepção do corpo',
+};
+const projectStatus: Record<string, string> = { ativo: 'em andamento', concluido: 'concluído', abandonado: 'abandonado', pausado: 'pausado' };
+type IntegrityValue = { escritoAntesDoResultado?: boolean; resultados?: { action: string; status: string; code?: string }[] };
+function IntegrityNote({ value }: { value: IntegrityValue }) {
+  if (!value.escritoAntesDoResultado || !value.resultados?.length) return null;
+  return (
+    <p className="integrity-note">
+      Escrito junto com a decisão, antes de saber os resultados. O que aconteceu de fato:{' '}
+      {value.resultados.map((o) => `${o.action} ${o.status === 'adiada' ? 'esperou a ação anterior' : o.status}${o.code ? ' (' + o.code + ')' : ''}`).join('; ')}.
+    </p>
+  );
+}
+/** Long texts open on demand; short ones read as they are. */
+function EntryText({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const long = text.length > 520;
+  return (
+    <div className="entry-text">
+      <p>{long && !open ? text.slice(0, 480).replace(/\s+\S*$/, '') + '…' : text}</p>
+      {long ? <button className="text-button" onClick={() => setOpen(!open)}>{open ? 'Mostrar menos' : 'Ler tudo'}</button> : null}
+    </div>
+  );
+}
 function Empty({
   title = 'Uma história por escrever',
   text = 'Os registros aparecerão aqui quando houver experiências reais nesta existência.',
@@ -208,6 +255,8 @@ function Empty({
 }
 export function App() {
   const [birthOpen,setBirthOpen]=useState(false);
+  const [rawPersonality, setRawPersonality] = useState(false);
+  const [acervoFormat, setAcervoFormat] = useState<string | null>(null);
   const [auth, setAuth] = useState(false),
     [publicObs, setPublicObs] = useState(false),
     [visitTracking, setVisitTracking] = useState(false),
@@ -384,6 +433,10 @@ export function App() {
   ].includes(tab)
     ? [...latestEntities.values()]
     : displayRecords;
+  // Acervo by format (04/12): the observer can look at the paintings, the music or the texts apart.
+  const formatOf = (r: RecordEntry) => String((r.data.artifact as { format?: string } | undefined)?.format ?? 'outro');
+  const formats = tab === 'Acervo' ? [...visible.reduce((m, r) => m.set(formatOf(r), (m.get(formatOf(r)) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]) : [];
+  const shown = tab === 'Acervo' && acervoFormat ? visible.filter((r) => formatOf(r) === acervoFormat) : visible;
   return (
     <div className="app-shell">
       <aside className={`sidebar ${mobileNav ? 'open' : ''}`}>
@@ -606,6 +659,7 @@ export function App() {
                     <Feather size={18} />
                     <h2>Caderno de observação</h2>
                   </div>
+                  {state ? <NowPanel refreshKey={state.revision} /> : null}
                   <div className="intention-note">
                     <span className="note-label">Uma intenção, nas próprias palavras</span>
                     {lastIntention ? (
@@ -856,6 +910,7 @@ export function App() {
               ) : null}
               {tab === 'Monitoramento' ? (
                 <>
+                  <IntegrityPanel />
                   <MonitorPanel monitor={monitor as MonitorData | null} />
                   {monitor ? (
                     <details>
@@ -876,10 +931,11 @@ export function App() {
                   </button>
                 </>
               ) : null}
+              {tab === 'Personalidade' ? <PersonalityPanel onRaw={() => setRawPersonality(true)} /> : null}
               {tab === 'Destaques' ? <HighlightsPanel /> : null}
               {tab === 'Diário de bordo' ? <LogbookPanel /> : null}
               {tab === 'Provedores' && auth ? <ProvidersPanel /> : null}
-              {['Monitoramento', 'Mundo', 'Destaques', 'Diário de bordo', 'Provedores'].includes(tab) ? null : !visible.length ? (
+              {['Monitoramento', 'Mundo', 'Destaques', 'Diário de bordo', 'Provedores'].includes(tab) || (tab === 'Personalidade' && !rawPersonality) ? null : !visible.length ? (
                 <Empty
                   title={
                     tab === 'Diário'
@@ -890,9 +946,20 @@ export function App() {
                   }
                 />
               ) : (
+                <>
+                {formats.length > 1 ? (
+                  <div className="segmented format-filter" role="group" aria-label="Formato das obras">
+                    <button className={!acervoFormat ? 'active' : ''} onClick={() => setAcervoFormat(null)}>Todas ({visible.length})</button>
+                    {formats.map(([f, n]) => <button key={f} className={acervoFormat === f ? 'active' : ''} onClick={() => setAcervoFormat(f)}>{formatLabels[f] ?? f} ({n})</button>)}
+                  </div>
+                ) : null}
                 <div className={`record-list ${tab === 'Acervo' ? 'gallery' : ''}`}>
-                  {visible.map((r) => (
-                    <article className={`record-entry kind-${r.kind}`} key={r.id}>
+                  {shown.map((r, i) => (
+                    <Fragment key={r.id}>
+                    {['Diário', 'Memórias', 'Conversas', 'Intenções'].includes(tab) && (i === 0 || dayLabel(shown[i - 1].realAt) !== dayLabel(r.realAt)) ? (
+                      <h3 className="day-divider">{dayLabel(r.realAt)}</h3>
+                    ) : null}
+                    <article className={`record-entry kind-${r.kind}`}>
                       <div className="entry-meta">
                         <span>
                           {r.kind === 'memoria'
@@ -903,12 +970,16 @@ export function App() {
                                 : r.data.role === 'visitante'
                                   ? 'Visitante'
                                   : 'Responsável'
-                              : r.kind}
+                              : (kindLabels[r.kind] ?? r.kind)}
                         </span>
                         <time>{formatDate(r.realAt)}</time>
                         <span>Dia {Math.floor(r.virtualAt / 1440) + 1}</span>
                       </div>
-                      <h3>{r.content}</h3>
+                      {titled.has(r.kind) ? <h3>{r.content}</h3> : <EntryText text={r.content} />}
+                      {r.data.integridade ? <IntegrityNote value={r.data.integridade as IntegrityValue} /> : null}
+                      {r.kind === 'conceito' && r.data.researchId ? (
+                        <p className="muted legacy-note">Consulta registrada automaticamente como “conceito” pelo sistema até 28/11. Não é um conceito que ela declarou ter entendido; a pesquisa original continua preservada.</p>
+                      ) : null}
                       {r.kind === 'artefato' ? (
                         <>
                           <ArtifactView artifact={r.data.artifact as Artifact} />
@@ -920,27 +991,33 @@ export function App() {
                       {r.kind === 'projeto' ? (
                         <>
                           <p className="muted">
-                            {String(r.data.status)} · prazo {String(r.data.horizon)}
+                            {projectStatus[String(r.data.status)] ?? String(r.data.status)} · prazo {String(r.data.horizon)} · {new Set((r.data.completed as number[]) ?? []).size} de {((r.data.steps as string[]) ?? []).length} etapas · versão {String(r.data.version ?? 1)}
                           </p>
                           <ol className="project-steps">
-                            {((r.data.steps as string[]) ?? []).map((step, i) => (
-                              <li
-                                key={i}
-                                className={
-                                  ((r.data.completed as number[]) ?? []).includes(i) ? 'done' : ''
-                                }
-                              >
-                                {step}
-                              </li>
-                            ))}
+                            {((r.data.steps as string[]) ?? []).map((step, i) => {
+                              const done = ((r.data.completed as number[]) ?? []).includes(i);
+                              return (
+                                <li key={i} className={done ? 'done' : ''}>
+                                  <span className="step-mark" aria-label={done ? 'concluída' : 'pendente'}>{done ? '✓' : '○'}</span>
+                                  {step}
+                                </li>
+                              );
+                            })}
                           </ol>
+                          {Array.isArray(r.data.produced) && (r.data.produced as unknown[]).length ? (
+                            <p className="project-result"><strong>Resultado concreto:</strong> {(r.data.produced as { title: string; format: string; version: number }[]).map((w) => `“${w.title}” (${w.format}, v${w.version})`).join(', ')}</p>
+                          ) : (
+                            <p className="muted">Nenhuma obra ligada a este projeto pelo campo projectId.</p>
+                          )}
+                          {((r.data.evidence as string[]) ?? []).length ? <p className="muted">{((r.data.evidence as string[]) ?? []).length} registro(s) citados como evidência das etapas</p> : null}
                         </>
                       ) : null}
                       {r.kind === 'interesse' ? (
                         <p className="muted">
-                          {String(r.data.status)} · força{' '}
-                          {Math.round(Number(r.data.strength) * 100)}% · origem{' '}
-                          {String(r.data.originId)}
+                          {String(r.data.status)} · declarado em {formatDate(r.realAt)} · {((r.data.evidence as unknown[]) ?? []).length} evidência(s) citadas
+                          <span title="Valor que ela declarou ao registrar o interesse (escala do motor, 0 a 1); decai sem novas evidências. Não mede quanto o tema aparece nos registros.">
+                            {' '}· intensidade declarada {Number(r.data.strength).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
+                          </span>
                         </p>
                       ) : null}
                       {r.kind === 'identidade' ? (
@@ -983,8 +1060,10 @@ export function App() {
                       <Sources record={r} />
                       <Explanation record={r} />
                     </article>
+                    </Fragment>
                   ))}
                 </div>
+                </>
               )}
               {next ? (
                 <button

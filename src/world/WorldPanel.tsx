@@ -96,9 +96,15 @@ function MapSection({ state, vm, progress, data, onOpen }: { state: State; vm: n
     <div className="world-map-wrap">
       <Canvas source={map} scale={3} className="world-map" onClick={(x, y) => setSel(regionAt(x, y, w))}>
         {regionIds.filter((r) => known.has(r)).map((r) => (
-          <button key={r} className={`map-label ${sel === r ? 'on' : ''} ${r === 'casa' || (w && r in w.visited) ? '' : 'unvisited'}`} style={{ left: `${(mapPos[r].x / MAP_W) * 100}%`, top: `${((mapPos[r].y + 10) / MAP_H) * 100}%` }} onClick={() => setSel(r)}>{regions[r].label}</button>
+          <button key={r} className={`map-label ${sel === r ? 'on' : ''} ${r === ((w?.region as RegionId) ?? 'casa') ? 'here' : ''} ${r === 'casa' || (w && r in w.visited) ? '' : 'unvisited'}`} style={{ left: `${(mapPos[r].x / MAP_W) * 100}%`, top: `${((mapPos[r].y + 10) / MAP_H) * 100}%` }} onClick={() => setSel(r)}>{regions[r].label}</button>
         ))}
       </Canvas>
+      <ul className="map-legend" aria-label="Legenda do mapa">
+        <li><i className="here" />onde ela está: {regions[(w?.region as RegionId) ?? 'casa'].label}</li>
+        <li><i className="visited" />visitado ({regionIds.filter((r) => r !== 'casa' && w && r in w.visited).length})</li>
+        <li><i className="unvisited" />conhecido, nunca visitado ({regionIds.filter((r) => r !== 'casa' && known.has(r) && !(w && r in w.visited)).length})</li>
+        <li><i className="unknown" />ainda desconhecido ({regionIds.filter((r) => !known.has(r)).length}, aparece quando ela descobre)</li>
+      </ul>
       <aside className="world-card">
         {sel && known.has(sel) ? (
           <>

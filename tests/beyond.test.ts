@@ -149,7 +149,9 @@ describe('engine: the world outside', () => {
     expect(s.activity.kind).toBe('viajar');
     expect(s.world!.travel!.to).toBe('floresta');
     await tickAt(env, t0 + 1000 + 5.2 * 60000, [{ type: 'criar', id: 'x', title: 'X', artifact: { format: 'texto', content: 'y' }, exposeOn: null } as never]);
-    expect((await outcomes(store))[0]).toMatchObject({ result: 'recusada', code: 'atividade_em_andamento' });
+    // 04/12: what she decides on the way waits for the arrival (plan), instead of a refusal.
+    expect((await outcomes(store))[0]).toMatchObject({ result: 'adiada' });
+    expect((await store.state())!.plan?.[0].action.type).toBe('criar');
     // 30 virtual minutes at 6× = 5 real minutes (plus weather/tiredness factors); tick well after.
     await tickAt(env, t0 + 1000 + 16 * 60000, [{ type: 'criar', id: 'x', title: 'X', artifact: { format: 'texto', content: 'y' }, exposeOn: null } as never]);
     s = (await store.state())!;

@@ -9,6 +9,17 @@ const KEY = 'bunborn-sound';
 export function loadVolumes(): Volumes {
   try { return { master: 0.7, ambience: 0.6, sfx: 0.5, music: 0.25, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return { master: 0.7, ambience: 0.6, sfx: 0.5, music: 0.25 }; }
 }
+/**
+ * Closes an AudioContext once (04/12, audit: "InvalidStateError: Cannot close a closed AudioContext").
+ * Stop, the end-of-playback timer, unmounting and the sound toggle could each close the same context;
+ * a second close() on a closing or closed context rejects. Idempotent and never throws.
+ */
+const closing = new WeakSet<BaseAudioContext>();
+export function closeAudio(ctx: AudioContext | null | undefined): void {
+  if (!ctx || closing.has(ctx) || ctx.state === 'closed') return;
+  closing.add(ctx);
+  ctx.close().catch(() => undefined);
+}
 export class AmbientAudio {
   private ctx: AudioContext;
   private master: GainNode; private amb: GainNode; private fx: GainNode; private mus: GainNode;
@@ -49,9 +60,10 @@ export class AmbientAudio {
     try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* private mode: volumes just are not remembered */ }
   }
   resume() { return this.ctx.resume(); }
-  close() { this.timers.forEach((t) => clearTimeout(t)); void this.ctx.close(); }
+  close() { this.timers.forEach((t) => clearTimeout(t)); this.timers = []; closeAudio(this.ctx); }
+  get closed() { return this.ctx.state === 'closed'; }
   private loop(run: () => void, min: number, spread: number) {
-    const go = () => { this.timers.push(window.setTimeout(() => { run(); go(); }, min + Math.random() * spread)); };
+    const go = () => { this.timers.push(window.setTimeout(() => { if (this.ctx.state === 'closed') return; run(); go(); }, min + Math.random() * spread)); };
     go();
   }
   ambience(e: typeof this.env) {

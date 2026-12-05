@@ -63,3 +63,11 @@
 }
 
 .world-status .text-button { display: inline; padding: 0; margin: 0; }
+.map-label.here { box-shadow: 0 0 0 2px #e0a84a; font-weight: 600; }
+.map-label.unvisited { border-style: dashed; }
+.map-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0.4rem 0 0; padding: 0; font-size: 0.8rem; color: #5c5266; }
+.map-legend li { display: flex; align-items: center; gap: 0.35rem; }
+.map-legend i { width: 0.9rem; height: 0.9rem; border-radius: 4px; border: 1px solid #d8cfdf; background: #fff; display: inline-block; }
+.map-legend i.here { box-shadow: 0 0 0 2px #e0a84a; }
+.map-legend i.unvisited { border-style: dashed; opacity: 0.75; }
+.map-legend i.unknown { background: #3d3446; border-color: #3d3446; }

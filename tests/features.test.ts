@@ -111,9 +111,12 @@ describe('same-cycle references and associative memory (fixture decisions)', () 
     const rejection = (await store.records('erro_ferramenta')).find((r) => r.data.code === 'evidencia_inexistente')!;
     expect((rejection.data.detail as { missing: string[] }).missing).toEqual(['nao-existe-123']);
     // A station tool during another activity explains what is happening instead of a bare code.
-    await tick(env, t0 + 600000, fixture([{ type: 'atividade', activity: 'dormir', minutes: 120 }, { type: 'diario', content: 'Tentativa durante o sono.' }]));
-    const busy = (await store.records('erro_ferramenta')).find((r) => r.data.code === 'atividade_em_andamento')!;
-    expect(busy.data.detail).toMatchObject({ current: 'dormir', requiredStation: 'diario' });
+    // (04/12: whether decided with the sleep or later, the diary waits for her to wake up.)
+    await tick(env, t0 + 600000, fixture([{ type: 'atividade', activity: 'dormir', minutes: 120 }]));
+    await tick(env, t0 + 900000, fixture([{ type: 'diario', content: 'Tentativa durante o sono.' }]));
+    const waiting = (await store.records('intencao')).map((r) => r.data.outcomes as { action: string; result: string; detail?: { note?: string } }[]).find((o) => o?.[0]?.action === 'diario')!;
+    expect(waiting[0]).toMatchObject({ result: 'adiada', detail: { note: 'espera dormir terminar' } });
+    expect((await store.state())!.plan?.map((p) => p.action.type)).toEqual(['diario']);
   });
   it('resolves entities cited by record UUID, short id or entityId without duplicating them', async () => {
     const { env, store } = setup();

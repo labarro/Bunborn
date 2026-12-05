@@ -600,7 +600,13 @@ describe('extended contracts', () => {
         },
       ]),
     );
+    // 04/12: one decision is a plan in her order; the second and third works wait for the first.
+    expect(await store.records('artefato')).toHaveLength(1);
+    expect((await store.state())!.plan?.map((p) => p.label)).toEqual(['criar', 'criar']);
+    await tick(env, now + 8 * 60000, fixture([]));
+    await tick(env, now + 16 * 60000, fixture([]));
     expect(await store.records('artefato')).toHaveLength(3);
+    expect((await store.records('resultado_acao')).map((r) => r.data.status)).toEqual(['feita', 'feita']);
     // The retired pixel grid is no longer part of the creation contract (old works stay valid).
     const pixels = { type: 'criar', id: 'bad', title: 'Erro', motivation: 'Teste', projectId: null, artifact: { format: 'pixels', palette: ['#123456'], pixels: [[0]] } };
     expect(decisionSchema.safeParse({ intention: 'x', summary: 'x', nextMinutes: 5, complexNext: false, actions: [pixels] }).success).toBe(false);

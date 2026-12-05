@@ -31,9 +31,11 @@ describe('system outage freezes her time (01/12, user decision)', () => {
     const note = (await store.records('interrupcao')).at(-1)!;
     expect(note.data).toMatchObject({ frozen: true });
     expect(Number(note.data.realMinutes)).toBeCloseTo(299, 0);
-    // A normal gap (3 min) is lived as before.
+    // That tick had no cognition (no key in tests) and she was idle: from now on her time waits too
+    // (04/12, cognitive unavailability), and nothing is invented while it waits.
+    expect(after.cognitiveHold).toBeTruthy();
     await tick(env, t0 + 5 * 3600000 + 180000);
-    expect((await store.state())!.virtualMinutes - after.virtualMinutes).toBeCloseTo(3 * s.multiplier, 5);
+    expect((await store.state())!.virtualMinutes - after.virtualMinutes).toBeCloseTo(0, 5);
   });
 });
 

@@ -1,0 +1,965 @@
+{
+ "fonte": "backup de produção de 04/12/2026 (somente leitura), antes das correções",
+ "ultimoRegistro": "2026-12-05T01:26:47.697Z",
+ "janelas": {
+  "24": {
+   "decisoes": 198,
+   "acoes": 372,
+   "status": {
+    "feita": 283,
+    "recusada": 89
+   },
+   "taxa": {
+    "feitas": 76.1,
+    "recusadas": 23.9,
+    "adiadas": 0,
+    "pendentes": 0,
+    "canceladas": 0
+   },
+   "recusasPorCategoria": {
+    "localizacao": {
+     "n": 16,
+     "label": "lugar ou objeto inadequado"
+    },
+    "conflito": {
+     "n": 26,
+     "label": "conflito com outra atividade"
+    },
+    "decisao": {
+     "n": 30,
+     "label": "escolha incompatível com o momento"
+    },
+    "argumentos": {
+     "n": 10,
+     "label": "argumentos fora do contrato"
+    },
+    "disponibilidade": {
+     "n": 7,
+     "label": "recurso temporariamente indisponível"
+    }
+   },
+   "recusasDoSistema": 7,
+   "recusasPorEscolha": 82,
+   "codigos": {
+    "atividade_em_andamento": 26,
+    "nada_novo_para_observar": 15,
+    "lugar_inadequado": 15,
+    "ainda_nao_pronta": 10,
+    "acao_malformada": 9,
+    "pintura_indisponivel": 7,
+    "ingrediente_insuficiente": 2,
+    "fora_de_casa": 1,
+    "nada_a_explorar": 1,
+    "sem_instrumento": 1,
+    "exposicao_invalida": 1,
+    "sem_sede": 1
+   },
+   "porFerramenta": {
+    "expor": {
+     "feitas": 11,
+     "recusadas": 1
+    },
+    "ir": {
+     "feitas": 89,
+     "recusadas": 15
+    },
+    "atividade": {
+     "feitas": 93,
+     "recusadas": 32
+    },
+    "criar": {
+     "feitas": 27,
+     "recusadas": 15
+    },
+    "viajar": {
+     "feitas": 2,
+     "recusadas": 0
+    },
+    "explorar": {
+     "feitas": 0,
+     "recusadas": 2
+    },
+    "diario": {
+     "feitas": 41,
+     "recusadas": 5
+    },
+    "memoria": {
+     "feitas": 3,
+     "recusadas": 4
+    },
+    "tocar": {
+     "feitas": 0,
+     "recusadas": 1
+    },
+    "coletar": {
+     "feitas": 1,
+     "recusadas": 0
+    },
+    "cozinhar": {
+     "feitas": 1,
+     "recusadas": 2
+    },
+    "jardim": {
+     "feitas": 7,
+     "recusadas": 12
+    },
+    "mover": {
+     "feitas": 1,
+     "recusadas": 0
+    },
+    "ler_obra": {
+     "feitas": 5,
+     "recusadas": 0
+    },
+    "identidade": {
+     "feitas": 1,
+     "recusadas": 0
+    },
+    "mensagem": {
+     "feitas": 1,
+     "recusadas": 0
+    }
+   },
+   "porModelo": {
+    "minimaxai/minimax-m3.1-flash": {
+     "decisoes": 99,
+     "acoes": 196,
+     "recusadas": 45
+    },
+    "nvidia/nemotron-3-ultra-550b-a55b": {
+     "decisoes": 25,
+     "acoes": 42,
+     "recusadas": 9
+    },
+    "gemini-3-flash-preview": {
+     "decisoes": 10,
+     "acoes": 30,
+     "recusadas": 9
+    },
+    "gemini-3.5-flash-lite": {
+     "decisoes": 41,
+     "acoes": 52,
+     "recusadas": 11
+    },
+    "gemini-3.1-flash-lite": {
+     "decisoes": 23,
+     "acoes": 52,
+     "recusadas": 15
+    }
+   },
+   "interrupcoes": [],
+   "novidade": {
+    "descobertas": 0,
+    "perguntasAbertas": 0,
+    "pesquisas": 0,
+    "leituras": 0,
+    "conceitosDeclarados": 0,
+    "hipotesesOuExperimentos": 0,
+    "invencoes": 0,
+    "obrasNovas": 23,
+    "revisoes": 4,
+    "projetosAvancados": 0,
+    "viagens": 2,
+    "diarios": 41,
+    "diariosParecidos": 2,
+    "similaridadeMediaDiario": 0.15,
+    "temasDoDiario": [
+     {
+      "tema": "silencio",
+      "entradas": 24,
+      "fracao": 0.59
+     },
+     {
+      "tema": "estudio",
+      "entradas": 16,
+      "fracao": 0.39
+     },
+     {
+      "tema": "primavera",
+      "entradas": 13,
+      "fracao": 0.32
+     },
+     {
+      "tema": "jardim",
+      "entradas": 13,
+      "fracao": 0.32
+     },
+     {
+      "tema": "espaco",
+      "entradas": 13,
+      "fracao": 0.32
+     },
+     {
+      "tema": "lavanda",
+      "entradas": 13,
+      "fracao": 0.32
+     },
+     {
+      "tema": "profunda",
+      "entradas": 11,
+      "fracao": 0.27
+     },
+     {
+      "tema": "chuva",
+      "entradas": 11,
+      "fracao": 0.27
+     }
+    ]
+   }
+  },
+  "72": {
+   "decisoes": 615,
+   "acoes": 1111,
+   "status": {
+    "feita": 855,
+    "recusada": 256
+   },
+   "taxa": {
+    "feitas": 77,
+    "recusadas": 23,
+    "adiadas": 0,
+    "pendentes": 0,
+    "canceladas": 0
+   },
+   "recusasPorCategoria": {
+    "localizacao": {
+     "n": 61,
+     "label": "lugar ou objeto inadequado"
+    },
+    "conflito": {
+     "n": 52,
+     "label": "conflito com outra atividade"
+    },
+    "decisao": {
+     "n": 72,
+     "label": "escolha incompatível com o momento"
+    },
+    "argumentos": {
+     "n": 25,
+     "label": "argumentos fora do contrato"
+    },
+    "disponibilidade": {
+     "n": 46,
+     "label": "recurso temporariamente indisponível"
+    }
+   },
+   "recusasDoSistema": 46,
+   "recusasPorEscolha": 210,
+   "codigos": {
+    "lugar_inadequado": 55,
+    "atividade_em_andamento": 52,
+    "pintura_indisponivel": 46,
+    "nada_novo_para_observar": 30,
+    "acao_malformada": 20,
+    "ainda_nao_pronta": 10,
+    "nada_a_explorar": 7,
+    "ingrediente_insuficiente": 5,
+    "posicao_bloqueia_acesso": 5,
+    "sem_instrumento": 4,
+    "diario_repetido": 4,
+    "fora_da_oficina": 4,
+    "canteiro_vazio": 3,
+    "recurso_inexistente": 3,
+    "fora_de_casa": 2
+   },
+   "porFerramenta": {
+    "expor": {
+     "feitas": 47,
+     "recusadas": 1
+    },
+    "ir": {
+     "feitas": 287,
+     "recusadas": 28
+    },
+    "atividade": {
+     "feitas": 263,
+     "recusadas": 91
+    },
+    "criar": {
+     "feitas": 70,
+     "recusadas": 63
+    },
+    "viajar": {
+     "feitas": 6,
+     "recusadas": 0
+    },
+    "explorar": {
+     "feitas": 4,
+     "recusadas": 10
+    },
+    "diario": {
+     "feitas": 137,
+     "recusadas": 18
+    },
+    "memoria": {
+     "feitas": 8,
+     "recusadas": 6
+    },
+    "tocar": {
+     "feitas": 0,
+     "recusadas": 4
+    },
+    "coletar": {
+     "feitas": 3,
+     "recusadas": 3
+    },
+    "cozinhar": {
+     "feitas": 1,
+     "recusadas": 6
+    },
+    "jardim": {
+     "feitas": 9,
+     "recusadas": 15
+    },
+    "mover": {
+     "feitas": 1,
+     "recusadas": 5
+    },
+    "ler_obra": {
+     "feitas": 14,
+     "recusadas": 0
+    },
+    "identidade": {
+     "feitas": 1,
+     "recusadas": 0
+    },
+    "mensagem": {
+     "feitas": 3,
+     "recusadas": 0
+    },
+    "preparar": {
+     "feitas": 0,
+     "recusadas": 4
+    },
+    "desconhecida": {
+     "feitas": 0,
+     "recusadas": 1
+    },
+    "projeto": {
+     "feitas": 0,
+     "recusadas": 1
+    },
+    "guardar": {
+     "feitas": 1,
+     "recusadas": 0
+    }
+   },
+   "porModelo": {
+    "minimaxai/minimax-m3.1-flash": {
+     "decisoes": 353,
+     "acoes": 690,
+     "recusadas": 160
+    },
+    "nvidia/nemotron-3-ultra-550b-a55b": {
+     "decisoes": 52,
+     "acoes": 87,
+     "recusadas": 19
+    },
+    "gemini-3-flash-preview": {
+     "decisoes": 16,
+     "acoes": 48,
+     "recusadas": 13
+    },
+    "gemini-3.5-flash-lite": {
+     "decisoes": 155,
+     "acoes": 200,
+     "recusadas": 38
+    },
+    "gemini-3.1-flash-lite": {
+     "decisoes": 38,
+     "acoes": 85,
+     "recusadas": 25
+    },
+    "nvidia/nemotron-3.5-lightning-30b-a3b": {
+     "decisoes": 1,
+     "acoes": 1,
+     "recusadas": 1
+    }
+   },
+   "interrupcoes": [],
+   "novidade": {
+    "descobertas": 2,
+    "perguntasAbertas": 0,
+    "pesquisas": 0,
+    "leituras": 0,
+    "conceitosDeclarados": 0,
+    "hipotesesOuExperimentos": 0,
+    "invencoes": 0,
+    "obrasNovas": 63,
+    "revisoes": 7,
+    "projetosAvancados": 0,
+    "viagens": 6,
+    "diarios": 137,
+    "diariosParecidos": 17,
+    "similaridadeMediaDiario": 0.14,
+    "temasDoDiario": [
+     {
+      "tema": "estudio",
+      "entradas": 81,
+      "fracao": 0.59
+     },
+     {
+      "tema": "silencio",
+      "entradas": 59,
+      "fracao": 0.43
+     },
+     {
+      "tema": "espaco",
+      "entradas": 39,
+      "fracao": 0.28
+     },
+     {
+      "tema": "madrugada",
+      "entradas": 33,
+      "fracao": 0.24
+     },
+     {
+      "tema": "jardim",
+      "entradas": 31,
+      "fracao": 0.23
+     },
+     {
+      "tema": "manha",
+      "entradas": 27,
+      "fracao": 0.2
+     },
+     {
+      "tema": "chuva",
+      "entradas": 26,
+      "fracao": 0.19
+     },
+     {
+      "tema": "suave",
+      "entradas": 26,
+      "fracao": 0.19
+     }
+    ]
+   }
+  },
+  "168": {
+   "decisoes": 1403,
+   "acoes": 2550,
+   "status": {
+    "feita": 1913,
+    "recusada": 637
+   },
+   "taxa": {
+    "feitas": 75,
+    "recusadas": 25,
+    "adiadas": 0,
+    "pendentes": 0,
+    "canceladas": 0
+   },
+   "recusasPorCategoria": {
+    "localizacao": {
+     "n": 121,
+     "label": "lugar ou objeto inadequado"
+    },
+    "conflito": {
+     "n": 185,
+     "label": "conflito com outra atividade"
+    },
+    "decisao": {
+     "n": 183,
+     "label": "escolha incompatível com o momento"
+    },
+    "argumentos": {
+     "n": 73,
+     "label": "argumentos fora do contrato"
+    },
+    "disponibilidade": {
+     "n": 74,
+     "label": "recurso temporariamente indisponível"
+    },
+    "limite": {
+     "n": 1,
+     "label": "limite operacional"
+    }
+   },
+   "recusasDoSistema": 74,
+   "recusasPorEscolha": 563,
+   "codigos": {
+    "atividade_em_andamento": 184,
+    "lugar_inadequado": 114,
+    "nada_novo_para_observar": 90,
+    "pintura_indisponivel": 74,
+    "acao_malformada": 58,
+    "ainda_nao_pronta": 27,
+    "sem_instrumento": 17,
+    "canteiro_vazio": 14,
+    "nada_a_explorar": 8,
+    "ingrediente_insuficiente": 7,
+    "exposicao_invalida": 6,
+    "diario_repetido": 6,
+    "posicao_bloqueia_acesso": 5,
+    "fora_da_oficina": 4,
+    "sem_sede": 3
+   },
+   "porFerramenta": {
+    "expor": {
+     "feitas": 91,
+     "recusadas": 6
+    },
+    "ir": {
+     "feitas": 648,
+     "recusadas": 75
+    },
+    "atividade": {
+     "feitas": 650,
+     "recusadas": 219
+    },
+    "criar": {
+     "feitas": 125,
+     "recusadas": 135
+    },
+    "viajar": {
+     "feitas": 11,
+     "recusadas": 0
+    },
+    "explorar": {
+     "feitas": 9,
+     "recusadas": 12
+    },
+    "diario": {
+     "feitas": 255,
+     "recusadas": 53
+    },
+    "memoria": {
+     "feitas": 23,
+     "recusadas": 27
+    },
+    "tocar": {
+     "feitas": 0,
+     "recusadas": 17
+    },
+    "coletar": {
+     "feitas": 3,
+     "recusadas": 3
+    },
+    "cozinhar": {
+     "feitas": 3,
+     "recusadas": 8
+    },
+    "jardim": {
+     "feitas": 36,
+     "recusadas": 60
+    },
+    "mover": {
+     "feitas": 2,
+     "recusadas": 7
+    },
+    "ler_obra": {
+     "feitas": 28,
+     "recusadas": 1
+    },
+    "identidade": {
+     "feitas": 1,
+     "recusadas": 1
+    },
+    "mensagem": {
+     "feitas": 16,
+     "recusadas": 0
+    },
+    "preparar": {
+     "feitas": 0,
+     "recusadas": 4
+    },
+    "desconhecida": {
+     "feitas": 0,
+     "recusadas": 1
+    },
+    "projeto": {
+     "feitas": 7,
+     "recusadas": 5
+    },
+    "guardar": {
+     "feitas": 1,
+     "recusadas": 0
+    },
+    "interromper": {
+     "feitas": 0,
+     "recusadas": 1
+    },
+    "pesquisar": {
+     "feitas": 3,
+     "recusadas": 2
+    },
+    "catalogo": {
+     "feitas": 1,
+     "recusadas": 0
+    }
+   },
+   "porModelo": {
+    "minimaxai/minimax-m3.1-flash": {
+     "decisoes": 803,
+     "acoes": 1552,
+     "recusadas": 386
+    },
+    "nvidia/nemotron-3-ultra-550b-a55b": {
+     "decisoes": 117,
+     "acoes": 199,
+     "recusadas": 47
+    },
+    "gemini-3-flash-preview": {
+     "decisoes": 51,
+     "acoes": 152,
+     "recusadas": 48
+    },
+    "gemini-3.5-flash-lite": {
+     "decisoes": 356,
+     "acoes": 479,
+     "recusadas": 103
+    },
+    "gemini-3.1-flash-lite": {
+     "decisoes": 75,
+     "acoes": 167,
+     "recusadas": 52
+    },
+    "nvidia/nemotron-3.5-lightning-30b-a3b": {
+     "decisoes": 1,
+     "acoes": 1,
+     "recusadas": 1
+    }
+   },
+   "interrupcoes": [
+    {
+     "at": 1796083235660,
+     "causa": "intervalo",
+     "minutosReais": 295
+    }
+   ],
+   "novidade": {
+    "descobertas": 5,
+    "perguntasAbertas": 0,
+    "pesquisas": 3,
+    "leituras": 0,
+    "conceitosDeclarados": 0,
+    "hipotesesOuExperimentos": 0,
+    "invencoes": 0,
+    "obrasNovas": 117,
+    "revisoes": 8,
+    "projetosAvancados": 3,
+    "viagens": 11,
+    "diarios": 255,
+    "diariosParecidos": 44,
+    "similaridadeMediaDiario": 0.15,
+    "temasDoDiario": [
+     {
+      "tema": "estudio",
+      "entradas": 141,
+      "fracao": 0.55
+     },
+     {
+      "tema": "silencio",
+      "entradas": 125,
+      "fracao": 0.49
+     },
+     {
+      "tema": "espaco",
+      "entradas": 72,
+      "fracao": 0.28
+     },
+     {
+      "tema": "jardim",
+      "entradas": 63,
+      "fracao": 0.25
+     },
+     {
+      "tema": "madrugada",
+      "entradas": 60,
+      "fracao": 0.24
+     },
+     {
+      "tema": "chuva",
+      "entradas": 57,
+      "fracao": 0.22
+     },
+     {
+      "tema": "quietude",
+      "entradas": 52,
+      "fracao": 0.2
+     },
+     {
+      "tema": "intervalo",
+      "entradas": 47,
+      "fracao": 0.18
+     }
+    ]
+   }
+  }
+ },
+ "vidaInteira": {
+  "decisoes": 1981,
+  "acoes": 3364,
+  "status": {
+   "feita": 2450,
+   "recusada": 914
+  },
+  "taxa": {
+   "feitas": 72.8,
+   "recusadas": 27.2,
+   "adiadas": 0,
+   "pendentes": 0,
+   "canceladas": 0
+  },
+  "recusasPorCategoria": {
+   "localizacao": {
+    "n": 223,
+    "label": "lugar ou objeto inadequado"
+   },
+   "conflito": {
+    "n": 274,
+    "label": "conflito com outra atividade"
+   },
+   "decisao": {
+    "n": 217,
+    "label": "escolha incompatível com o momento"
+   },
+   "argumentos": {
+    "n": 101,
+    "label": "argumentos fora do contrato"
+   },
+   "disponibilidade": {
+    "n": 96,
+    "label": "recurso temporariamente indisponível"
+   },
+   "limite": {
+    "n": 3,
+    "label": "limite operacional"
+   }
+  },
+  "recusasDoSistema": 96,
+  "recusasPorEscolha": 818,
+  "codigos": {
+   "atividade_em_andamento": 272,
+   "lugar_inadequado": 216,
+   "nada_novo_para_observar": 101,
+   "pintura_indisponivel": 96,
+   "acao_malformada": 75,
+   "ainda_nao_pronta": 27,
+   "sem_instrumento": 17,
+   "canteiro_vazio": 15,
+   "posicao_bloqueia_acesso": 15,
+   "objeto_inexistente": 13,
+   "nada_a_explorar": 8,
+   "diario_repetido": 8,
+   "ingrediente_insuficiente": 7,
+   "exposicao_invalida": 6,
+   "corpo_sem_condicoes": 5
+  },
+  "porFerramenta": {
+   "expor": {
+    "feitas": 103,
+    "recusadas": 6
+   },
+   "ir": {
+    "feitas": 688,
+    "recusadas": 80
+   },
+   "atividade": {
+    "feitas": 847,
+    "recusadas": 342
+   },
+   "criar": {
+    "feitas": 185,
+    "recusadas": 192
+   },
+   "viajar": {
+    "feitas": 11,
+    "recusadas": 0
+   },
+   "explorar": {
+    "feitas": 9,
+    "recusadas": 12
+   },
+   "diario": {
+    "feitas": 365,
+    "recusadas": 104
+   },
+   "memoria": {
+    "feitas": 40,
+    "recusadas": 29
+   },
+   "tocar": {
+    "feitas": 0,
+    "recusadas": 17
+   },
+   "coletar": {
+    "feitas": 3,
+    "recusadas": 3
+   },
+   "cozinhar": {
+    "feitas": 3,
+    "recusadas": 8
+   },
+   "jardim": {
+    "feitas": 61,
+    "recusadas": 64
+   },
+   "mover": {
+    "feitas": 16,
+    "recusadas": 27
+   },
+   "ler_obra": {
+    "feitas": 56,
+    "recusadas": 1
+   },
+   "identidade": {
+    "feitas": 1,
+    "recusadas": 2
+   },
+   "mensagem": {
+    "feitas": 26,
+    "recusadas": 0
+   },
+   "preparar": {
+    "feitas": 0,
+    "recusadas": 4
+   },
+   "desconhecida": {
+    "feitas": 0,
+    "recusadas": 1
+   },
+   "projeto": {
+    "feitas": 14,
+    "recusadas": 7
+   },
+   "guardar": {
+    "feitas": 1,
+    "recusadas": 0
+   },
+   "interromper": {
+    "feitas": 6,
+    "recusadas": 2
+   },
+   "pesquisar": {
+    "feitas": 12,
+    "recusadas": 12
+   },
+   "catalogo": {
+    "feitas": 1,
+    "recusadas": 0
+   },
+   "relacionar": {
+    "feitas": 0,
+    "recusadas": 1
+   },
+   "interesse": {
+    "feitas": 2,
+    "recusadas": 0
+   }
+  },
+  "porModelo": {
+   "minimaxai/minimax-m3.1-flash": {
+    "decisoes": 1021,
+    "acoes": 1943,
+    "recusadas": 528
+   },
+   "nvidia/nemotron-3-ultra-550b-a55b": {
+    "decisoes": 162,
+    "acoes": 289,
+    "recusadas": 68
+   },
+   "gemini-3-flash-preview": {
+    "decisoes": 77,
+    "acoes": 221,
+    "recusadas": 97
+   },
+   "gemini-3.5-flash-lite": {
+    "decisoes": 466,
+    "acoes": 629,
+    "recusadas": 141
+   },
+   "gemini-3.1-flash-lite": {
+    "decisoes": 218,
+    "acoes": 280,
+    "recusadas": 79
+   },
+   "nvidia/nemotron-3.5-lightning-30b-a3b": {
+    "decisoes": 2,
+    "acoes": 2,
+    "recusadas": 1
+   },
+   "qwen/qwen3.8-27b": {
+    "decisoes": 7,
+    "acoes": 0,
+    "recusadas": 0
+   },
+   "openai/gpt-oss-120b": {
+    "decisoes": 16,
+    "acoes": 0,
+    "recusadas": 0
+   },
+   "openai/gpt-oss-20b": {
+    "decisoes": 12,
+    "acoes": 0,
+    "recusadas": 0
+   }
+  },
+  "interrupcoes": [
+   {
+    "at": 1796083235660,
+    "causa": "intervalo",
+    "minutosReais": 295
+   }
+  ],
+  "novidade": {
+   "descobertas": 5,
+   "perguntasAbertas": 0,
+   "pesquisas": 23,
+   "leituras": 0,
+   "conceitosDeclarados": 0,
+   "hipotesesOuExperimentos": 0,
+   "invencoes": 0,
+   "obrasNovas": 176,
+   "revisoes": 9,
+   "projetosAvancados": 5,
+   "viagens": 11,
+   "diarios": 382,
+   "diariosParecidos": 53,
+   "similaridadeMediaDiario": 0.14,
+   "temasDoDiario": [
+    {
+     "tema": "estudio",
+     "entradas": 157,
+     "fracao": 0.41
+    },
+    {
+     "tema": "silencio",
+     "entradas": 138,
+     "fracao": 0.36
+    },
+    {
+     "tema": "simulacao",
+     "entradas": 112,
+     "fracao": 0.29
+    },
+    {
+     "tema": "espaco",
+     "entradas": 105,
+     "fracao": 0.27
+    },
+    {
+     "tema": "pintura",
+     "entradas": 72,
+     "fracao": 0.19
+    },
+    {
+     "tema": "jardim",
+     "entradas": 70,
+     "fracao": 0.18
+    },
+    {
+     "tema": "madrugada",
+     "entradas": 66,
+     "fracao": 0.17
+    },
+    {
+     "tema": "intervalo",
+     "entradas": 65,
+     "fracao": 0.17
+    }
+   ]
+  }
+ }
+}

@@ -1705,3 +1705,200 @@ details.technical .insight-list li { font-size: 13px; }
 .habitat-away-bar button { background: #3a2f4a; border: 0; color: #f4ecf8; border-radius: 7px; padding: 4px 9px; font-size: 12px; }
 .habitat-away-bar button:hover { background: #4a3d5a; }
 @media (max-width: 640px) { .habitat-away-bar { top: auto; bottom: 34px; left: 6px; right: 6px; font-size: 12px; } }
+
+/* ---- Cognitive Integrity, observer side (04/12) ---- */
+.entry-text p {
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: #4f3f5c;
+  max-width: 68ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 4px 0 0;
+}
+.entry-text .text-button {
+  margin-top: 6px;
+  font-size: 0.8rem;
+}
+.day-divider {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #7c6589;
+  border-bottom: 1px solid #e4d8ec;
+  padding: 14px 0 6px;
+  margin: 6px 0 0;
+}
+.record-entry.kind-diario .entry-meta > span:first-child {
+  background: #efe3d2;
+  color: #7a5a35;
+}
+.integrity-note,
+.legacy-note {
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: #6b5a33;
+  background: #faf3e3;
+  border-left: 3px solid #dfbd7c;
+  padding: 6px 10px;
+  border-radius: 0 6px 6px 0;
+  margin-top: 10px;
+}
+.now-panel {
+  border: 1px solid #e4d8ec;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  background: #fbf9fd;
+}
+.now-panel .now-situation {
+  font-weight: 600;
+  color: #4f3f5c;
+  margin: 4px 0 8px;
+  font-size: 0.92rem;
+}
+.now-panel dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 10px;
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+}
+.now-panel dt {
+  color: #8a7398;
+}
+.now-panel dd {
+  margin: 0;
+  color: #4f3f5c;
+}
+.now-panel small {
+  color: #7d688b;
+  font-size: 0.74rem;
+}
+.now-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.result-chip {
+  font-size: 0.72rem;
+  border-radius: 999px;
+  padding: 1px 8px;
+  background: #ece5f2;
+  color: #594869;
+}
+.result-chip.r-feita { background: #e5efdc; color: #3f5f2c; }
+.result-chip.r-recusada { background: #f6e1df; color: #7d3b33; }
+.result-chip.r-adiada,
+.result-chip.r-pendente { background: #f7edd8; color: #6e5523; }
+.integrity-panel {
+  margin-bottom: 26px;
+  font-size: 0.85rem;
+  color: #4f3f5c;
+}
+.integrity-panel h4 {
+  margin: 18px 0 4px;
+  font-size: 0.86rem;
+}
+.integrity-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.segmented {
+  display: inline-flex;
+  border: 1px solid #d8cfdf;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.segmented button {
+  border: 0;
+  border-radius: 0;
+  min-height: 36px;
+}
+.segmented button.active {
+  background: #6f5a80;
+  color: #fff;
+}
+.integrity-rates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+.integrity-rates div {
+  background: #f6f1f9;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: grid;
+}
+.integrity-rates strong {
+  font-size: 1.2rem;
+  color: #4f3f5c;
+}
+.integrity-rates span {
+  font-size: 0.74rem;
+  color: #7d688b;
+}
+.integrity-bars {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.integrity-bars li {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.4fr) 2fr 3ch;
+  gap: 8px;
+  align-items: center;
+}
+.integrity-bars meter {
+  width: 100%;
+}
+.integrity-codes {
+  columns: 2 220px;
+  font-size: 0.78rem;
+  padding-left: 18px;
+}
+.integrity-models {
+  font-size: 0.78rem;
+  border-collapse: collapse;
+  margin-top: 8px;
+  width: 100%;
+}
+.integrity-models td,
+.integrity-models th {
+  border-bottom: 1px solid #eee5f3;
+  padding: 3px 6px;
+  text-align: left;
+}
+.novelty {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 3px 14px;
+  font-size: 0.82rem;
+}
+.novelty dt {
+  color: #7d688b;
+}
+.novelty dd {
+  margin: 0;
+}
+
+/* Personality from evidence (04/12) */
+.personality { display: grid; gap: 1.25rem; }
+.personality section { display: grid; gap: .5rem; }
+.personality blockquote { margin: 0; padding: .5rem .75rem; border-left: 3px solid var(--accent, #b48a5a); font-style: italic; }
+.trait-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.trait-list li > span:first-child { font-weight: 600; margin-right: .35rem; text-transform: capitalize; }
+.trait-list small { display: block; }
+.choice-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.choice-bars > li { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr 3rem; align-items: center; gap: .5rem; }
+.choice-bars > li > details { grid-column: 1 / -1; font-size: .875rem; }
+.choice-bars .bar { height: .6rem; background: rgba(127,127,127,.18); border-radius: 999px; overflow: hidden; }
+.choice-bars .bar > span { display: block; height: 100%; background: var(--accent, #b48a5a); border-radius: 999px; }
+.choice-bars b { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .choice-bars > li { grid-template-columns: 1fr 2.5rem; } .choice-bars .bar { grid-column: 1 / -1; grid-row: 2; } }
+.format-filter { flex-wrap: wrap; margin: 0 0 14px; }

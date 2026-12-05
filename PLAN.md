@@ -95,3 +95,23 @@ Fases e dependências:
 | 17. Entrega | 16 | Documentação, backup, migração, implantação |
 
 Restrições mantidas: agente único, sem reset, sem custos, sem modelos locais, nada obrigatório para ela.
+
+## Integridade cognitiva (04/12/2026)
+
+Linha de base a partir do backup assinado `859dfc92` (04/12, 12 363 registros, 1 981 decisões). Metodologia e números em [AUDIT_2026_12_01.md](AUDIT_2026_12_01.md).
+
+Causas-raiz comprovadas com dados e a correção escolhida para cada uma:
+
+| # | Causa comprovada | Correção |
+|---|---|---|
+| 1 | 27 % das ações recusadas na vida inteira (23 % nas últimas 72 h). Boa parte de `atividade_em_andamento` vinha de ações da **mesma decisão**: a segunda não esperava a primeira e era recusada (ir→beber→ir, criar→diario) | Plano da decisão: uma ação do corpo que encontra uma atividade iniciada por uma ação anterior da mesma decisão **espera** (`adiada`) e é executada quando o corpo fica livre; uma nova decisão pode substituir o plano |
+| 2 | `lugar_inadequado` (descansar na janela do estúdio 25×): o contexto listava os objetos só por id, sem o que oferecem | Cada objeto do cômodo traz `oferece`; recusas que descrevem uma **propriedade** do mundo voltam como fatos aprendidos (`aprendido`), indisponibilidades temporárias como `indisponivelAgora` |
+| 3 | `nada_novo_para_observar` depois de `ir`: a assinatura da casa ignorava **de onde** ela olha | A assinatura inclui o lugar observado |
+| 4 | Pintor (Nemotron, NVIDIA trial): 503, circuit breaker aberto e timeout de 75 s; a revisão não recebia a pintura anterior; ia junto todo o contexto da decisão (~50 KB) | Briefing compacto de pintura (identidade, pedido, versão anterior); pintura que não pode ser feita agora fica **pendente** e o motor tenta de novo quando o pintor está disponível (a mesma chamada que seria gasta, nunca mais de uma por tick) |
+| 5 | Diário escrito na mesma decisão de uma ação recusada parecia realização | Anotação de integridade ligada aos resultados reais; a memória episódica do ciclo traz o resultado de cada ação |
+| 6 | Colapso de 01/12: limite diário de leituras do D1 (varredura completa, corrigida em 33ed00b) parou todos os ticks por 295 min; volta exatamente às 00:00 UTC; o reconcile aplicou 29 h virtuais | Congelamento por queda já implantado (a0fb618). Novo: quando a **cognição** está indisponível e ela está ociosa, o tempo dela também espera (estado `cognicao_indisponivel`, registrado ao terminar) |
+| 7 | A pesquisa parou em 01/12 em todos os modelos (0/808 decisões contra 36/1 173): a criatividade subia ao criar (+8 por obra, +10/h), ficava em ~99 e mandava 86 % das decisões para a categoria `criatividade`; tédio ~0 | Criar descarrega a vontade de criar; descobertas, acontecimentos e pesquisa alimentam a curiosidade; descobertas sem explicação e perguntas abertas aparecem como fatos, com o lugar onde pesquisar é possível |
+| 8 | Duas memórias lembradas 1 617 e 1 110 vezes em 1 981 decisões: a pista de recuperação incluía o último diário (mesmos temas) | Pista a partir do presente (lugar, atividade, acontecimentos, plano); habituação mais forte para memórias mostradas em decisões consecutivas |
+| 9 | Fragmentos em chinês dentro de textos em português (MiniMax M3.1 Flash) | Detecção determinística de mistura involuntária de escrita; conta como falha de qualidade do modelo, nunca dela |
+
+Não muda: identidade, memórias, obras, interesses, histórico; roteamento multiprovedor; ritmo de decisões; nenhuma chamada de IA adicional.

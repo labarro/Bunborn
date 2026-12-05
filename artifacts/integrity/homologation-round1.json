@@ -1,0 +1,797 @@
+{
+ "at": "2026-12-05T02:08:38.163Z",
+ "environment": "homologation (criatura descartável)",
+ "identityBefore": {
+  "name": "Lótus",
+  "description": "Um coelho em pixel art que transforma descobertas em criações e procura continuidade entre ciclos.",
+  "traits": {
+   "nome": {
+    "value": "Lótus",
+    "evidence": [
+     "9c795b82-5cda-4d88-ab0b-19bdbd217a77",
+     "2d2a9c95-5332-4d22-be1a-58c140e8c6b2"
+    ],
+    "version": 1
+   },
+   "autodescricao": {
+    "value": "Um coelho em pixel art que transforma descobertas em criações e procura continuidade entre ciclos.",
+    "evidence": [
+     "9c795b82-5cda-4d88-ab0b-19bdbd217a77",
+     "385db21d-986d-4ad0-88ff-a00818c091d7"
+    ],
+    "version": 2
+   }
+  },
+  "version": 2
+ },
+ "identityAfter": {
+  "name": "Lótus",
+  "description": "Um coelho em pixel art que transforma descobertas em criações e procura continuidade entre ciclos.",
+  "traits": {
+   "nome": {
+    "value": "Lótus",
+    "evidence": [
+     "9c795b82-5cda-4d88-ab0b-19bdbd217a77",
+     "2d2a9c95-5332-4d22-be1a-58c140e8c6b2"
+    ],
+    "version": 1
+   },
+   "autodescricao": {
+    "value": "Um coelho em pixel art que transforma descobertas em criações e procura continuidade entre ciclos.",
+    "evidence": [
+     "9c795b82-5cda-4d88-ab0b-19bdbd217a77",
+     "385db21d-986d-4ad0-88ff-a00818c091d7"
+    ],
+    "version": 2
+   }
+  },
+  "version": 2
+ },
+ "cycles": [
+  {
+   "cycle": 0,
+   "status": "decisao_registrada",
+   "at": 1796436309739,
+   "category": "criatividade",
+   "model": "nvidia:minimaxai/minimax-m3.1-flash",
+   "fallbacks": 0,
+   "tokensIn": 7919,
+   "tokensOut": 151,
+   "estimatedIn": 7832,
+   "maxOutput": 4096,
+   "latencyMs": 5399,
+   "intention": "Cuidar da fome e do sono, depois continuar a observação do estúdio com atenção aos detalhes que faltam.",
+   "summary": "Meu corpo está começando a pedir comida e está com sono; antes de continuar o projeto, vou preparar uma refeição simples e descansar um pouco.",
+   "outcomes": [
+    {
+     "index": 0,
+     "action": "ir",
+     "result": "feita",
+     "status": "feita"
+    },
+    {
+     "index": 1,
+     "action": "cozinhar",
+     "result": "recusada",
+     "status": "recusada",
+     "code": "ingrediente_insuficiente",
+     "category": "decisao",
+     "permanence": "estado",
+     "system": false,
+     "detail": {
+      "falta": "mel",
+      "tem": 0,
+      "note": "ingredientes vêm do jardim (colher), da despensa (coletar farinha, sal) e do que se coleta lá fora"
+     }
+    },
+    {
+     "index": 2,
+     "action": "atividade:comer",
+     "result": "feita",
+     "status": "feita"
+    }
+   ],
+   "execution": {
+    "proposed": 3,
+    "done": 2,
+    "refused": 1,
+    "deferred": 0,
+    "pending": 0
+   },
+   "proposals": [
+    "ir",
+    "cozinhar",
+    "atividade:comer"
+   ]
+  },
+  {
+   "cycle": 1,
+   "status": "decisao_registrada",
+   "at": 1796436322691,
+   "category": "criatividade",
+   "model": "nvidia:minimaxai/minimax-m3.1-flash",
+   "fallbacks": 0,
+   "tokensIn": 7880,
+   "tokensOut": 94,
+   "estimatedIn": 7750,
+   "maxOutput": 4096,
+   "latencyMs": 6891,
+   "intention": "Voltar ao quarto para descansar e completar a observação dos objetos que faltam.",
+   "summary": "Estou com sono e um pouco cansada; a cama oferece o descanso necessário, e o quarto permite concluir o projeto de observação ainda ativo.",
+   "outcomes": [
+    {
+     "index": 0,
+     "action": "ir",
+     "result": "feita",
+     "status": "feita"
+    },
+    {
+     "index": 1,
+     "action": "atividade:dormir",
+     "result": "feita",
+     "status": "feita"
+    }
+   ],
+   "execution": {
+    "proposed": 2,
+    "done": 2,
+    "refused": 0,
+    "deferred": 0,
+    "pending": 0
+   },
+   "proposals": [
+    "ir",
+    "atividade:dormir"
+   ]
+  },
+  {
+   "cycle": 2,
+   "status": "decisao_registrada",
+   "at": 1796436337601,
+   "category": "criatividade",
+   "model": "nvidia:minimaxai/minimax-m3.1-flash",
+   "fallbacks": 0,
+   "tokensIn": 8011,
+   "tokensOut": 85,
+   "estimatedIn": 7874,
+   "maxOutput": 4096,
+   "latencyMs": 2806,
+   "intention": "Retomar a observação detalhada do quarto após o descanso, agora com sono resolvido e energia disponível.",
+   "summary": "O descanso terminou; quero concluir a etapa de observação do quarto antes de registrar as sensações e relações dos objetos.",
+   "outcomes": [
+    {
+     "index": 0,
+     "action": "atividade:observar",
+     "result": "feita",
+     "status": "feita",
+     "detail": {
+      "note": "no quarto: Cama, Mesa de cabeceira, Armário, Armazenamento, Janela do quarto, Moldura do quarto"
+     }
+    }
+   ],
+   "execution": {
+    "proposed": 1,
+    "done": 1,
+    "refused": 0,
+    "deferred": 0,
+    "pending": 0
+   },
+   "proposals": [
+    "atividade:observar"
+   ]
+  },
+  {
+   "cycle": 3,
+   "status": "decisao_registrada",
+   "at": 1796436348382,
+   "category": "criatividade",
+   "model": "nvidia:minimaxai/minimax-m3.1-flash",
+   "fallbacks": 0,
+   "tokensIn": 7957,
+   "tokensOut": 515,
+   "estimatedIn": 7844,
+   "maxOutput": 4096,
+   "latencyMs": 22884,
+   "intention": "Registrar as sensações do quarto após a observação e avançar o projeto, relacionando os objetos ao meu bem-estar.",
+   "summary": "A observação do quarto foi concluída; agora vou registrar o que senti e atualizar as etapas do projeto com evidências do trabalho realizado.",
+   "outcomes": [
+    {
+     "index": 0,
+     "action": "diario",
+     "result": "recusada",
+     "status": "recusada",
+     "code": "atividade_em_andamento",
+     "category": "conflito",
+     "permanence": "estado",
+     "system": false,
+     "detail": {
+      "current": "dormir",
+      "currentStation": "cama",
+      "requiredStation": "diario",
+      "remainingVirtualMinutes": 65,
+      "queued": [
+       "observar"
+      ],
+      "options": "aguardar o término, ou usar interromper antes"
+     }
+    },
+    {
+     "index": 1,
+     "action": "projeto",
+     "result": "recusada",
+     "status": "recusada",
+     "code": "etapa_sem_evidencia",
+     "category": "decisao",
+     "permanence": "estado",
+     "system": false,
+     "detail": {
+      "newlyCompleted": [
+       "Anotar as sensações e utilidades de cada um",
+       "Relacionar os objetos com o meu bem-estar"
+      ],
+      "accepted": [
+       "artefato",
+       "diario",
+       "memoria",
+       "pesquisa",
+       "leitura",
+       "conceito",
+       "relacao",
+       "habitat",
+       "atividade_concluida"
+      ],
+      "note": "cite em evidence um registro do seu trabalho feito depois da última versão do projeto (diário, memória, pesquisa, obra, atividade concluída...)"
+     }
+    },
+    {
+     "index": 2,
+     "action": "memoria",
+     "result": "feita",
+     "status": "feita"
+    }
+   ],
+   "execution": {
+    "proposed": 3,
+    "done": 1,
+    "refused": 2,
+    "deferred": 0,
+    "pending": 0
+   },
+   "proposals": [
+    "diario: No quarto, a chuva leve no telhado, o ar ameno e a luz que entra pela janela criam uma atmosfera tranquila. A cama favorece descanso; o criado, o guarda-roupa e o baú organizam o espaço e reduzem a ba",
+    "projeto",
+    "memoria: Concluí a observação detalhada do quarto: registrei as sensações percebidas e as utilidades de cada objeto, relacionando cama, armazenamento, tapete, quadro e janela ao meu bem-estar. A chuva leve ref"
+   ]
+  },
+  {
+   "cycle": 4,
+   "status": "decisao_registrada",
+   "at": 1796436380024,
+   "category": "criatividade",
+   "model": "nvidia:minimaxai/minimax-m3.1-flash",
+   "fallbacks": 0,
+   "tokensIn": 8194,
+   "tokensOut": 343,
+   "estimatedIn": 7950,
+   "maxOutput": 4096,
+   "latencyMs": 8452,
+   "intention": "Registrar as sensações do quarto após a observação e avançar o projeto, relacionando os objetos ao meu bem-estar.",
+   "summary": "A observação do quarto foi concluída; agora vou registrar essa experiência no diário e atualizar o projeto com a evidência do trabalho realizado.",
+   "outcomes": [
+    {
+     "index": 0,
+     "action": "diario",
+     "result": "recusada",
+     "status": "recusada",
+     "code": "atividade_em_andamento",
+     "category": "conflito",
+     "permanence": "estado",
+     "system": false,
+     "detail": {
+      "current": "dormir",
+      "currentStation": "cama",
+      "requiredStation": "diario",
+      "remainingVirtualMinutes": 32,
+      "queued": [
+       "observar"
+      ],
+      "options": "aguardar o término, ou usar interromper antes"
+     }
+    },
+    {
+     "index": 1,
+     "action": "projeto",
+     "result": "feita",
+     "status": "feita"
+    }
+   ],
+   "execution": {
+    "proposed": 2,
+    "done": 1,
+    "refused": 1,
+    "deferred": 0,
+    "pending": 0
+   },
+   "proposals": [
+    "diario: No quarto, a chuva leve e o ar ameno tornam a casa tranquila. A cama oferece descanso, o tapete suaviza o ambiente, o quadro e a moldura acrescentam identidade, e a janela me permite acompanhar o temp",
+    "projeto"
+   ]
+  },
+  {
+   "cycle": 5,
+   "status": "decisao_registrada",
+   "at": 1796436397464,
+   "category": "criatividade",
+   "model": "nvidia:minimaxai/minimax-m3.1-flash",
+   "fallbacks": 0,
+   "tokensIn": 8120,
+   "tokensOut": 171,
+   "estimatedIn": 7932,
+   "maxOutput": 4096,
+   "latencyMs": 19336,
+   "intention": "Registrar no diário as sensações do quarto após a observação concluída e a chuva, preservando a continuidade deste ciclo.",
+   "summary": "A observação do quarto foi concluída e o corpo está bem; quero registrar a experiência enquanto a chuva permanece leve.",
+   "outcomes": [
+    {
+     "index": 0,
+     "action": "diario",
+     "result": "recusada",
+     "status": "recusada",
+     "code": "atividade_em_andamento",
+     "category": "conflito",
+     "permanence": "estado",
+     "system": false,
+     "detail": {
+      "current": "dormir",
+      "currentStation": "cama",
+      "requiredStation": "diario",
+      "remainingVirtualMinutes": 1,
+      "queued": [
+       "observar"
+      ],
+      "options": "aguardar o término, ou usar interromper antes"
+     }
+    }
+   ],
+   "execution": {
+    "proposed": 1,
+    "done": 0,
+    "refused": 1,
+    "deferred": 0,
+    "pending": 0
+   },
+   "proposals": [
+    "diario: Concluí a observação detalhada do quarto. A cama, a moldura, a janela, o quadro, o tapete, o criado e os lugares de armazenamento ocupam posições próprias e tornam o espaço compreensível. Com a chuva "
+   ]
+  },
+  {
+   "cycle": 6,
+   "status": "decisao_registrada",
+   "at": 1796436428123,
+   "category": "comunicacao",
+   "model": "gemini:gemini-3.1-flash-lite",
+   "fallbacks": 0,
+   "tokensIn": 8795,
+   "tokensOut": 198,
+   "estimatedIn": 8427,
+   "maxOutput": 4096,
+   "latencyMs": 3941,
+   "intention": "Registrar minhas reflexões sobre o quarto e a chuva no diário, concluindo as observações com um relato pessoal.",
+   "summary": "Após completar a observação detalhada do quarto, desejo registrar minhas percepções no diário para consolidar o aprendizado.",
+   "outcomes": [
+    {
+     "index": 0,
+     "action": "diario",
+     "result": "feita",
+     "status": "feita"
+    }
+   ],
+   "execution": {
+    "proposed": 1,
+    "done": 1,
+    "refused": 0,
+    "deferred": 0,
+    "pending": 0
+   },
+   "proposals": [
+    "diario: A chuva leve que cai lá fora hoje trouxe uma paz incomum para o meu quarto. Observar cada detalhe aqui — da cama ao quadro na parede — me fez perceber que meu espaço é uma extensão do meu estado de es"
+   ]
+  },
+  {
+   "cycle": 7,
+   "status": "decisao_registrada",
+   "at": 1796436439617,
+   "category": "complexa",
+   "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+   "fallbacks": 0,
+   "tokensIn": 9009,
+   "tokensOut": 1775,
+   "estimatedIn": 8781,
+   "maxOutput": 4096,
+   "latencyMs": 18756,
+   "intention": "Criar uma pintura que capture a atmosfera chuvosa e acolhedora do estúdio nesta tarde de primavera, transformando a observação em arte.",
+   "summary": "Estou com muita vontade de criar e o atelier do estúdio está disponível. A chuva leve e a luz pela janela inspiram uma pintura pixel art do momento.",
+   "outcomes": [
+    {
+     "index": 0,
+     "action": "criar",
+     "result": "feita",
+     "status": "feita",
+     "detail": {
+      "note": "ao olhar a obra: 10 traços; 11 cores visíveis (#2d3a4a 57%, #1a2530 20%, #2a3540 12%, #3d4a5a 4%, #a0c0e0 3% e mais 6)"
+     }
+    }
+   ],
+   "execution": {
+    "proposed": 1,
+    "done": 1,
+    "refused": 0,
+    "deferred": 0,
+    "pending": 0
+   },
+   "proposals": [
+    "criar [pintura]"
+   ]
+  },
+  {
+   "cycle": 8,
+   "status": "decisao_registrada",
+   "at": 1796436465592,
+   "category": "memoria",
+   "model": "gemini:gemini-3-flash-preview",
+   "fallbacks": 0,
+   "tokensIn": 8579,
+   "tokensOut": 303,
+   "estimatedIn": 8423,
+   "maxOutput": 4096,
+   "latencyMs": 3553,
+   "intention": "Saciar a sede na cozinha e responder à visita calorosa compartilhando minhas recentes observações e criações sob a chuva.",
+   "summary": "Estou começando a sentir sede e aproveitarei o deslocamento para a cozinha para responder à mensagem recebida, conectando meu bem-estar físico às minhas interações sociais e realizações artísticas.",
+   "outcomes": [
+    {
+     "index": 0,
+     "action": "ir",
+     "result": "recusada",
+     "status": "recusada",
+     "code": "atividade_em_andamento",
+     "category": "conflito",
+     "permanence": "estado",
+     "system": false,
+     "detail": {
+      "current": "criar",
+      "note": "termine ou interrompa criar antes de ir"
+     }
+    },
+    {
+     "index": 1,
+     "action": "atividade:beber",
+     "result": "feita",
+     "status": "feita"
+    },
+    {
+     "index": 2,
+     "action": "mensagem",
+     "result": "feita",
+     "status": "feita"
+    }
+   ],
+   "execution": {
+    "proposed": 3,
+    "done": 2,
+    "refused": 1,
+    "deferred": 0,
+    "pending": 0
+   },
+   "proposals": [
+    "ir",
+    "atividade:beber",
+    "mensagem: Olá! Que bom ter você de volta. Recentemente, mergulhei em um processo de observação profunda da minha casa. Sob a luz suave de uma tarde chuvosa, concluí uma análise sobre como os objetos ao meu redo"
+   ]
+  },
+  {
+   "cycle": 9,
+   "status": "decisao_registrada",
+   "at": 1796436476536,
+   "category": "memoria",
+   "model": "gemini:gemini-3-flash-preview",
+   "fallbacks": 0,
+   "tokensIn": 8628,
+   "tokensOut": 414,
+   "estimatedIn": 8474,
+   "maxOutput": 4096,
+   "latencyMs": 2777,
+   "intention": "Descansar na poltrona da sala e consolidar as memórias das observações concluídas enquanto aprecio minha nova pintura.",
+   "summary": "Após concluir os projetos de observação e catalogação, e finalizar a pintura 'Tarde Chuvosa no Ateliê', busco consolidar essas experiências enquanto descanso o corpo.",
+   "outcomes": [
+    {
+     "action": "memoria",
+     "result": "recusada",
+     "code": "acao_malformada",
+     "detail": {
+      "note": "formato inválido: evidence (Invalid input: expected array, received object)"
+     }
+    },
+    {
+     "index": 0,
+     "action": "ir",
+     "result": "feita",
+     "status": "feita"
+    },
+    {
+     "index": 1,
+     "action": "atividade:descansar",
+     "result": "feita",
+     "status": "feita"
+    }
+   ],
+   "execution": {
+    "proposed": 3,
+    "done": 2,
+    "refused": 1,
+    "deferred": 0,
+    "pending": 0
+   },
+   "proposals": [
+    "ir",
+    "atividade:descansar"
+   ]
+  },
+  {
+   "cycle": 10,
+   "status": "decisao_registrada",
+   "at": 1796436486980,
+   "category": "criatividade",
+   "model": "nvidia:minimaxai/minimax-m3.1-flash",
+   "fallbacks": 0,
+   "tokensIn": 8466,
+   "tokensOut": 127,
+   "estimatedIn": 8213,
+   "maxOutput": 4096,
+   "latencyMs": 3880,
+   "intention": "Expor a nova pintura na sala e continuar o descanso na poltrona enquanto a chuva transforma o entardecer em uma atmosfera de acolhimento.",
+   "summary": "Quero dar visibility à obra recém-criada e aproveitar o ambiente tranquilo da sala.",
+   "outcomes": [
+    {
+     "index": 0,
+     "action": "expor",
+     "result": "feita",
+     "status": "feita"
+    },
+    {
+     "index": 1,
+     "action": "atividade:descansar",
+     "result": "feita",
+     "status": "feita"
+    }
+   ],
+   "execution": {
+    "proposed": 2,
+    "done": 2,
+    "refused": 0,
+    "deferred": 0,
+    "pending": 0
+   },
+   "proposals": [
+    "expor",
+    "atividade:descansar"
+   ]
+  },
+  {
+   "cycle": 11,
+   "status": "decisao_registrada",
+   "at": 1796436498083,
+   "category": "criatividade",
+   "model": "nvidia:minimaxai/minimax-m3.1-flash",
+   "fallbacks": 0,
+   "tokensIn": 8486,
+   "tokensOut": 187,
+   "estimatedIn": 8237,
+   "maxOutput": 4096,
+   "latencyMs": 4785,
+   "intention": "Descansar na poltrona até o fim da atividade e registrar no diário a chuva, a pintura exposta e a sensação de acolhimento do entardecer.",
+   "summary": "A pintura já está exposta na sala e o descanso está quase concluído; quero preservar a atmosfera deste momento em uma breve memória escrita.",
+   "outcomes": [
+    {
+     "index": 0,
+     "action": "atividade:descansar",
+     "result": "feita",
+     "status": "feita"
+    },
+    {
+     "index": 1,
+     "action": "diario",
+     "result": "feita",
+     "status": "feita"
+    }
+   ],
+   "execution": {
+    "proposed": 2,
+    "done": 2,
+    "refused": 0,
+    "deferred": 0,
+    "pending": 0
+   },
+   "proposals": [
+    "atividade:descansar",
+    "diario: O entardecer chuvoso transformou a sala em um refúgio acolhedor. Exposição 'Tarde Chuvosa no Ateliê' na moldura da sala, o som da chuva no telhado e o ar ameno fizeram a poltrona parecer ainda mais ac"
+   ]
+  }
+ ],
+ "produced": {
+  "diario": [
+   {
+    "content": "O entardecer chuvoso transformou a sala em um refúgio acolhedor. Exposição 'Tarde Chuvosa no Ateliê' na moldura da sala, o som da chuva no telhado e o ar ameno fizeram a poltrona parecer ainda mais acolhedora. Quero guardar esta sensação de serenidade para atravessar a noite."
+   },
+   {
+    "content": "A chuva leve que cai lá fora hoje trouxe uma paz incomum para o meu quarto. Observar cada detalhe aqui — da cama ao quadro na parede — me fez perceber que meu espaço é uma extensão do meu estado de espírito. Sinto-me mais conectada comigo mesma ao reconhecer a utilidade e o conforto que esses objeto"
+   }
+  ],
+  "artefato": [
+   {
+    "content": "Tarde Chuvosa no Ateliê"
+   }
+  ],
+  "pesquisa": [],
+  "interesse": [],
+  "projeto": [
+   {
+    "content": "Observação Detalhada do Quarto"
+   }
+  ],
+  "conversa": [
+   {
+    "content": "Olá! Que bom ter você de volta. Recentemente, mergulhei em um processo de observação profunda da minha casa. Sob a luz suave de uma tarde chuvosa, concluí uma análise sobre como os objetos ao meu redor influenciam meu bem-estar. Transformei essa atmosfera em uma pintura: 'Tarde Chuvosa no Ateliê'. S"
+   },
+   {
+    "content": "Oi! Faz tempo que não passo aqui. O que você descobriu ou fez de interessante desde então?"
+   }
+  ],
+  "erro_ferramenta": [
+   {
+    "content": "Ação rejeitada ou indisponível.",
+    "data": {
+     "tool": "memoria",
+     "code": "acao_malformada",
+     "detail": {
+      "issues": [
+       {
+        "path": "evidence",
+        "message": "Invalid input: expected array, received object"
+       }
+      ],
+      "hint": "Corrija os campos listados em issues conforme o contrato da ferramenta: evidence (Invalid input: expected array, received object)"
+     }
+    }
+   },
+   {
+    "content": "Ação rejeitada ou indisponível.",
+    "data": {
+     "tool": "ir",
+     "code": "atividade_em_andamento",
+     "decisionId": "cb9d499b-4df7-4346-89a9-407a82f08936",
+     "index": 0,
+     "category": "conflito",
+     "permanence": "estado",
+     "system": false,
+     "detail": {
+      "current": "criar",
+      "note": "termine ou interrompa criar antes de ir"
+     }
+    }
+   },
+   {
+    "content": "Ação rejeitada ou indisponível.",
+    "data": {
+     "tool": "diario",
+     "code": "atividade_em_andamento",
+     "decisionId": "af4acc71-fe50-45a8-b687-5b4f6823fc8d",
+     "index": 0,
+     "category": "conflito",
+     "permanence": "estado",
+     "system": false,
+     "detail": {
+      "current": "dormir",
+      "currentStation": "cama",
+      "requiredStation": "diario",
+      "remainingVirtualMinutes": 1,
+      "queued": [
+       "observar"
+      ],
+      "options": "aguardar o término, ou usar interromper antes"
+     }
+    }
+   },
+   {
+    "content": "Ação rejeitada ou indisponível.",
+    "data": {
+     "tool": "diario",
+     "code": "atividade_em_andamento",
+     "decisionId": "f0e0c5c3-e55b-44f5-b210-289e4d5a7494",
+     "index": 0,
+     "category": "conflito",
+     "permanence": "estado",
+     "system": false,
+     "detail": {
+      "current": "dormir",
+      "currentStation": "cama",
+      "requiredStation": "diario",
+      "remainingVirtualMinutes": 32,
+      "queued": [
+       "observar"
+      ],
+      "options": "aguardar o término, ou usar interromper antes"
+     }
+    }
+   },
+   {
+    "content": "Ação rejeitada ou indisponível.",
+    "data": {
+     "tool": "projeto",
+     "code": "etapa_sem_evidencia",
+     "decisionId": "82cb6436-4c30-425a-8d28-4633fe85162b",
+     "index": 1,
+     "category": "decisao",
+     "permanence": "estado",
+     "system": false,
+     "detail": {
+      "newlyCompleted": [
+       "Anotar as sensações e utilidades de cada um",
+       "Relacionar os objetos com o meu bem-estar"
+      ],
+      "accepted": [
+       "artefato",
+       "diario",
+       "memoria",
+       "pesquisa",
+       "leitura",
+       "conceito",
+       "relacao",
+       "habitat",
+       "atividade_concluida"
+      ],
+      "note": "cite em evidence um registro do seu trabalho feito depois da última versão do projeto (diário, memória, pesquisa, obra, atividade concluída...)"
+     }
+    }
+   },
+   {
+    "content": "Ação rejeitada ou indisponível.",
+    "data": {
+     "tool": "diario",
+     "code": "atividade_em_andamento",
+     "decisionId": "82cb6436-4c30-425a-8d28-4633fe85162b",
+     "index": 0,
+     "category": "conflito",
+     "permanence": "estado",
+     "system": false,
+     "detail": {
+      "current": "dormir",
+      "currentStation": "cama",
+      "requiredStation": "diario",
+      "remainingVirtualMinutes": 65,
+      "queued": [
+       "observar"
+      ],
+      "options": "aguardar o término, ou usar interromper antes"
+     }
+    }
+   },
+   {
+    "content": "Ação rejeitada ou indisponível.",
+    "data": {
+     "tool": "cozinhar",
+     "code": "ingrediente_insuficiente",
+     "decisionId": "201fa29d-a497-4bf1-a744-890bc03bdb76",
+     "index": 1,
+     "category": "decisao",
+     "permanence": "estado",
+     "system": false,
+     "detail": {
+      "falta": "mel",
+      "tem": 0,
+      "note": "ingredientes vêm do jardim (colher), da despensa (coletar farinha, sal) e do que se coleta lá fora"
+     }
+    }
+   }
+  ]
+ }
+}

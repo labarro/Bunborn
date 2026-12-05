@@ -194,6 +194,7 @@ Nunca reutilize um banco de teste para a existência definitiva e nunca rode mig
 | `node scripts/analyze-experiment.mjs` | Análise de um experimento de homologação |
 | `node scripts/remote-backup.mjs` | Backup assinado + restauração verificada em banco isolado |
 | `node scripts/secret-scan.mjs` | Procura segredos antes de versionar |
+| `node scripts/integrity-report.mjs production <deploy>` | Indicadores de integridade (24 h, 72 h, 7 dias) comparados com a linha de base |
 
 **Backups**: em Configurações → pausar → **Exportar existência completa** → retomar. O arquivo é assinado e verificado segmento por segmento na restauração, que só acontece num banco vazio. Guarde também `npx wrangler d1 export DB --remote --config wrangler.production.jsonc --output existencia.backup.sql`. Trocar o `SESSION_SECRET` invalida backups antigos.
 
@@ -221,6 +222,7 @@ Nunca reutilize um banco de teste para a existência definitiva e nunca rode mig
 | [COGNITION.md](COGNITION.md) | Contrato de decisão, ferramentas, evidências e observações reais |
 | [MEMORY.md](MEMORY.md) | Tipos de memória, recuperação, versões e limites |
 | [ECONOMY.md](ECONOMY.md) | Limites gratuitos, orçamento de IA, medições e projeções |
+| [COGNITIVE_INTEGRITY.md](COGNITIVE_INTEGRITY.md) | Integridade cognitiva: ações, tempo, memória e observação (04/12) |
 | [TESTS.md](TESTS.md) | Testes, evidências e o que eles provam ou não |
 | [REPORT.md](REPORT.md) | Relatório da homologação e da implantação |
 | [PLAN.md](PLAN.md) · [PROGRESS.md](PROGRESS.md) · [HANDOFF.md](HANDOFF.md) | Plano, progresso e passagem de trabalho |

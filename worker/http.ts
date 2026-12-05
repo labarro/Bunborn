@@ -10,6 +10,8 @@ import {runToolTest} from './tool-tests';
 import {coordinate}from'./coordination';
 import { aiOverview, saveAiConfig } from './ai/admin';
 import { atlas, beyond, highlights, logbook, recordVisit, visitorsToday, forgetInsights, trajectory } from './insights';
+import { integrity } from './integrity';
+import { personality } from './personality';
 import { activeAt, eventsBetween } from '../shared/events';
 import { search as knowledgeSearch, openDocument, readFeed, sourceIds, feedIds } from './knowledge';
 export const json = (value: unknown, status = 200) =>
@@ -153,6 +155,8 @@ export async function api(request: Request, env: Env): Promise<Response> {
     if (path === '/api/trajectory') return json(await trajectory(env));
     if (path === '/api/atlas') return json(await atlas(env));
     if (path === '/api/beyond') return json(await beyond(env));
+    if (path === '/api/personality') return json(await personality(env));
+    if (path === '/api/integrity') return json(await integrity(env, Number(url.searchParams.get('hours')) || 24));
     if (path === '/api/world') {
       // World events of the last virtual day (computed, nothing stored), and which ones she perceived.
       const st = await store.state();
@@ -210,6 +214,11 @@ export async function api(request: Request, env: Env): Promise<Response> {
             .bind(kind, after || Number.MAX_SAFE_INTEGER)
             .all<Row>()
         ).results.map(decode);
+      // Projects show their concrete result (04/12): works linked to them by projectId.
+      if (kind === 'projeto' && records.length) {
+        const works = (await env.DB.prepare("SELECT entity_id AS id, content AS title, json_extract(data,'$.artifact.format') AS format, MAX(CAST(json_extract(data,'$.version') AS INTEGER)) AS version, json_extract(data,'$.projectId') AS project FROM records WHERE kind='artefato' AND json_extract(data,'$.projectId') IS NOT NULL GROUP BY entity_id").all<{ id: string; title: string; format: string; version: number; project: string }>()).results;
+        for (const r of records) r.data.produced = works.filter((w) => w.project === r.entityId).map(({ title, format, version }) => ({ title, format, version }));
+      }
       return json({
         records,
         next: records.length === 80 ? records[records.length - 1]?.seq : null,
@@ -236,7 +245,7 @@ export async function api(request: Request, env: Env): Promise<Response> {
           'SELECT id,model,at,reserved_tokens,actual_tokens,status FROM calls ORDER BY at DESC LIMIT 50',
         ).all(),
         env.DB.prepare('SELECT * FROM retrievals ORDER BY last_at DESC LIMIT 50').all(),
-        env.DB.prepare('SELECT kind,COUNT(*) AS count FROM records GROUP BY kind').all(),
+        kindCounts(env.DB),
         env.DB.prepare('SELECT bytes,records FROM storage_meter WHERE id=1').first(),
       ]);
       return json({
@@ -374,7 +383,18 @@ export async function api(request: Request, env: Env): Promise<Response> {
   }
   return json({ error: 'rota_inexistente' }, 404);
 }
-export const publicGet = new Set(['/api/state', '/api/records', '/api/monitor', '/api/highlights', '/api/logbook', '/api/trajectory', '/api/world', '/api/atlas', '/api/beyond']);
+// Counting every record by kind reads the whole index: computed at most every 10 minutes per
+// isolate (04/12), so visitors never multiply D1 reads (the 01/12 outage came from a daily read limit).
+const countsMemo = new WeakMap<object, { expires: number; value: Promise<{ results: unknown[] }> }>();
+function kindCounts(db: D1Database) {
+  const hit = countsMemo.get(db);
+  if (hit && hit.expires > Date.now()) return hit.value;
+  const value = db.prepare('SELECT kind,COUNT(*) AS count FROM records GROUP BY kind').all();
+  countsMemo.set(db, { expires: Date.now() + 600000, value });
+  value.catch(() => countsMemo.delete(db));
+  return value;
+}
+export const publicGet = new Set(['/api/state', '/api/records', '/api/monitor', '/api/highlights', '/api/logbook', '/api/trajectory', '/api/world', '/api/atlas', '/api/beyond', '/api/integrity', '/api/personality']);
 export function isPublicRoute(env: Env, method: string, path: string) {
   if (env.PUBLIC_OBSERVATION !== 'true') return false;
   return (method === 'GET' && publicGet.has(path)) || (method === 'POST' && (path === '/api/message' || path === '/api/visit'));

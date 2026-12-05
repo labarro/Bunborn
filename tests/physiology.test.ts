@@ -72,8 +72,11 @@ describe('physiology (deterministic body rules)', () => {
     await tick(env, t0 + 60000, fixture([{ type: 'pesquisar', source: 'wikipedia', query: 'coelhos' }, { type: 'interromper', reason: 'quero acordar' }]));
     expect((await store.records('corpo')).length).toBe(1);
     const errors = (await store.records('erro_ferramenta')).map((r) => r.data.code);
-    expect(errors).toEqual(expect.arrayContaining(['atividade_em_andamento', 'sono_involuntario']));
-    expect((await store.state())!.activity.kind).toBe('dormir');
+    expect(errors).toEqual(['sono_involuntario']);
+    // 04/12: the research she asked for waits for her to wake up instead of being refused.
+    const s = (await store.state())!;
+    expect(s.activity.kind).toBe('dormir');
+    expect(s.plan?.map((p) => p.action.type)).toEqual(['pesquisar']);
   });
 });
 
@@ -270,13 +273,17 @@ describe('autonomy: research is always available', () => {
     const fetcher = (async () => Response.json({ query: { pages: { 1: { pageid: 1, title: 'Fome', extract: 'Fome é...' } } } })) as typeof fetch;
     await tick(env, t0 + 1000, fixture([{ type: 'pesquisar', source: 'wikipedia', query: 'o que reduz a fome' }, { type: 'criar', id: 'x', title: 'x', motivation: 'x', projectId: null, artifact: { format: 'texto', content: 'x' } }]), fetcher);
     expect((await store.records('pesquisa')).length).toBe(1);
+    // 04/12: creating waits for the search to end (same decision) and is then refused by the body.
+    expect((await store.state())!.plan?.map((p) => p.label)).toEqual(['criar']);
+    await tick(env, t0 + 6 * 60000, fixture([]), fetcher);
     expect((await store.records('erro_ferramenta')).map((r) => r.data.code)).toEqual(['corpo_sem_condicoes']);
+    expect((await store.records('resultado_acao')).at(-1)!.data).toMatchObject({ status: 'recusada', code: 'corpo_sem_condicoes', category: 'decisao' });
   });
 });
 
 
 describe('boredom, creativity, curiosity and observing (feedback 25/11)', () => {
-  it('only engaging work relieves boredom; creating and researching feed creativity and curiosity', () => {
+  it('only engaging work relieves boredom; creating spends the urge to create, research feeds curiosity and inspires', () => {
     let s = born(0);
     s.motives = { ...s.motives, tedio: 80, criatividade: 50, curiosidade: 50 };
     s.needs = { ...s.needs, fome: 60 };
@@ -286,10 +293,13 @@ describe('boredom, creativity, curiosity and observing (feedback 25/11)', () => 
     s.activity = { kind: 'criar', until: s.virtualMinutes + 120, target: 'atelie', intention: 't' };
     s = reconcile(s, s.updatedAt + 2 * hour).state;
     expect(s.motives.tedio).toBeLessThan(60);
-    expect(s.motives.criatividade).toBeGreaterThan(65);
+    // 04/12: creating expresses the urge (it used to feed it, a loop that held it at ~99).
+    expect(s.motives.criatividade).toBeLessThan(50);
+    const spent = s.motives.criatividade;
     s.activity = { kind: 'pesquisar', until: s.virtualMinutes + 120, target: 'terminal', intention: 't' };
     s = reconcile(s, s.updatedAt + 2 * hour).state;
-    expect(s.motives.curiosidade).toBeGreaterThan(60);
+    expect(s.motives.curiosidade).toBeGreaterThan(53);
+    expect(s.motives.criatividade).toBeGreaterThan(spent);
   });
   it('perceptions show how boredom and creativity changed, so she can learn what relieves boredom', async () => {
     const { env, store } = setup();

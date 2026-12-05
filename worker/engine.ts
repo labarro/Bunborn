@@ -33,6 +33,7 @@ import { search as researchSearch } from './knowledge';
 import { applyBeyond, beyondTypes, homeOnly, awayError, regionOf, worldOf, placeContext, sensesContext, arrive, careAway, eat } from './beyond';
 import { regions } from '../shared/regions';
 import { entry, Store, ToolError } from './store';
+import { bodyActions, classify, involuntaryScript, type OutcomeStatus } from '../shared/outcomes';
 const targetFor: Record<string, string> = {
   comer: 'comida',
   beber: 'comida',
@@ -109,6 +110,119 @@ function activate(s: State, kind: string, minutes = 30,allowQueue=false, chosen?
   s.activity = { kind, until: s.virtualMinutes + minutes, target, intention: s.activity.intention, startNeeds: bodySnapshot(s.needs, s.motives) };
   return 'iniciada';
 }
+/** Result of one action of a decision (Cognitive Integrity, 04/12). `result` keeps the old field for readers of past records. */
+export type Outcome = { index?: number; action: string; result: 'feita' | 'recusada' | 'adiada' | 'pendente' | 'cancelada'; status?: OutcomeStatus; code?: string; category?: string; permanence?: string; system?: boolean; detail?: unknown };
+const label = (a: { type: string; activity?: string }) => a.type + (a.activity ? ':' + a.activity : '');
+/** Free text an action carries (checked for involuntary script mixing). Paintings carry no prose. */
+export function textOf(a: Action): string {
+  const parts: string[] = [];
+  const walk = (v: unknown, key = '') => {
+    if (typeof v === 'string') { if (!['id', 'type', 'objectId', 'artifactId', 'documento', 'color', 'background', 'source', 'activity'].includes(key)) parts.push(v); }
+    else if (Array.isArray(v)) v.forEach((x) => walk(x, key));
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (!(key === 'artifact' && k === 'strokes') && k !== 'notes') walk(x, k);
+  };
+  walk(a);
+  return parts.join(' \n ');
+}
+function defer(s: State, decisionId: string, index: number, a: Action, labelText: string, now: number) {
+  s.plan = [...(s.plan ?? []), { id: crypto.randomUUID(), decisionId, index, label: labelText, action: a, requestedAt: now, after: s.activity.kind }];
+}
+/** The result of a plan step or a pending painting, linked to the decision that asked for it. */
+function planResult(s: State, item: { decisionId: string; index?: number; label?: string; title?: string }, o: { status: 'feita' | 'recusada' | 'cancelada' | 'pendente'; code?: string; detail?: unknown; resumed?: boolean }): RecordEntry {
+  const what = item.label ?? 'criar';
+  const f = o.code && o.status !== 'feita' ? classify(o.code) : null;
+  const note = (o.detail as { note?: string } | undefined)?.note;
+  return entry(s, 'resultado_acao', `${what}: ${o.status}${note ? ` (${note})` : o.code ? ` (${o.code})` : ''}.`, { decisionId: item.decisionId, index: item.index ?? null, action: what, status: o.status, result: o.status, ...(o.code ? { code: o.code } : {}), ...(f ?? {}), ...(o.detail ? { detail: o.detail } : {}), ...(o.resumed ? { retomada: true } : {}), ...(item.title ? { title: item.title } : {}) }, { origin: 'simulacao_deterministica', associations: [item.decisionId] });
+}
+const PLAN_MAX_MS = 6 * 3600000;
+/**
+ * Runs what is left of her plan when the body is free (start of a tick, before any new decision).
+ * At most three steps per tick; each one is validated again now (the world may have changed).
+ */
+export async function runPlan(s: State, store: Store, records: RecordEntry[], now: number, fetcher: typeof fetch) {
+  for (let guard = 0; guard < 3 && s.plan?.length; guard++) {
+    const item = s.plan[0];
+    if (now - item.requestedAt > PLAN_MAX_MS) {
+      s.plan = s.plan.slice(1);
+      records.push(planResult(s, item, { status: 'cancelada', code: 'plano_expirou', detail: { note: 'a etapa esperou mais de 6 horas reais e foi deixada de lado' } }));
+      continue;
+    }
+    if (s.activity.until > s.virtualMinutes) break;
+    s.plan = s.plan.slice(1);
+    const draft = structuredClone(s);
+    const output: RecordEntry[] = [];
+    try {
+      await applyAction(draft, item.action, store.withPending(records), output, now, fetcher);
+      Object.assign(s, draft);
+      records.push(...output, planResult(s, item, { status: 'feita', resumed: true, ...(item.action.type === 'atividade' && item.action.activity === 'observar' ? { detail: { note: observeNote(s) } } : {}) }));
+    } catch (e) {
+      const code = safeError(e);
+      records.push(planResult(s, item, { status: 'recusada', code, ...(e instanceof ToolError ? { detail: e.detail } : {}) }));
+      records.push(entry(s, 'erro_ferramenta', 'Ação rejeitada ou indisponível.', { tool: item.action.type, code, decisionId: item.decisionId, index: item.index, fromPlan: true, ...classify(code), ...(e instanceof ToolError ? { detail: e.detail } : {}) }));
+      s.motives.frustracao = clamp(s.motives.frustracao + (classify(code).system ? 1 : 4));
+    }
+  }
+}
+/** Minutes between painter retries for a pending painting (attempt 1 already happened at the decision). */
+const paintBackoff = [10, 30, 120, 360].map((m) => m * 60000);
+/**
+ * One pending painting per tick, only in a tick without a decision, at home, with the body free
+ * (or resting): the call the decision would have spent, made when the painter can answer.
+ */
+/** A pending painting can be tried now: due, at home, body free or resting, awake. */
+export function paintReady(s: State, now: number) {
+  const item = s.pendingPaintings?.find((p) => p.nextAttemptAt <= now);
+  if (!item) return false;
+  if (now - item.requestedAt > 24 * 3600000) return true; // to let it go
+  return regionOf(s) === 'casa' && !s.activity.involuntary && (s.activity.until <= s.virtualMinutes || passive.includes(s.activity.kind));
+}
+export async function paintPending(s: State, store: Store, records: RecordEntry[], now: number, fetcher: typeof fetch, painter: { paint?: RoutedProvider['paint'] } | undefined) {
+  const item = s.pendingPaintings?.find((p) => p.nextAttemptAt <= now);
+  if (!item || !painter?.paint) return;
+  const drop = (code: string, note: string) => { s.pendingPaintings = (s.pendingPaintings ?? []).filter((p) => p.id !== item.id); records.push(planResult(s, { decisionId: item.decisionId, label: 'criar', title: item.title }, { status: 'cancelada', code, detail: { note } })); };
+  if (now - item.requestedAt > 24 * 3600000) return drop('pintura_indisponivel', `o pintor não voltou em 24 horas; a pintura "${item.title}" não foi feita`);
+  if (regionOf(s) !== 'casa' || (s.activity.until > s.virtualMinutes && !passive.includes(s.activity.kind)) || s.activity.involuntary) return;
+  const a = item.action as Extract<Action, { type: 'criar' }>;
+  try {
+    const done = await painter.paint(await paintBrief(s, store, a), { title: a.title, motivation: a.motivation }, now);
+    const draft = structuredClone(s);
+    const output: RecordEntry[] = [];
+    draft.pendingPaintings = (draft.pendingPaintings ?? []).filter((p) => p.id !== item.id);
+    await applyAction(draft, { ...a, artifact: done.artifact }, store.withPending(records), output, now, fetcher);
+    Object.assign(s, draft);
+    records.push(...output, planResult(s, { decisionId: item.decisionId, label: 'criar', title: item.title }, { status: 'feita', resumed: true, detail: { note: lookAt(done.artifact), attempt: done.attempt } }));
+  } catch (e) {
+    const why = String((e as { detail?: string; message?: string })?.detail ?? (e as Error)?.message ?? e).slice(0, 160);
+    if (e instanceof ToolError) return drop(e.message, String((e.detail as { note?: string }).note ?? e.message));
+    item.attempts++;
+    item.lastError = why;
+    if (item.attempts > paintBackoff.length) return drop('pintura_indisponivel', `o pintor não conseguiu pintar "${item.title}" em ${item.attempts} tentativas (${why})`);
+    item.nextAttemptAt = now + paintBackoff[item.attempts - 1];
+    records.push(entry(s, 'erro_ferramenta', 'Pintura pendente: nova tentativa falhou.', { tool: 'criar', code: 'pintura_indisponivel', decisionId: item.decisionId, pending: true, attempts: item.attempts, ...classify('pintura_indisponivel'), detail: { note: why } }));
+  }
+}
+/**
+ * What the painter needs to paint her decision (04/12): who she is, how she feels, where she is, the
+ * light outside, what she asked for and, for a revision, the version she is revising. Before, the
+ * whole ~50 KB decision context went along and a revision never saw the painting being revised.
+ */
+export async function paintBrief(s: State, store: Store, a: Extract<Action, { type: 'criar' }>) {
+  const prior = await existingEntity(store, 'artefato', a.id);
+  const art = prior?.data.artifact as { format?: string; width?: number; height?: number; background?: string; strokes?: unknown[] } | undefined;
+  const works = await store.latest('artefato', 6);
+  const w = weatherAt(s.virtualMinutes);
+  return {
+    facts: { decisionNumber: s.decisions },
+    quem: { nome: s.identity.name, descricao: s.identity.description, tracos: Object.fromEntries(Object.entries(s.identity.traits).map(([k, v]) => [k, v.value])) },
+    sente: feelings(s).mood,
+    onde: regionOf(s) === 'casa' ? roomAt(s.position).label : regions[regionOf(s)].label,
+    luz: { periodo: periodLabel[periodOf(s.virtualMinutes)], estacao: seasonLabel[seasonOf(s.virtualMinutes)], tempo: conditionLabel[w.condition] },
+    obrasRecentes: [...new Map(works.map((r) => [r.entityId, r.content])).values()].slice(0, 5),
+    ...(prior && art?.format === 'pintura'
+      ? { revisao: { titulo: prior.content, versao: prior.data.version, comoFicou: prior.data.seen ?? null, motivacaoAnterior: prior.data.motivation ?? null, pintura: { width: art.width, height: art.height, background: art.background, strokes: (art.strokes ?? []).slice(0, 160) }, nota: 'esta é a versão atual; a nova versão substitui a pintura inteira' } }
+      : {}),
+  };
+}
 async function applyAction(
   s: State,
   a: Action,
@@ -147,7 +261,7 @@ async function applyAction(
     throw new ToolError('atividade_em_andamento', { current: 'viajar', remainingVirtualMinutes: Math.round(s.activity.until - s.virtualMinutes), note: 'você ainda está a caminho' });
   if (beyondTypes.has(a.type)) { await applyBeyond(a, { s, store, now, fetcher, record, start }); return; }
   switch (a.type) {
-    case 'interromper':{if(s.activity.kind==='viajar'&&s.world?.travel){record('viagem',`Desistiu de ir a ${regions[s.world.travel.to].label} e voltou para ${regions[s.world.travel.from].label}.`,{from:s.world.travel.to,to:s.world.travel.from,desistiu:true});s.world.travel=undefined;}record('atividade_interrompida',a.reason,{activity:s.activity,queue:s.queue??[]});s.queue=[];s.activity={kind:'observar',until:s.virtualMinutes,target:'descanso',intention:s.activity.intention};break;}
+    case 'interromper':{if(s.plan?.length){for(const item of s.plan)out.push(planResult(s,item,{status:'cancelada',code:'interrompido',detail:{note:'interrompido por ela'}}));s.plan=[];}if(s.activity.kind==='viajar'&&s.world?.travel){record('viagem',`Desistiu de ir a ${regions[s.world.travel.to].label} e voltou para ${regions[s.world.travel.from].label}.`,{from:s.world.travel.to,to:s.world.travel.from,desistiu:true});s.world.travel=undefined;}record('atividade_interrompida',a.reason,{activity:s.activity,queue:s.queue??[]});s.queue=[];s.activity={kind:'observar',until:s.virtualMinutes,target:'descanso',intention:s.activity.intention};break;}
     case 'ler_obra': {
       const work = await existingEntity(store, 'artefato', a.id);
       if (work?.kind !== 'artefato') throw new Error('obra_inexistente');
@@ -212,13 +326,15 @@ async function applyAction(
         const last = [perceived, started].filter((r): r is RecordEntry => !!r).sort((a, b) => b.realAt - a.realAt)[0];
         const changed = (await store.latest('habitat', 1))[0];
         // Both perceptions and started observations carry the signature of the house + the world outside.
-        if (last && (last.data.room ? last.data.room === roomSignature(s) : !changed || changed.realAt <= last.realAt))
+        // 04/12: the signature includes WHERE she looks from: going to another room or window and
+        // observing there is new (it was refused after `ir` 15 times in 72 h, same house signature).
+        if (last && (last.data.room ? last.data.room === roomSignature(s, place ?? targetFor.observar) : !changed || changed.realAt <= last.realAt))
           throw new ToolError('nada_novo_para_observar', { lastObserved: new Date(last.realAt).toISOString(), note: 'você já observou e nada mudou desde então (nem a casa, nem o tempo lá fora)' });
       }
       const previous = s.activity;
       const status=activate(s, a.activity, a.minutes,true,place);
       if (status === 'substituida') record('atividade_interrompida', `Deixou de ${previous.kind} para ${a.activity}.`, { activity: previous, replacedBy: a.activity, automatic: true });
-      record('atividade', `Atividade ${status}: ${a.activity}.`, { activity:s.queue?.find(item=>item.kind===a.activity)??s.activity,status, ...(a.activity === 'observar' ? { room: roomSignature(s) } : {}) });
+      record('atividade', `Atividade ${status}: ${a.activity}.`, { activity:s.queue?.find(item=>item.kind===a.activity)??s.activity,status, ...(a.activity === 'observar' ? { room: roomSignature(s, s.activity.kind === 'observar' ? s.activity.target : place ?? targetFor.observar) } : {}) });
       break;
     }
     case 'pesquisar': {
@@ -249,7 +365,8 @@ async function applyAction(
       // pesquisa + memória with sources; concepts are declared by her with the conceito action.
       s.motives.tedio = clamp(s.motives.tedio - 10);
       s.motives.curiosidade = clamp(s.motives.curiosidade + 4);
-      s.motives.criatividade = clamp(s.motives.criatividade + 2);
+      // What she finds can inspire a work (04/12: research feeds the urge to create; creating spends it).
+      s.motives.criatividade = clamp(s.motives.criatividade + 4);
       s.motives.satisfacao = clamp(s.motives.satisfacao + 3);
       break;
     }
@@ -261,7 +378,7 @@ async function applyAction(
       if (away) { s.activity = { kind: 'diario', until: s.virtualMinutes + 20, target: regionOf(s) + ':caderno', intention: s.activity.intention, startNeeds: bodySnapshot(s.needs, s.motives) }; s.queue = []; } else start('diario', 20);
       record('diario', a.content, { echo: diaryEcho(a.content, await store.latest('diario', 12)) });
       s.motives.tedio = clamp(s.motives.tedio - 5);
-      s.motives.criatividade = clamp(s.motives.criatividade + 3);
+      s.motives.criatividade = clamp(s.motives.criatividade - 3);
       break;
     }
     case 'relacionar': {
@@ -432,7 +549,9 @@ async function applyAction(
         { entityId: prior?.entityId ?? entityId('artefato', a.id), importance: 0.8 },
       );
       s.motives.satisfacao = clamp(s.motives.satisfacao + 6);
-      s.motives.criatividade = clamp(s.motives.criatividade + 8);
+      // Creating expresses the urge to create (04/12): it used to raise it (+8), which kept it at ~99
+      // and sent 86 % of decisions to the creative route after 01/12.
+      s.motives.criatividade = clamp(s.motives.criatividade - 15);
       s.motives.tedio = clamp(s.motives.tedio - 12);
       break;
     }
@@ -489,7 +608,7 @@ async function applyAction(
       if (change.identical) throw new ToolError('revisao_sem_alteracao', { id: work.entityId, note: 'a seção ficou igual; nada foi salvo' });
       start('criar', 30);
       record('artefato', work.content, { artifact: next, revision: { fromVersion: Number(work.data.version ?? 1), change: change.summary, section: a.secao, mode: a.modo }, motivation: work.data.motivation, projectId: work.data.projectId ?? null, version: Number(work.data.version ?? 1) + 1, author: s.id, sections: sectionsOf(content) }, { entityId: work.entityId, importance: 0.8 });
-      s.motives.criatividade = clamp(s.motives.criatividade + 6);
+      s.motives.criatividade = clamp(s.motives.criatividade - 8);
       s.motives.tedio = clamp(s.motives.tedio - 10);
       break;
     }
@@ -613,6 +732,16 @@ async function applyAction(
     }
   }
 }
+/**
+ * Cognitive unavailability (04/12): after a failed decision, while she has nothing in progress (no
+ * activity, queue or plan), the interval is not lived: she could not act in it. Recorded when it ends.
+ */
+export function holdCognition(s: State, now: number): State {
+  const idle = s.activity.until <= s.virtualMinutes && !s.queue?.length && !s.plan?.length;
+  if (s.paused || s.failures === 0 || !idle) return s;
+  const lost = Math.max(0, (now - s.updatedAt) / 60000);
+  return { ...s, updatedAt: Math.max(now, s.updatedAt), cognitiveHold: { since: s.cognitiveHold?.since ?? s.updatedAt, code: s.cognitiveHold?.code ?? 'cognicao_indisponivel', frozenMinutes: (s.cognitiveHold?.frozenMinutes ?? 0) + lost } };
+}
 /** Gap after which the system counts as down and her time freezes (tests of long spans raise it). */
 const outageMs = (env: Env) => Math.max(10, Number(env.OUTAGE_MINUTES) || 10) * 60000;
 export async function tick(
@@ -630,12 +759,19 @@ export async function tick(
     if (original.paused) return { status: 'pausado' };
     if (!(await store.capacity())) return { status: 'armazenamento_suspenso' };
     const frozen = freezeOutage(original, now, outageMs(env));
-    const { state: s, gap,completed,events } = reconcile(frozen.state, now);
+    // Cognitive Integrity (04/12): when cognition failed and she has nothing in progress, she cannot
+    // act, so her time waits for her (the 25/11 and 27/11 collapses: 5–10 h of failed decisions
+    // while hunger and thirst ran to 100). Activities already started still run to their end.
+    const held = holdCognition(frozen.state, now);
+    const { state: s, gap,completed,events } = reconcile(held, now);
     const records: RecordEntry[] = [];
     if (frozen.frozenMinutes)
-      records.push(entry(s, 'interrupcao', 'O sistema ficou fora do ar; o tempo dela ficou parado durante a queda (nada foi vivido nem decidido nesse intervalo).', { realMinutes: frozen.frozenMinutes, frozen: true }, { origin: 'motor' }));
+      records.push(entry(s, 'interrupcao', 'O sistema ficou fora do ar; o tempo dela ficou parado durante a queda (nada foi vivido nem decidido nesse intervalo).', { realMinutes: frozen.frozenMinutes, frozen: true, cause: 'sistema_fora_do_ar' }, { origin: 'motor' }));
     if (s.house?.version !== 2) records.push(migrateHouse(s));
-    records.push(...perceiveWorld(original, s, await store.latest('ambiente', 30)));
+    const perceived = perceiveWorld(original, s, await store.latest('ambiente', 30));
+    records.push(...perceived);
+    // Something happening around her is a small novelty (04/12); rare events more.
+    for (const r of perceived) s.motives.curiosidade = clamp(s.motives.curiosidade + (r.data.rare ? 5 : 1.5));
     for (const event of events) records.push(bodyEvent(s, event));
     for(const activity of completed){records.push(entry(s,'atividade_concluida',`Atividade concluída: ${activity.kind}.`,{activity},{virtualAt:activity.until,origin:'simulacao_deterministica'}));const felt=perception(s,activity);if(felt)records.push(felt);}
     const arrived = arrive(s);
@@ -654,11 +790,16 @@ export async function tick(
     // The chosen interval is the longest wait while busy, not forced idleness: when the current
     // activity and queue are over, the next decision comes as soon as pacing allows. Before this,
     // "nextMinutes: 60" (real) after "dormir 60" (virtual, 10 real min) left her still for 50 min.
-    const idle = s.activity.until <= s.virtualMinutes && !s.queue?.length;
+    // What is left of her last decision runs as soon as the body is free.
+    if (s.plan?.length) await runPlan(s, store, records, now, fetcher);
+    const idle = s.activity.until <= s.virtualMinutes && !s.queue?.length && !s.plan?.length;
     if (idle && s.failures === 0 && s.nextDecisionAt > now) s.nextDecisionAt = Math.max(now, (s.lastDecisionAt ?? 0) + decisionFloor(env));
-    if (s.nextDecisionAt > now) {
+    // A pending painting that is due takes this tick (the decision comes at the next one, ≤1 min later).
+    const paintNow = paintReady(s, now);
+    if (s.nextDecisionAt > now || paintNow) {
+      if (paintNow) await paintPending(s, store, records, now, fetcher, (provider ?? new RoutedProvider(env, store, fetcher)) as { paint?: RoutedProvider['paint'] });
       await store.commit(token, s, records);
-      return { status: 'tempo_atualizado' };
+      return { status: paintNow ? 'pintura_retomada' : 'tempo_atualizado' };
     }
     const { context, inbox, lastIntent, recent, projects, artifacts, complex, memories } = await buildContext(env, store, s, now);
     try {
@@ -691,7 +832,8 @@ export async function tick(
         for (const a of decision.actions) {
           if (a.type !== 'criar' || a.artifact.format !== 'pintura') continue;
           try {
-            const ask = () => painter.paint!.call(brain, packContext(context), { title: a.title, motivation: a.motivation }, now);
+            const brief = await paintBrief(s, store, a);
+            const ask = () => painter.paint!.call(brain, brief, { title: a.title, motivation: a.motivation }, now);
             // One more try when the answer was malformed or cut (not on timeouts or limits): ~30%
             // of painter answers failed that way in the 26/11 tests.
             const t0 = Date.now();
@@ -707,8 +849,7 @@ export async function tick(
         }
       s.lastModel = model;
       s.activity.intention = decision.intention;
-      const outcomes: { action: string; result: 'feita' | 'recusada'; code?: string; detail?: unknown }[] = [];
-      const label = (a: { type: string; activity?: string }) => a.type + (a.activity ? ':' + a.activity : '');
+      const outcomes: Outcome[] = [];
       const intent = entry(s, 'intencao', decision.intention, {
           summary: decision.summary,
           model,
@@ -729,42 +870,81 @@ export async function tick(
         s.motives.frustracao = clamp(s.motives.frustracao + 4);
       }
       // Apply each tool against a draft so rejected actions cannot partially mutate state.
-      let external = 0;
-      for (const a of decision.actions) {
+      // Cognitive Integrity (04/12): the actions of one decision are her plan, in her order. A body
+      // action that finds an activity started by an EARLIER action of this same decision waits for it
+      // (adiada) instead of being refused; it runs when the body is free (runPlan). A new decision
+      // with body actions, or interromper, replaces what is left of an older plan (recorded).
+      if (s.plan?.length && decision.actions.some((a) => bodyActions.has(a.type) || a.type === 'interromper')) {
+        for (const item of s.plan) records.push(planResult(s, item, { status: 'cancelada', code: 'substituido_por_nova_decisao', detail: { note: 'uma nova decisão tomou o lugar desta etapa' } }));
+        s.plan = [];
+      }
+      let external = 0, busyHere = false, deferring = false;
+      for (const [index, a] of decision.actions.entries()) {
+        const refuse = (code: string, detail?: Record<string, unknown>) => {
+          const f = classify(code);
+          outcomes.push({ index, action: label(a), result: 'recusada', status: 'recusada', code, ...f, ...(detail ? { detail } : {}) });
+          records.push(entry(s, 'erro_ferramenta', 'Ação rejeitada ou indisponível.', { tool: a.type, code, decisionId: intent.id, index, ...f, ...(detail ? { detail } : {}) }));
+          // Frustration follows what she chose; a system failure only grazes it (never her fault).
+          s.motives.frustracao = clamp(s.motives.frustracao + (f.system ? 1 : 4));
+        };
+        const glitch = involuntaryScript(textOf(a));
+        if (glitch) { refuse('idioma_involuntario', { note: `o texto saiu com um trecho involuntário em outra escrita (${glitch}); nada foi salvo` }); continue; }
         if (unpainted.has(a)) {
+          // The painter could not answer now: the painting she decided stays pending and is retried
+          // by the engine (never by another model), instead of being lost.
           const why = unpainted.get(a)!;
-          outcomes.push({ action: label(a), result: 'recusada', code: 'pintura_indisponivel', detail: { note: 'não foi possível pintar agora (' + why + ')' } });
-          records.push(entry(s, 'erro_ferramenta', 'Ação rejeitada ou indisponível.', { tool: 'criar', code: 'pintura_indisponivel', detail: { note: why } }));
+          if (a.type === 'criar' && !(s.pendingPaintings ?? []).some((p) => p.action.type === 'criar' && p.action.id === a.id) && (s.pendingPaintings?.length ?? 0) < 3) {
+            s.pendingPaintings = [...(s.pendingPaintings ?? []), { id: crypto.randomUUID(), decisionId: intent.id, action: { ...a, artifact: { format: 'pintura', width: 64, height: 64, background: '#ffffff', strokes: [] } } as Action, title: a.title, requestedAt: now, attempts: 1, nextAttemptAt: now + paintBackoff[0], lastError: why }];
+            outcomes.push({ index, action: label(a), result: 'pendente', status: 'pendente', code: 'pintura_indisponivel', ...classify('pintura_indisponivel'), detail: { note: 'o pintor não respondeu agora (' + why + '); a pintura ficou pendente e será tentada de novo quando ele voltar' } });
+            records.push(entry(s, 'erro_ferramenta', 'Pintura adiada: pintor indisponível.', { tool: 'criar', code: 'pintura_indisponivel', decisionId: intent.id, index, pending: true, ...classify('pintura_indisponivel'), detail: { note: why } }));
+          } else refuse('pintura_indisponivel', { note: 'não foi possível pintar agora (' + why + ')' });
           continue;
         }
-        if (a.type === 'pesquisar' && external++ >= 1) {
-          records.push(entry(s, 'erro_ferramenta', 'Máximo de uma pesquisa por ciclo.'));
-          outcomes.push({ action: label(a), result: 'recusada', code: 'uma_pesquisa_por_ciclo' });
+        if (a.type === 'pesquisar' && external++ >= 1) { refuse('uma_pesquisa_por_ciclo', { note: 'uma pesquisa por decisão' }); continue; }
+        // An activity started by an earlier action of this decision is still going: wait for it.
+        // Physical activities (atividade) keep using the activity queue, scheduled in virtual time.
+        if (bodyActions.has(a.type) && (deferring || (busyHere && a.type !== 'atividade' && s.activity.kind !== 'caminhar' && s.activity.until > s.virtualMinutes))) {
+          deferring = true;
+          defer(s, intent.id, index, a, label(a), now);
+          outcomes.push({ index, action: label(a), result: 'adiada', status: 'adiada', detail: { note: `espera ${s.activity.kind} terminar` } });
           continue;
         }
         const draft = structuredClone(s);
         const output: RecordEntry[] = [];
         try {
+          const before = `${s.activity.kind}|${s.activity.until}`;
           await applyAction(draft, a, store.withPending(records), output, now, fetcher);
           Object.assign(s, draft);
           records.push(...output);
+          if (`${s.activity.kind}|${s.activity.until}` !== before && s.activity.until > s.virtualMinutes) busyHere = true;
           const echo = a.type === 'diario' ? (output.find((r) => r.kind === 'diario')?.data.echo as { sameOpening: boolean; words: number; structure: number } | null) : null;
           const seen = a.type === 'criar' ? lookAt(a.artifact) : a.type === 'atividade' && a.activity === 'observar' ? observeNote(draft) : echo ? `registrada; parecida com uma entrada recente (${echo.sameOpening ? 'mesma abertura, ' : ''}${Math.round(echo.words * 100)}% das palavras)` : null;
-          outcomes.push({ action: label(a), result: 'feita', ...(seen ? { detail: { note: seen } } : {}) });
+          outcomes.push({ index, action: label(a), result: 'feita', status: 'feita', ...(seen ? { detail: { note: seen } } : {}) });
         } catch (e) {
-          outcomes.push({ action: label(a), result: 'recusada', code: safeError(e), ...(e instanceof ToolError ? { detail: e.detail } : {}) });
-          records.push(
-            entry(s, 'erro_ferramenta', 'Ação rejeitada ou indisponível.', {
-              tool: a.type,
-              code: safeError(e),
-              ...(e instanceof ToolError ? { detail: e.detail } : {}),
-            }),
-          );
-          s.motives.frustracao = clamp(s.motives.frustracao + 4);
+          const code = safeError(e);
+          // The body is busy with an activity begun earlier (this decision or a previous one): the
+          // action waits for it, as a queue, when it ends within the plan's lifetime. interromper
+          // remains her way to do it now. Never more AI calls: while a plan waits she is not asked.
+          const endsIn = ((s.activity.until - s.virtualMinutes) / Math.max(1, s.multiplier)) * 60000;
+          if (code === 'atividade_em_andamento' && bodyActions.has(a.type) && (busyHere || (endsIn > 0 && endsIn < PLAN_MAX_MS))) {
+            deferring = true;
+            defer(s, intent.id, index, a, label(a), now);
+            outcomes.push({ index, action: label(a), result: 'adiada', status: 'adiada', detail: { note: `espera ${s.activity.kind} terminar` } });
+            continue;
+          }
+          refuse(code, e instanceof ToolError ? e.detail : undefined);
         }
       }
       // Functional result, distinct from a structurally valid reply: how much of the decision happened.
-      intent.data.execution = { proposed: outcomes.length, done: outcomes.filter((o) => o.result === 'feita').length, refused: outcomes.filter((o) => o.result === 'recusada').length };
+      intent.data.execution = { proposed: outcomes.length, done: outcomes.filter((o) => o.result === 'feita').length, refused: outcomes.filter((o) => o.result === 'recusada').length, deferred: outcomes.filter((o) => o.result === 'adiada').length, pending: outcomes.filter((o) => o.result === 'pendente').length };
+      // Autobiographical integrity: her words were written together with the decision, before any
+      // result was known. When something of this decision did not happen (yet), the record keeps
+      // her text untouched and carries the real results next to it.
+      const unresolved = outcomes.filter((o) => o.result !== 'feita');
+      if (unresolved.length)
+        for (const r of records)
+          if (['diario', 'memoria', 'conversa'].includes(r.kind) && r.origin === 'criatura' && !r.data.integridade)
+            r.data.integridade = { escritoAntesDoResultado: true, decisionId: intent.id, resultados: unresolved.map((o) => ({ action: o.action, status: o.result, ...(o.code ? { code: o.code } : {}) })) };
       for (const message of inbox)
         records.push(
           entry(
@@ -775,17 +955,15 @@ export async function tick(
             { realAt: message.at, origin: message.author === 'visitante' ? 'visitante' : 'observador' },
           ),
         );
+      // Episodic memory of the cycle (04/12): what she intended, what she tried and what actually
+      // happened, kept apart. Refused or pending actions are said as such, never as done.
+      const tried = outcomes.map((o) => `${o.action}: ${o.result}${o.result !== 'feita' && o.code ? ' (' + o.code + ')' : ''}`).join('; ');
+      const happened = records.filter((r) => !['intencao', 'memoria', 'erro_ferramenta', 'resultado_acao'].includes(r.kind)).map((r) => r.content).join(' ').slice(0, 1400);
       const observation = entry(
         s,
         'memoria',
-        `Intenção: ${decision.intention}. Resultado: ${
-          records
-            .filter((r) => !['intencao', 'memoria'].includes(r.kind))
-            .map((r) => r.content)
-            .join(' ')
-            .slice(0, 1600) || 'Nenhuma ferramenta executada.'
-        }`,
-        { evidence: records.map((r) => r.id) },
+        `Pretendia: ${decision.intention}. Tentou: ${tried || 'nenhuma ação'}. Aconteceu: ${happened || 'nada além disso'}`,
+        { evidence: records.map((r) => r.id), intended: decision.intention, outcomes: outcomes.map((o) => ({ action: o.action, status: o.result, ...(o.code ? { code: o.code } : {}) })), decisionId: intent.id },
         {
           category: 'episodica',
           origin: 'observacao',
@@ -815,6 +993,10 @@ export async function tick(
       s.working = [observation.id, decision.intention];
       s.decisions++;
       s.failures = 0;
+      if (s.cognitiveHold) {
+        records.push(entry(s, 'interrupcao', 'A cognição ficou indisponível; enquanto ela não podia decidir e não fazia nada, o tempo dela esperou (nada foi vivido nem decidido nesse intervalo).', { realMinutes: Math.round(s.cognitiveHold.frozenMinutes * 10) / 10, since: s.cognitiveHold.since, cause: s.cognitiveHold.code, frozen: true }, { origin: 'motor' }));
+        delete s.cognitiveHold;
+      }
       s.complexNext = decision.complexNext;
       const floor=decisionFloor(env);
       s.nextDecisionAt = now + Math.max(floor, decision.nextMinutes * 60000);
@@ -871,6 +1053,7 @@ export async function tick(
     } catch (e) {
       s.failures++;
       const code = safeError(e);
+      if (s.activity.until <= s.virtualMinutes && !s.queue?.length && !s.plan?.length) s.cognitiveHold = { since: s.cognitiveHold?.since ?? now, code, frozenMinutes: s.cognitiveHold?.frozenMinutes ?? 0 };
       s.nextDecisionAt = now + retryDelay(code, e instanceof CognitiveError ? e.retryMs : 300000, s.failures);
       records.push(
         entry(s, 'erro', 'Operações cognitivas suspensas temporariamente.', {
@@ -1013,17 +1196,17 @@ export function observeNote(s: State): string {
   const here = s.objects.filter((x) => roomAt(x).id === room.id && x.kind !== 'tapete').map((x) => x.label + (x.artifactId ? ' (com obra exposta)' : ''));
   return `${room.id === "sala" || room.id === "cozinha" ? "na" : "no"} ${room.label.toLowerCase()}: ${here.join(", ")}`;
 }
-export function roomSignature(s: Pick<State, 'objects' | 'virtualMinutes'>) {
+export function roomSignature(s: Pick<State, 'objects' | 'virtualMinutes'>, vantage = '') {
   let h = 2166136261;
   // The house and the world outside: a new period of the day or new weather is something new to see.
-  for (const c of JSON.stringify(s.objects) + periodOf(s.virtualMinutes ?? 0) + weatherAt(s.virtualMinutes ?? 0).condition) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  for (const c of JSON.stringify(s.objects) + periodOf(s.virtualMinutes ?? 0) + weatherAt(s.virtualMinutes ?? 0).condition + '@' + vantage) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return (h >>> 0).toString(36);
 }
 function perception(s: State, activity: State['activity']): RecordEntry | null {
   if (!activity.startNeeds) return null;
   const after = bodySnapshot(s.needs, s.motives);
   const changes = Object.keys(after).filter((k) => Math.abs(after[k] - (activity.startNeeds![k] ?? after[k])) >= 1).map((k) => `${needLabel[k]} ${activity.startNeeds![k]} → ${after[k]}`);
-  return entry(s, 'percepcao', `Depois de ${activity.kind}: ${changes.length ? changes.join(', ') : 'nada mudou no corpo'}.`, { activity: activity.kind, involuntary: !!activity.involuntary, before: activity.startNeeds, after, ...(activity.kind === 'observar' ? { room: roomSignature(s) } : {}) }, { origin: 'simulacao_deterministica', category: 'episodica', importance: 0.6 });
+  return entry(s, 'percepcao', `Depois de ${activity.kind}: ${changes.length ? changes.join(', ') : 'nada mudou no corpo'}.`, { activity: activity.kind, involuntary: !!activity.involuntary, before: activity.startNeeds, after, ...(activity.kind === 'observar' ? { room: roomSignature(s, activity.target) } : {}) }, { origin: 'simulacao_deterministica', category: 'episodica', importance: 0.6 });
 }
 function bodyEvent(s: State, event: string): RecordEntry {
   return entry(s, 'corpo', bodyText[event] ?? 'Reação do corpo (regra fisiológica).', { event, needs: { ...s.needs }, activity: s.activity }, { origin: 'simulacao_deterministica' });
@@ -1052,11 +1235,55 @@ export function bodyAlerts(s: State): string[] {
  * but no longer floods the context (audit 25/11: 85% of memories were such echoes).
  */
 const recallable = (r: RecordEntry) => ['memoria', 'diario', 'conversa', 'leitura'].includes(r.kind) && !['regra_afetiva', 'observacao'].includes(r.origin);
+/**
+ * What she learned from her own refusals (04/12). A refusal that describes a property of the world
+ * (an object that does not offer something, a tool that only takes certain things) comes back as a
+ * fact she met; a temporary unavailability (a painter 503, a source down) comes back with its age and
+ * never as a property. Argument/format errors stay in the thread only. Deterministic, no AI.
+ */
+export function learnedFromRefusals(rows: RecordEntry[], s: State, now: number) {
+  const room = regionOf(s) === 'casa' ? roomAt(s.position).id : null;
+  const nearby = new Set(room ? s.objects.filter((o) => roomAt(o).id === room).map((o) => o.id) : []);
+  const facts = new Map<string, { fato: string; vezes: number; ultima: number; aqui: boolean }>();
+  const now3h = now - 3 * 3600000;
+  const unavailable = new Map<string, { oque: string; vezes: number; desde: number; ultima: number; motivo: string }>();
+  for (const r of rows) {
+    const code = String(r.data.code ?? '');
+    const f = classify(code);
+    const d = (r.data.detail ?? {}) as { note?: string; objectId?: string };
+    if (f.permanence === 'propriedade' && f.category !== 'argumentos' && d.note) {
+      const key = code + '|' + (d.objectId ?? '') + '|' + d.note.split(';')[0];
+      const prev = facts.get(key);
+      facts.set(key, { fato: d.note.split(';')[0], vezes: (prev?.vezes ?? 0) + 1, ultima: Math.max(prev?.ultima ?? 0, r.realAt), aqui: !!d.objectId && nearby.has(d.objectId) });
+    } else if (f.permanence === 'temporaria' && r.realAt >= now3h && !r.data.pending) {
+      const key = r.data.tool + '|' + code;
+      const prev = unavailable.get(key);
+      unavailable.set(key, { oque: String(r.data.tool) + (code === 'pintura_indisponivel' ? ' (pintura)' : ''), vezes: (prev?.vezes ?? 0) + 1, desde: Math.min(prev?.desde ?? r.realAt, r.realAt), ultima: Math.max(prev?.ultima ?? 0, r.realAt), motivo: (d.note ?? code).slice(0, 120) });
+    }
+  }
+  const aprendido = [...facts.values()].sort((a, b) => Number(b.aqui) - Number(a.aqui) || b.vezes - a.vezes || b.ultima - a.ultima).slice(0, 6).map((x) => x.fato + (x.vezes > 1 ? ` (encontrado ${x.vezes} vezes)` : ''));
+  const indisponivelAgora = [...unavailable.values()].map((x) => ({ oque: x.oque, motivo: x.motivo, vezes: x.vezes, haMinutos: ago(now, x.ultima), nota: 'indisponibilidade temporária do sistema, não uma propriedade do mundo' }));
+  return { aprendido, indisponivelAgora };
+}
+/** Discoveries she met and has not looked into (no later research, reading or question touches them). Facts, not suggestions. */
+export function unexplained(found: RecordEntry[], later: RecordEntry[], now: number) {
+  const words = (t: string) => normalize(t).split(' ').filter((w) => w.length >= 5);
+  const asked = new Set(later.flatMap((r) => words(String(r.data.query ?? r.data.pergunta ?? r.content))));
+  return found
+    .filter((r) => r.data.primeira && now - r.realAt < 7 * 86400000)
+    .filter((r) => !words(String(r.content)).some((w) => asked.has(w)))
+    .slice(0, 3)
+    .map((r) => ({ id: r.id, oque: String(r.content).replace(/^Encontrou /, '').replace(/.$/, ''), onde: r.data.regiao, detalhe: r.data.detalhe, haMinutos: ago(now, r.realAt), ...(r.data.doc ? { doc: r.data.doc } : {}) }));
+}
+/** Activities that happen at each station of the house (targetFor, read the other way round). */
+const stationUse: Record<string, string[]> = Object.entries(targetFor).reduce((m, [act, obj]) => ((m[obj] ??= []).push(act), m), {} as Record<string, string[]>);
 /** The room she is in with its objects (positions for moving), other rooms by name only. */
 function houseContext(s: State) {
   const here = roomAt(s.position);
   // Ids are descriptive (cama, sofa, janela_sala); a label only when the id is not (approved resources).
-  const pick = (o: State['objects'][number]) => ({ id: o.id, x: o.x, y: o.y, ...(o.id.includes(':') ? { label: o.label } : {}), ...(o.artifactId ? { artifactId: o.artifactId } : {}) });
+  // 04/12: what each object offers, so she can know before choosing (25 refusals of resting at the studio window).
+  const offers = (o: State['objects'][number]) => [...new Set([...(stationUse[o.id] ?? []), ...((kindOf(o).offers ?? []) as string[])])];
+  const pick = (o: State['objects'][number]) => ({ id: o.id, x: o.x, y: o.y, ...(o.id.includes(':') ? { label: o.label } : {}), ...(offers(o).length ? { oferece: offers(o) } : {}), ...(o.artifactId ? { artifactId: o.artifactId } : {}) });
   const others: Record<string, string[]> = {};
   for (const o of s.objects) { const r = roomAt(o); if (r.id !== here.id && o.kind !== 'tapete') (others[r.label] ??= []).push(o.id); }
   const garden = Object.entries(s.house?.garden ?? {}).map(([bed, plot]) => { const o = s.objects.find((x) => x.id === bed); const g = growth(plot, s.virtualMinutes, o ? bedLight(o, s.objects) : 1); return { canteiro: bed, especie: plot.species, estagio: stageLabel[g.stage], umido: g.moist }; });
@@ -1167,7 +1394,9 @@ async function dream(s: State, store: Store, slept: State['activity']): Promise<
 const ago = (now: number, at: number) => Math.max(0, Math.round((now - at) / 60000));
 const noteOf = (o: { result?: string; code?: string; detail?: unknown }) => {
   const d = o.detail as { note?: string } | undefined;
-  return o.result === 'feita' ? (d?.note ? `feita (${d.note})` : 'feita') : `recusada (${d?.note ?? o.code ?? 'motivo não informado'})`;
+  if (o.result === 'feita') return d?.note ? `feita (${d.note})` : 'feita';
+  if (o.result === 'adiada' || o.result === 'pendente') return `${o.result} (${d?.note ?? 'espera'})`;
+  return `${o.result === 'cancelada' ? 'cancelada' : 'recusada'} (${d?.note ?? o.code ?? 'motivo não informado'})`;
 };
 /** Notable events she lived (not engine bookkeeping), newest first. */
 const eventKinds = ['conversa', 'artefato', 'habitat', 'jardim', 'musica', 'recurso', 'experimento', 'habilidade', 'procedimento', 'identidade', 'interesse', 'projeto', 'interrupcao', 'corpo', 'atividade_interrompida', 'relacao', 'descoberta', 'viagem', 'teste_invencao', 'receita', 'coleta', 'exploracao'];
@@ -1181,6 +1410,7 @@ export async function buildContext(env: Env, store: Store, s: State, now: number
   const inbox = await store.inbox();
   const [noticed, skills, procedures, experiments, relations] = await Promise.all([store.latest('ambiente', 3), store.latest('habilidade', 12), store.latest('procedimento', 16), store.latest('experimento', 8), store.latest('relacao', 16)]);
   const [books, questions, aspirations, inventions, dreams] = await Promise.all([store.latest('livro', 6), store.latest('pergunta', 8), store.latest('aspiracao', 6), store.latest('invencao', 6), store.latest('sonho', 1)]);
+  const [refusals, results, found] = await Promise.all([store.latest('erro_ferramenta', 150), store.latest('resultado_acao', 20), store.latest('descoberta', 12)]);
   const [interests, projects, artifacts, recent, concepts, readings, researchRows, thread, diary, perceptionRows] = await Promise.all([
     store.latest('interesse', 12),
     store.latest('projeto', 10),
@@ -1196,7 +1426,12 @@ export async function buildContext(env: Env, store: Store, s: State, now: number
   const lastIntent = thread[0];
   // Retrieval cue: what she is doing and what matters to her, not only the last intention.
   const researchByQuery = [...new Map(researchRows.map((r) => [String(r.data.query ?? r.content).toLocaleLowerCase('pt-BR'), r])).values()].slice(0, 4);
-  const cue = [s.activity.intention, ...interests.map((r) => r.content), ...projects.filter((p) => p.data.status === 'ativo').map((p) => p.content), ...researchByQuery.map((r) => String(r.data.query ?? '')), diary[0]?.content ?? ''].join(' ');
+  // 04/12: the cue is the present (what she is doing, where, what just happened, active projects,
+  // recent research), no longer her latest diary and old interests: those kept recalling the same two
+  // consolidations (1 617 and 1 110 times in 1 981 decisions).
+  const freshResearch = researchByQuery.filter((r) => now - r.realAt < 72 * 3600000);
+  const where = regionOf(s) === 'casa' ? roomAt(s.position).label : regions[regionOf(s)].label;
+  const cue = [s.activity.intention, where, ...(s.plan ?? []).map((p) => p.label), ...recent.filter((r) => ['descoberta', 'ambiente', 'conversa', 'artefato', 'viagem'].includes(r.kind)).slice(0, 4).map((r) => r.content), ...projects.filter((p) => p.data.status === 'ativo').map((p) => p.content), ...freshResearch.map((r) => String(r.data.query ?? ''))].join(' ');
   const shownQueries = new Set(researchByQuery.slice(0, 3).map((r) => String(r.data.query ?? '').toLocaleLowerCase('pt-BR')));
   const diaryIds = new Set(diary.map((r) => r.id));
   // Skip what is already in front of her (diary entries, research shown in knowledge).
@@ -1209,7 +1444,9 @@ export async function buildContext(env: Env, store: Store, s: State, now: number
     const st = seen.get(r.id);
     const recentShow = st ? Math.exp(-Math.max(0, now - st.last_at) / (3 * 3600000)) : 0;
     const habit = st ? Math.min(1, Math.log10(1 + st.count) / 2.4) : 0;
-    return { item: r, text: r.content, score: (candidates.length - i) / candidates.length - 0.7 * recentShow * habit };
+    // Shown in the previous decision and already very familiar: steps back for a turn (04/12).
+    const justShown = st && st.count >= 30 && st.last_at >= (s.lastDecisionAt ?? 0) - 60000 ? 1 : 0;
+    return { item: r, text: r.content, score: (candidates.length - i) / candidates.length - 1.1 * recentShow * habit - justShown };
   });
   const memories: RecordEntry[] = mmr(scored, 6, 0.6);
   const complex = (s.complexNext || (s.decisions > 0 && s.decisions % 24 === 0)) && s.decisions > 0;
@@ -1229,7 +1466,7 @@ export async function buildContext(env: Env, store: Store, s: State, now: number
     },
     // Who she is: identity and her own trajectory (interests, projects, works, diary).
     identity: { name: s.identity.name, description: s.identity.description, version: s.identity.version, traits: Object.fromEntries(Object.entries(s.identity.traits).map(([k, v]) => [k, { value: v.value, evidence: v.evidence.slice(0, 3), version: v.version }])) },
-    interests: interests.map((r) => ({ id: r.id, entityId: r.entityId, topic: r.content, status: r.data.status, effectiveStrength: Math.round(Number(r.data.strength) * Math.exp(-Math.max(0, s.virtualMinutes - r.virtualAt) / 43200) * 100) / 100 })),
+    interests: interests.map((r) => ({ id: r.id, entityId: r.entityId, topic: r.content, status: r.data.status, evidencias: ((r.data.evidence ?? []) as unknown[]).length, effectiveStrength: Math.round(Number(r.data.strength) * Math.exp(-Math.max(0, s.virtualMinutes - r.virtualAt) / 43200) * 100) / 100 })),
     projects: projects.map((r) => ({ id: r.id, entityId: r.entityId, title: r.content, steps: r.data.steps, completed: r.data.completed, status: r.data.status, horizon: r.data.horizon, version: r.data.version })),
     artifacts: [...new Map(artifacts.map((r) => [r.entityId, r])).values()].map((r) => ({ id: r.id, entityId: r.entityId, title: r.content, version: r.data.version, format: (r.data.artifact as { format?: string } | undefined)?.format, ...(Array.isArray(r.data.sections) && r.data.sections.length ? { sections: r.data.sections } : {}), ...((r.data.revision as { change?: string } | undefined)?.change ? { lastChange: (r.data.revision as { change: string }).change } : {}) })),
     diaryRecent: diary.slice(0, 3).map((r) => ({ id: r.id, content: r.content.slice(0, 400), agoRealMinutes: ago(now, r.realAt) })),
@@ -1242,22 +1479,26 @@ export async function buildContext(env: Env, store: Store, s: State, now: number
       activity: ongoing ? { ...situationOf(s.activity), remainingVirtualMinutes: Math.round(s.activity.until - s.virtualMinutes) } : null,
       queue: (s.queue ?? []).map(situationOf),
       lastCompleted: s.lastCompleted ? situationOf(s.lastCompleted) : null,
+      // The rest of her last decision, waiting for the body (04/12). A new decision with body actions replaces it.
+      ...(s.plan?.length ? { plan: s.plan.map((p) => ({ etapa: p.label, esperando: p.after, haMinutos: ago(now, p.requestedAt) })) } : {}),
+      ...(s.pendingPaintings?.length ? { pinturasPendentes: s.pendingPaintings.map((p) => ({ titulo: p.title, tentativas: p.attempts, proximaTentativaEmMinutos: Math.max(0, Math.round((p.nextAttemptAt - now) / 60000)), motivo: p.lastError.slice(0, 100) })) } : {}),
       ...(regionOf(s) === 'casa' ? houseContext(s) : { room: null, home: 'longe (viajar casa)' }),
     },
     place: placeContext(s),
     senses: sensesContext(s),
     world: worldContext(s, lastIntent?.virtualAt, noticed, now),
     // Continuity of thought: her last decisions and what happened to each action.
+    // Steps run later (plan, pending painting) replace the 'adiada'/'pendente' of their decision.
     thread: thread.map((r) => ({
       intention: r.content,
       agoRealMinutes: ago(now, r.realAt),
       actions: Array.isArray(r.data.outcomes) && r.data.outcomes.length
-        ? (r.data.outcomes as { action: string; result?: string; code?: string; detail?: unknown }[]).map((o) => `${o.action}: ${noteOf(o)}`)
+        ? (r.data.outcomes as { index?: number; action: string; result?: string; code?: string; detail?: unknown }[]).map((o) => { const later = results.find((x) => x.data.decisionId === r.id && (x.data.index === o.index || (o.result === 'pendente' && x.data.action === 'criar'))); return later ? `${o.action}: ${noteOf({ result: String(later.data.status), code: later.data.code as string | undefined, detail: later.data.detail })} (depois)` : `${o.action}: ${noteOf(o)}`; })
         : ((r.data.proposals ?? []) as { type: string; activity?: string }[]).map((p) => (p.activity ? 'atividade:' + p.activity : p.type)),
     })),
     // What she learned: recent research results (one entry per question) and concepts.
     knowledge: {
-      research: researchByQuery.slice(0, 3).map((r) => ({ id: r.id, query: r.data.query, source: r.data.source, agoRealMinutes: ago(now, r.realAt), results: ((r.data.results ?? []) as { title: string; excerpt: string; url: string; doc?: string; published?: string }[]).slice(0, 3).map((x) => ({ title: x.title, excerpt: String(x.excerpt ?? '').slice(0, 220), url: x.url, ...(x.doc ? { doc: x.doc } : {}), ...(x.published ? { publicado: x.published } : {}) })) })),
+      research: freshResearch.slice(0, 3).map((r) => ({ id: r.id, query: r.data.query, source: r.data.source, agoRealMinutes: ago(now, r.realAt), results: ((r.data.results ?? []) as { title: string; excerpt: string; url: string; doc?: string; published?: string }[]).slice(0, 3).map((x) => ({ title: x.title, excerpt: String(x.excerpt ?? '').slice(0, 220), url: x.url, ...(x.doc ? { doc: x.doc } : {}), ...(x.published ? { publicado: x.published } : {}) })) })),
       concepts: [...new Map(concepts.filter((r) => !r.data.researchId).map((r) => [r.entityId, { entityId: r.entityId, nome: r.content, descricao: String(r.data.descricao ?? '').slice(0, 160) || undefined }])).values()].slice(0, 10),
       ...(relations.length ? { relations: [...new Map(relations.map((r) => [r.entityId, { de: r.data.from, para: r.data.to, relacao: r.content, status: r.data.status }])).values()].slice(0, 10) } : {}),
       ...learningContext(s, skills, procedures, experiments),
@@ -1267,6 +1508,10 @@ export async function buildContext(env: Env, store: Store, s: State, now: number
     ...(aspirations.some((x) => x.data.status === 'ativa') ? { aspirations: aspirations.filter((x) => x.data.status === 'ativa').slice(0, 3).map((x) => ({ id: x.entityId.replace(/^aspiracao:/, ''), texto: x.content })) } : {}),
     ...(inventions.some((x) => !['abandonada', 'desmontada'].includes(String(x.data.status))) ? { inventions: inventions.filter((x) => !['abandonada', 'desmontada'].includes(String(x.data.status))).slice(0, 3).map((x) => { const sim = x.data.sim as { valid: boolean; works: string[]; problems: string[]; concept: string[] }; const spec = x.data.spec as { componentes: unknown[] }; return { id: x.entityId.replace(/^invencao:/, ''), nome: x.content, status: x.data.status, construidos: `${x.data.built ?? 0}/${spec.componentes.length}`, funciona: sim.works, problemas: sim.problems.slice(0, 3), naoFunciona: sim.concept.slice(0, 3) }; }) } : {}),
     ...(dreams[0] && dreams[0].realAt > (s.lastDecisionAt ?? 0) ? { lastDream: { id: dreams[0].id, content: dreams[0].content } } : {}),
+    // Facts she met through her own refusals, and what is only temporarily unavailable (04/12).
+    ...(() => { const l = learnedFromRefusals(refusals, s, now); return { ...(l.aprendido.length ? { aprendido: l.aprendido } : {}), ...(l.indisponivelAgora.length ? { indisponivelAgora: l.indisponivelAgora } : {}) }; })(),
+    // Things she found and has not looked into yet (no research, reading or question about them).
+    ...(() => { const u = unexplained(found, [...researchRows, ...questions, ...books], now); return u.length ? { naoInvestigado: u } : {}; })(),
     memories: memories.map((r) => ({ id: r.id, category: r.category, content: r.content.slice(0, 320), confidence: r.confidence, status: r.data.status, evidence: r.associations.slice(0, 4) })),
     events: recent.filter((r) => eventKinds.includes(r.kind)).slice(0, 6).map((r) => ({ id: r.id, kind: r.kind, content: r.content.slice(0, 240), agoRealMinutes: ago(now, r.realAt) })),
     inbox,

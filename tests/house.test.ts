@@ -104,13 +104,14 @@ describe('house tools', () => {
     await tick(env, Date.now() + 1000, fixture([{ type: 'decorar', objectId: null, room: 'sala', color: '#88aacc' }, { type: 'decorar', objectId: 'terminal', room: null, color: '#000000' }]));
     let s = (await store.state())!;
     expect(s.house?.walls?.sala).toBe('#88aacc');
-    expect((await store.records('erro_ferramenta')).some((r) => r.data.code === 'sem_cor_mutavel')).toBe(true);
+    // 04/12: the second decoration waits for the first (plan) and runs at the next tick.
     await tick(env, Date.now() + 400000, fixture([{ type: 'guardar', objectId: 'planta' }, { type: 'guardar', objectId: 'cama' }]));
+    expect((await store.records('erro_ferramenta')).some((r) => r.data.code === 'sem_cor_mutavel')).toBe(true);
     s = (await store.state())!;
     expect(s.objects.some((o) => o.id === 'planta')).toBe(false);
     expect(s.house?.inventory?.map((o) => o.id)).toEqual(['planta']);
-    expect((await store.records('erro_ferramenta')).some((r) => r.data.code === 'nao_guardavel')).toBe(true);
     await tick(env, Date.now() + 800000, fixture([{ type: 'mover', objectId: 'planta', x: 8, y: 9 }]));
+    expect((await store.records('erro_ferramenta')).some((r) => r.data.code === 'nao_guardavel')).toBe(true);
     s = (await store.state())!;
     expect(s.objects.find((o) => o.id === 'planta')).toMatchObject({ x: 8, y: 9 });
     expect(s.house?.inventory ?? []).toHaveLength(0);
@@ -172,7 +173,8 @@ describe('observing again (homologation 26/11)', () => {
     await seed(store, (s) => { s.position = { x: 3, y: 8 }; });
     const t0 = Date.now();
     await tick(env, t0 + 1000, fixture([{ type: 'mover', objectId: 'planta', x: 8, y: 9 }, { type: 'atividade', activity: 'observar', minutes: 15, objectId: 'janela_sala' }]));
-    await tick(env, t0 + 400000, fixture([{ type: 'atividade', activity: 'observar', minutes: 15, objectId: 'quadro_sala' }]));
+    // Same place, nothing changed: refused (04/12: another place would be something new to see).
+    await tick(env, t0 + 400000, fixture([{ type: 'atividade', activity: 'observar', minutes: 15, objectId: 'janela_sala' }]));
     const codes = (await store.records('erro_ferramenta')).map((r) => r.data.code);
     expect(codes).toContain('nada_novo_para_observar');
   });

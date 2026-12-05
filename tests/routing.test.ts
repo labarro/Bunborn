@@ -186,13 +186,20 @@ describe('fallback inside the real engine (simulated provider failures)', () => 
     expect((error.data.route as { attempts: unknown[] }).attempts.length).toBeGreaterThan(0);
     const state = (await store.state())!;
     expect(state.nextDecisionAt).toBeGreaterThan(t0 + 1000 + 110000);
-    // Deterministic body simulation keeps running while cognition is suspended.
+    // 04/12: idle and unable to decide, her time waits (no hunger piling up while she cannot act).
     await tick(env, t0 + 60000, undefined, down);
-    expect((await store.state())!.virtualMinutes).toBeGreaterThan(state.virtualMinutes);
-    // After the breakers' probe time, cognition resumes by itself.
+    const held = (await store.state())!;
+    expect(held.virtualMinutes).toBeCloseTo(state.virtualMinutes, 5);
+    expect(held.needs.fome).toBeCloseTo(state.needs.fome, 5);
+    expect(held.cognitiveHold?.code).toBe('cognicao_indisponivel');
+    // After the breakers' probe time, cognition resumes by itself, and the wait is recorded.
     const later = t0 + 3 * 3600000;
     const resumed = await tick(env, later, undefined, fakeProviders({}));
     expect(resumed.status).toBe('decisao_registrada');
+    // No tick ran between (system outage, frozen by itself) and cognition was down before: both recorded.
+    const notes = (await store.records('interrupcao')).map((r) => r.data.cause);
+    expect(notes).toEqual(expect.arrayContaining(['sistema_fora_do_ar', 'cognicao_indisponivel']));
+    expect((await store.state())!.cognitiveHold).toBeUndefined();
   });
   it('the same identity reaches every model: the context sent to Gemini and Groq is the same persisted state', async () => {
     const { env, store } = setup();
