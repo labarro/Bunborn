@@ -61,6 +61,8 @@ export type CategorySignals = { inbox: number; complexNext: boolean; decisionNum
 /** 15/12: 1 562 of 1 981 decisions went to the same two creative models; after this many in a row the
  * next one is thought by a model of another category (same context, same freedom). */
 export const CREATIVE_STREAK_MAX = 6;
+/** Score margin within which the next cycle uses a different model than the previous one. */
+export const ROTATION_MARGIN = 0.2;
 /**
  * Wanting to create (or an ongoing creative project) needs output room even when another
  * category picks the model: a painting after research truncated at 1536 tokens (25/11).
@@ -146,7 +148,8 @@ export function rankModels(input: {
     // one mind for hundreds of decisions (1 562 of 1 981 in the creative pair). Among models of
     // practically equal score (same 0.08 margin), the next cycle is thought by a different one. Her
     // identity, memory and context are the same; only the model that reads them varies.
-    const i = ranked.findIndex((c, k) => k > 0 && ranked[0].score - c.score <= 0.08);
+    // 15/12: with a 0.08 margin one model still thought ~30 decisions in a row (next best 0.15 below).
+    const i = ranked.findIndex((c, k) => k > 0 && ranked[0].score - c.score <= ROTATION_MARGIN);
     if (i > 0) {
       const [c] = ranked.splice(i, 1);
       c.reasons.unshift('variedade: modelo diferente do ciclo anterior, com pontuação equivalente');

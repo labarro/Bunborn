@@ -116,5 +116,11 @@ export const stateSchema = z
     working: z.array(z.string().max(2000)).max(8),
     lastModel: short.nullable(),
     lastDecisionAt: time.optional(),
+    // 04/12 and 15/12 fields (were missing here: a backup with a pending painting would not validate).
+    // Backups are signed, and plan actions are applied by the same tools that validate every action.
+    plan: z.array(z.object({ id: short, decisionId: short, index: z.number().int().min(0).max(20), label: z.string().max(200), action: z.record(z.string(), z.unknown()), requestedAt: time, after: z.string().max(200) }).strict()).max(12).optional(),
+    pendingPaintings: z.array(z.object({ id: short, decisionId: short, action: z.record(z.string(), z.unknown()), title: z.string().max(200), requestedAt: time, attempts: z.number().int().min(0).max(20), nextAttemptAt: time, lastError: z.string().max(400) }).strict()).max(3).optional(),
+    cognitiveHold: z.object({ since: time, code: z.string().max(80), frozenMinutes: z.number().min(0) }).strict().optional(),
+    recentKinds: z.array(z.string().max(40)).max(10).optional(),
   })
   .strict();

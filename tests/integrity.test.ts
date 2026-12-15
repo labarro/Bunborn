@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { born, freezeOutage, reconcile, type Decision } from '../shared/domain';
+import { stateSchema } from '../shared/validation';
 import { classify, involuntaryScript } from '../shared/outcomes';
 import { Store, entry } from '../worker/store';
 import { buildContext, holdCognition, learnedFromRefusals, tick, unexplained } from '../worker/engine';
@@ -340,5 +341,42 @@ describe('stopped engine is visible (15/12)', () => {
     expect(nowPanel(s, null, null, s.updatedAt + 20 * 60000).situacao).toBe('motor_parado');
     expect(nowPanel(s, null, null, s.updatedAt + 60000).situacao).toBe('dormindo');
     expect(nowPanel({ ...s, paused: true }, null, null, s.updatedAt + 20 * 60000).situacao).toBe('pausada');
+  });
+});
+
+describe('monotony and the return of the urge to create (15/12)', () => {
+  const finish = (s: ReturnType<typeof born>, kind: string) => {
+    s.activity = { ...s.activity, kind: kind as never, until: s.virtualMinutes + 20, target: null } as never;
+    s.queue = [];
+    return reconcile(s, s.updatedAt + (30 / s.multiplier) * 60000).state;
+  };
+  it('the same activity again and again adds boredom; varied activities do not', () => {
+    let same = born(Date.now() - 86400000);
+    same.motives.tedio = 10;
+    for (let i = 0; i < 6; i++) same = finish(same, 'diario');
+    let varied = born(Date.now() - 86400000);
+    varied.motives.tedio = 10;
+    for (const k of ['diario', 'observar', 'criar', 'explorar', 'descansar', 'pesquisar']) varied = finish(varied, k);
+    expect(same.recentKinds?.slice(-3)).toEqual(['diario', 'diario', 'diario']);
+    expect(same.motives.tedio).toBeGreaterThan(varied.motives.tedio + 5);
+  });
+  it('after a creative burst, the urge to create comes back within hours awake', () => {
+    const s = born(Date.now() - 86400000);
+    s.motives.criatividade = 1;
+    s.activity = { ...s.activity, kind: 'descansar' as never, until: 0 } as never;
+    const later = reconcile(s, s.updatedAt + 6 * 3600000).state;
+    expect(later.motives.criatividade).toBeGreaterThan(20);
+  });
+});
+
+describe('backup schema knows every state field (15/12)', () => {
+  it('a state with a plan, a pending painting, a cognitive hold and recent kinds passes the strict backup schema', () => {
+    const s = born(Date.now());
+    s.plan = [{ id: 'p1', decisionId: 'd1', index: 1, label: 'beber', action: { type: 'atividade', activity: 'beber', minutes: 5 } as never, requestedAt: 1, after: 'ir' }];
+    s.pendingPaintings = [{ id: 'q1', decisionId: 'd2', action: { type: 'criar', id: 'x' } as never, title: 'Primavera', requestedAt: 1, attempts: 4, nextAttemptAt: 2, lastError: 'sem resposta em 75000 ms' }];
+    s.cognitiveHold = { since: 1, code: 'cognicao_indisponivel', frozenMinutes: 12 };
+    s.recentKinds = ['diario', 'observar'];
+    const r = stateSchema.safeParse(s);
+    expect(r.success ? 'ok' : JSON.stringify(r.error.issues)).toBe('ok');
   });
 });

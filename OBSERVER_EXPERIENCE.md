@@ -14,6 +14,14 @@ O que mudou na interface com a integridade cognitiva (04/12). A regra continua: 
 
 O painel se atualiza a cada revisão do estado.
 
+### 15/12: redesenho
+
+O painel ficou mais curto e legível na barra lateral:
+- uma frase de estado com ponto colorido (verde em atividade, azul em repouso, vermelho em falha), por exemplo "Pensando no que fazer";
+- os resultados da última decisão em lista, com ✓ ou ✕ e o motivo em português ("descansar · o lugar não oferece isso"), em vez de códigos técnicos em chips vermelhos;
+- a pintura pendente numa linha;
+- o rodapé "decidiu há 3 min · próxima em até 2 min".
+
 ## Monitoramento: integridade
 
 `IntegrityPanel`, com abas de 24 h, 72 h e 7 dias, mostra:

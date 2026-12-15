@@ -374,6 +374,8 @@ export type State = {
   pendingPaintings?: PendingPainting[];
   /** Set while cognition is unavailable and she is idle: her time waits (recorded when it ends). */
   cognitiveHold?: { since: number; code: string; frozenMinutes: number };
+  /** Kinds of the last activities she finished (monotony, 15/12). */
+  recentKinds?: string[];
 };
 export type PlanItem = { id: string; decisionId: string; index: number; label: string; action: Action; requestedAt: number; after: string };
 export type PendingPainting = { id: string; decisionId: string; action: Action; title: string; requestedAt: number; attempts: number; nextAttemptAt: number; lastError: string };
@@ -514,7 +516,18 @@ export function reconcile(input: State, now: number): { state: State; gap: boole
   const idleH = Math.max(0, awakeH - engaged - passiveH - careH);
   // Boredom only falls with engaging work: researching, creating (drawings, poems, texts) and the diary.
   // Care and passive activities do not relieve it.
-  m.tedio = clamp(m.tedio + idleH * 4 + (passiveH + careH) * 1.5 - engaged * 12);
+  // 15/12: repeating the same activity again and again tires (monotony): it adds boredom, and the
+  // repeated activity relieves less. Before, writing the same calm diary for the tenth time kept
+  // boredom near zero (the diary counted as engaging work), so a loop was never felt.
+  const recentKinds = [...(s.recentKinds ?? [])];
+  let monotony = 0;
+  for (const a of completed) {
+    const repeats = recentKinds.slice(-6).filter((k) => k === a.kind).length;
+    if (repeats >= 3 && !['comer', 'beber', 'dormir', 'higiene', 'caminhar', 'viajar'].includes(a.kind)) monotony += repeats - 2;
+    recentKinds.push(a.kind);
+  }
+  s.recentKinds = recentKinds.slice(-10);
+  m.tedio = clamp(m.tedio + idleH * 4 + (passiveH + careH) * 1.5 - engaged * 12 * (monotony ? 0.4 : 1) + monotony * 5);
   m.frustracao = clamp(m.frustracao - hours * 3);
   // Discovering feeds curiosity and creating feeds creativity; without them both settle back slowly.
   const researchH = (over.pesquisar ?? 0) + (over.ler ?? 0) + (over.explorar ?? 0);
@@ -523,7 +536,7 @@ export function reconcile(input: State, now: number): { state: State; gap: boole
   // events) raises it in the engine. Creating spends the urge to create (it was +10/h, a loop that
   // held it at ~99); research and exploration inspire it; without either it returns towards 50.
   m.curiosidade = clamp(m.curiosidade + researchH * 3 + (55 - m.curiosidade) * Math.min(1, Math.max(0, awakeH - researchH) * 0.02));
-  m.criatividade = clamp(m.criatividade - creativeH * 6 + researchH * 5 + (50 - m.criatividade) * Math.min(1, Math.max(0, awakeH - creativeH - researchH) * 0.04));
+  m.criatividade = clamp(m.criatividade - creativeH * 6 + researchH * 5 + (50 - m.criatividade) * Math.min(1, Math.max(0, awakeH - creativeH - researchH) * 0.12));
   const critical = (n.fome >= 90 ? 1 : 0) + (n.sede >= 90 ? 1 : 0) + (n.sono >= 95 ? 1 : 0);
   m.satisfacao = clamp(m.satisfacao + (50 - m.satisfacao) * Math.min(1, hours * 0.05) - critical * hours * 2 + completed.filter((a) => ['comer', 'beber', 'dormir', 'higiene'].includes(a.kind)).length * 3);
   const target = (n.energia + n.saude + m.satisfacao) / 3 - m.frustracao / 3;

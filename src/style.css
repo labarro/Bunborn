@@ -1745,40 +1745,86 @@ details.technical .insight-list li { font-size: 13px; }
   margin-top: 10px;
 }
 .now-panel {
-  border: 1px solid #e4d8ec;
-  border-radius: 10px;
-  padding: 12px 14px;
+  --dot: #9a86ab;
+  border: 1px solid #e7ddef;
+  border-radius: 12px;
+  padding: 12px 14px 10px;
   margin-bottom: 14px;
-  background: #fbf9fd;
-}
-.now-panel .now-situation {
-  font-weight: 600;
+  background: #fcfafe;
+  font-size: 0.82rem;
   color: #4f3f5c;
-  margin: 4px 0 8px;
-  font-size: 0.92rem;
 }
-.now-panel dl {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 4px 10px;
-  margin: 0 0 8px;
+.now-panel.tone-busy { --dot: #6f9a52; }
+.now-panel.tone-quiet { --dot: #8c9ab8; }
+.now-panel.tone-alert { --dot: #c9604f; border-color: #efd2cc; background: #fdf7f6; }
+.now-panel .now-situation {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 6px 0 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #45374f;
+}
+.now-panel .now-situation small {
+  font-weight: 400;
+  color: #7d688b;
   font-size: 0.8rem;
 }
-.now-panel dt {
-  color: #8a7398;
+.now-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot) 18%, transparent);
+  transform: translateY(-1px);
 }
-.now-panel dd {
-  margin: 0;
-  color: #4f3f5c;
+.now-line {
+  margin: 0 0 6px;
+  line-height: 1.4;
+  color: #5d4d6a;
 }
-.now-panel small {
-  color: #7d688b;
-  font-size: 0.74rem;
+.now-pending {
+  color: #7a6440;
+}
+.now-impediment {
+  color: #8b3f34;
 }
 .now-results {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+}
+.now-results li {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  gap: 7px;
+  line-height: 1.4;
+}
+.now-results .mark {
+  flex: none;
+  width: 1em;
+  text-align: center;
+  font-weight: 700;
+  color: #8a7398;
+}
+.now-results li.r-feita .mark { color: #5d8a43; }
+.now-results li.r-recusada .mark { color: #b5574a; }
+.now-results li.r-adiada .mark,
+.now-results li.r-pendente .mark { color: #a7823c; }
+.now-results em {
+  font-style: normal;
+  color: #8a7398;
+}
+.now-foot {
+  display: block;
+  padding-top: 7px;
+  border-top: 1px solid #eee6f3;
+  color: #8a7398;
+  font-size: 0.74rem;
 }
 .result-chip {
   font-size: 0.72rem;

@@ -82,3 +82,17 @@ O ranking é determinístico. Além disso, uma regra de **continuidade** mantinh
 Agora a regra é a inversa. Entre modelos de pontuação praticamente igual (a mesma margem de 0,08), o ciclo seguinte é pensado por um modelo **diferente** do anterior; em `cotidiana`, isso inclui Gemini 3.5 Flash Lite, GPT-OSS 120B e 20B e MiniMax M3.1 Flash.
 
 Identidade, memórias e contexto não mudam, e o custo é o mesmo: uma chamada por decisão. A seleção manual do responsável continua tendo prioridade.
+
+### 15/12, tarde: as primeiras 9 horas e os ajustes seguintes
+
+De 03:38 a 12:33 foram 68 decisões em produção. Ela saiu da obsessão por criar, conversou, foi ao jardim e explorou. Mas a manhã virou outro circuito: "descansar no banco ouvindo a chuva" quatro vezes seguidas, e de 10:27 a 12:33 quase só observar a janela e escrever sobre a serenidade.
+
+**Causas medidas:**
+- A troca de modelo não acontecia. O melhor (Gemini 3.5 Flash Lite, 0,92) ficava 0,15 acima dos seguintes, fora da margem de 0,08. Os três modelos da Groq eram excluídos porque o contexto (cerca de 10 mil tokens) passa do limite por minuto do plano gratuito.
+- A vontade de criar caiu de 95 para 1: 15 por obra, 3 por diário, e recuperação de só 4 % da distância até 50 por hora acordada.
+- O tédio ficava perto de 0. O diário contava como trabalho envolvente (−12 por hora), e repetir a mesma atividade nunca cansava.
+
+**Ajustes (corpo e infraestrutura, sem regra no prompt):**
+- **Monotonia:** a mesma atividade três ou mais vezes nas últimas seis aumenta o tédio, e a repetida alivia menos. Cuidados do corpo, sono e deslocamentos não contam. O histórico fica em `state.recentKinds`.
+- **Vontade de criar:** volta para 50 a 12 % por hora acordada (meia-vida de cerca de 6 h); o diário gasta 1, não 3.
+- **Troca de modelo:** entre candidatos a até 0,2 de pontuação.

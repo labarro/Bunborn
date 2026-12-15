@@ -378,7 +378,7 @@ async function applyAction(
       if (away) { s.activity = { kind: 'diario', until: s.virtualMinutes + 20, target: regionOf(s) + ':caderno', intention: s.activity.intention, startNeeds: bodySnapshot(s.needs, s.motives) }; s.queue = []; } else start('diario', 20);
       record('diario', a.content, { echo: diaryEcho(a.content, await store.latest('diario', 12)) });
       s.motives.tedio = clamp(s.motives.tedio - 5);
-      s.motives.criatividade = clamp(s.motives.criatividade - 3);
+      s.motives.criatividade = clamp(s.motives.criatividade - 1);
       break;
     }
     case 'relacionar': {

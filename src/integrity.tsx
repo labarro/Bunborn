@@ -35,8 +35,8 @@ type Summary = {
 };
 const situationLabel: Record<string, string> = {
   pausada: 'Tempo em pausa',
-  motor_parado: 'Motor parado: o estado dela não é salvo há mais de 15 minutos. O tempo dela está congelado; veja o Monitoramento',
-  cognicao_indisponivel: 'Temporariamente indisponível: os modelos não responderam; o tempo dela espera',
+  motor_parado: 'Motor parado: o tempo dela está congelado',
+  cognicao_indisponivel: 'Esperando os modelos de IA voltarem',
   aguardando_recuperacao: 'Aguardando a recuperação de uma falha',
   dormindo_por_exaustao: 'Dormindo por exaustão (o corpo parou)',
   viajando: 'Viajando',
@@ -44,9 +44,9 @@ const situationLabel: Record<string, string> = {
   descansando: 'Descansando por escolha',
   contemplando: 'Contemplando',
   em_atividade: 'Em atividade',
-  aguardando_plano: 'Entre uma etapa e outra do que planejou',
-  sem_atividade: 'Sem atividade definida, até a próxima decisão',
-  aguardando_decisao: 'Aguardando a próxima decisão',
+  aguardando_plano: 'Seguindo o que planejou',
+  sem_atividade: 'Livre, entre uma decisão e outra',
+  aguardando_decisao: 'Pensando no que fazer',
 };
 const resultLabel: Record<string, string> = { feita: 'feita', recusada: 'recusada', adiada: 'esperando a anterior', pendente: 'pendente', cancelada: 'cancelada' };
 export async function fetchIntegrity(hours = 24): Promise<Summary | null> {
@@ -55,6 +55,30 @@ export async function fetchIntegrity(hours = 24): Promise<Summary | null> {
   const v = (await r.json()) as Summary;
   return v.born ? v : null;
 }
+/** Short human reasons for the codes she meets most; anything else falls back to its category. */
+const reasonLabel: Record<string, string> = {
+  lugar_inadequado: 'o lugar não oferece isso',
+  nada_novo_para_observar: 'nada novo para ver dali',
+  pintura_indisponivel: 'o pintor não respondeu',
+  atividade_em_andamento: 'estava ocupada com outra coisa',
+  sem_fome: 'estava sem fome',
+  sem_sede: 'estava sem sede',
+  sem_sono: 'estava sem sono',
+  ja_limpa: 'já estava limpa',
+  corpo_sem_condicoes: 'o corpo estava cansado demais',
+  acao_malformada: 'o modelo escreveu o pedido errado',
+  ingrediente_insuficiente: 'faltou ingrediente',
+  nada_a_explorar: 'não havia nada a explorar ali',
+  ja_esta_ai: 'ela já estava lá',
+  uma_pesquisa_por_ciclo: 'uma pesquisa por vez',
+  idioma_involuntario: 'o texto saiu misturado com outra língua',
+};
+const actionLabel = (a: string) => a.replace(/^atividade:/, '').replace(/_/g, ' ');
+const tone: Record<string, string> = {
+  motor_parado: 'alert', aguardando_recuperacao: 'alert', cognicao_indisponivel: 'alert', dormindo_por_exaustao: 'alert',
+  pausada: 'quiet', dormindo: 'quiet', descansando: 'quiet', contemplando: 'calm',
+  em_atividade: 'busy', viajando: 'busy', aguardando_plano: 'busy',
+};
 export function NowPanel({ refreshKey }: { refreshKey: unknown }) {
   const [now, setNow] = useState<Now | null>(null);
   useEffect(() => {
@@ -63,50 +87,39 @@ export function NowPanel({ refreshKey }: { refreshKey: unknown }) {
     return () => { alive = false; };
   }, [refreshKey]);
   if (!now) return null;
+  const doing = now.atividade.emAndamento;
   return (
-    <div className="now-panel" aria-live="polite">
+    <div className={`now-panel tone-${tone[now.situacao] ?? 'calm'}`} aria-live="polite">
       <span className="note-label">Agora</span>
-      <p className="now-situation">{situationLabel[now.situacao] ?? now.situacao}</p>
-      <dl>
-        {now.atividade.emAndamento ? (
-          <>
-            <dt>Atividade</dt>
-            <dd>{now.atividade.kind} · {now.atividade.alvo} · faltam ~{Math.max(1, now.atividade.minutosReaisRestantes)} min reais</dd>
-          </>
-        ) : null}
-        {now.plano.length ? (
-          <>
-            <dt>Planejado</dt>
-            <dd>{now.plano.map((p) => `${p.etapa} (depois de ${p.esperando})`).join(' → ')}</dd>
-          </>
-        ) : null}
-        {now.pinturasPendentes.length ? (
-          <>
-            <dt>Pintura pendente</dt>
-            <dd>{now.pinturasPendentes.map((p) => `“${p.titulo}” · ${p.tentativas} tentativa(s); o pintor ainda não respondeu`).join('; ')}</dd>
-          </>
-        ) : null}
-        {now.ultimoResultado.length ? (
-          <>
-            <dt>Última decisão</dt>
-            <dd className="now-results">
-              {now.ultimoResultado.map((o, i) => (
-                <span key={i} className={'result-chip r-' + o.resultado} title={o.codigo ?? ''}>
-                  {o.acao}: {resultLabel[o.resultado] ?? o.resultado}
-                </span>
-              ))}
-            </dd>
-          </>
-        ) : null}
-        {now.impedimento ? (
-          <>
-            <dt>Impedimento</dt>
-            <dd>{now.impedimento.tipo === 'cognicao' ? 'Os modelos de IA não responderam' : now.impedimento.tipo} ({now.impedimento.codigo})</dd>
-          </>
-        ) : null}
-      </dl>
-      <small>
-        {now.ultimaDecisaoHaMinutos !== null ? `Última decisão há ${now.ultimaDecisaoHaMinutos} min` : 'Ainda sem decisões'}
+      <p className="now-situation">
+        <i className="now-dot" aria-hidden="true" />
+        <span>
+          {situationLabel[now.situacao] ?? now.situacao}
+          {doing ? <small> · {actionLabel(now.atividade.kind)}{now.atividade.alvo ? ` em ${now.atividade.alvo.replace(/_/g, ' ')}` : ''}, ~{Math.max(1, now.atividade.minutosReaisRestantes)} min</small> : null}
+        </span>
+      </p>
+      {now.plano.length ? <p className="now-line">Depois: {now.plano.map((p) => actionLabel(p.etapa)).join(' → ')}</p> : null}
+      {now.ultimoResultado.length ? (
+        <ul className="now-results" aria-label="O que aconteceu na última decisão">
+          {now.ultimoResultado.map((o, i) => (
+            <li key={i} className={'r-' + o.resultado}>
+              <span className="mark" aria-hidden="true">{o.resultado === 'feita' ? '✓' : o.resultado === 'recusada' ? '✕' : '…'}</span>
+              <span>
+                {actionLabel(o.acao)}
+                {o.resultado !== 'feita' ? <em> · {o.resultado === 'recusada' ? (o.codigo ? reasonLabel[o.codigo] ?? 'não aconteceu' : 'não aconteceu') : resultLabel[o.resultado] ?? o.resultado}</em> : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {now.pinturasPendentes.map((p) => (
+        <p key={p.titulo} className="now-line now-pending">
+          Pintura “{p.titulo}” esperando o pintor · {p.tentativas} {p.tentativas === 1 ? 'tentativa' : 'tentativas'}
+        </p>
+      ))}
+      {now.impedimento ? <p className="now-line now-impediment">{now.impedimento.tipo === 'cognicao' ? 'Os modelos de IA não estão respondendo' : now.impedimento.tipo}</p> : null}
+      <small className="now-foot">
+        {now.ultimaDecisaoHaMinutos !== null ? `decidiu há ${now.ultimaDecisaoHaMinutos} min` : 'ainda sem decisões'}
         {now.proximaDecisaoEmMinutos > 0 ? ` · próxima em até ${now.proximaDecisaoEmMinutos} min` : ' · próxima a qualquer momento'}
       </small>
     </div>

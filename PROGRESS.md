@@ -83,3 +83,8 @@ Atualizado em 24/11/2026 (UTC). Agente único, sem subagentes. Nascimento perman
 - [x] Contexto: leituras só das últimas 6 h; pesquisas anteriores como memória
 - [x] Painel "Agora" mostra "Motor parado" quando o estado não é salvo há mais de 15 min (antes parecia sono)
 - [ ] Observar 24 h, 72 h e 7 dias depois de 15/12
+- [x] Monotonia no corpo (repetição aumenta o tédio), vontade de criar volta em horas, troca de modelo com margem 0,2
+- [x] Esquema estrito do backup passou a conhecer `plan`, `pendingPaintings`, `cognitiveHold` e `recentKinds` (um backup com pintura pendente não validaria)
+- [x] Painel "Agora" redesenhado: estado com ponto colorido, resultados com ✓/✕ e o motivo em português, pintura pendente numa linha, rodapé único
+- [ ] Contexto passa de 10 mil tokens: os três modelos da Groq ficam fora pelo limite por minuto
+- [ ] Pintor (Nemotron) sem resposta em 75 s repetidas vezes em 15/12 (11 recusas `pintura_indisponivel`)
