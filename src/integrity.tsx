@@ -35,6 +35,7 @@ type Summary = {
 };
 const situationLabel: Record<string, string> = {
   pausada: 'Tempo em pausa',
+  motor_parado: 'Motor parado: o estado dela não é salvo há mais de 15 minutos. O tempo dela está congelado; veja o Monitoramento',
   cognicao_indisponivel: 'Temporariamente indisponível: os modelos não responderam; o tempo dela espera',
   aguardando_recuperacao: 'Aguardando a recuperação de uma falha',
   dormindo_por_exaustao: 'Dormindo por exaustão (o corpo parou)',

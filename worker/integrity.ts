@@ -107,7 +107,11 @@ export function summarize(rows: RecordEntry[]) {
 export function now(state: State, lastIntent: RecordEntry | null, lastError: RecordEntry | null, at: number) {
   const ongoing = state.activity.until > state.virtualMinutes;
   const minutesLeft = ongoing ? Math.round((state.activity.until - state.virtualMinutes) / state.multiplier) : 0;
-  const situacao = state.paused
+  // 15/12: a stopped engine looked like sleep for ten days. A state not saved for 15 min while not
+  // paused means the engine is not running (the clock is frozen, nothing she lives).
+  const situacao = !state.paused && at - state.updatedAt > 15 * 60000
+    ? 'motor_parado'
+    : state.paused
     ? 'pausada'
     : state.cognitiveHold
       ? 'cognicao_indisponivel'

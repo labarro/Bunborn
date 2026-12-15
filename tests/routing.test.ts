@@ -91,10 +91,15 @@ describe('router ranking', () => {
     expect(rank({ environment: 'homologation' }).ranked[0].model.provider).toBe('nvidia');
     expect(rank({ environment: 'production', config: { ...defaultConfig, allowTrialInProduction: true } }).ranked[0].model.provider).toBe('nvidia');
   });
-  it('affinity keeps the previous model of the same category when close; manual pin wins', () => {
-    const lastModel = { key: 'groq:openai/gpt-oss-120b', category: 'cotidiana' as Category };
-    expect(rank({ lastModel }).ranked[0].key).toBe('groq:openai/gpt-oss-120b');
-    expect(rank({ lastModel: { ...lastModel, category: 'pesquisa' } }).ranked[0].key).toBe('gemini:gemini-3.1-flash-lite');
+  it('variety (15/12): the best model just used gives way to an equivalent one; manual pin wins', () => {
+    const best = rank({}).ranked;
+    const lastModel = { key: best[0].key, category: 'cotidiana' as Category };
+    const next = rank({ lastModel }).ranked;
+    expect(next[0].key).not.toBe(best[0].key);
+    expect(best[0].score - next[0].score).toBeLessThanOrEqual(0.08);
+    expect(next[0].reasons[0]).toMatch(/variedade/);
+    // A previous model that is not the best changes nothing.
+    expect(rank({ lastModel: { key: best[best.length - 1].key, category: 'cotidiana' } }).ranked[0].key).toBe(best[0].key);
     expect(rank({ config: { ...defaultConfig, strategy: 'manual', manual: { cotidiana: 'groq:openai/gpt-oss-20b' } } }).ranked[0].key).toBe('groq:openai/gpt-oss-20b');
   });
   it('quota pressure lowers a model without excluding it', () => {

@@ -57,7 +57,10 @@ export function qualityOf(key: string) {
   return { ...base, scores, homologated };
 }
 
-export type CategorySignals = { inbox: number; complexNext: boolean; decisionNumber: number; consolidationDue: boolean; recentResearch: boolean; creativity: number; boredom: number; activeCreativeProject: boolean };
+export type CategorySignals = { inbox: number; complexNext: boolean; decisionNumber: number; consolidationDue: boolean; recentResearch: boolean; creativity: number; boredom: number; activeCreativeProject: boolean; /** consecutive previous decisions routed to criatividade */ creativeStreak?: number };
+/** 15/12: 1 562 of 1 981 decisions went to the same two creative models; after this many in a row the
+ * next one is thought by a model of another category (same context, same freedom). */
+export const CREATIVE_STREAK_MAX = 6;
 /**
  * Wanting to create (or an ongoing creative project) needs output room even when another
  * category picks the model: a painting after research truncated at 1536 tokens (25/11).
@@ -69,6 +72,7 @@ export function categorize(s: CategorySignals): { category: Category; reason: st
   if (s.complexNext || (s.decisionNumber > 0 && s.decisionNumber % 24 === 0)) return { category: 'complexa', reason: s.complexNext ? 'a própria decisão anterior pediu revisão complexa' : 'revisão periódica (a cada 24 decisões)' };
   if (s.consolidationDue) return { category: 'memoria', reason: 'consolidação de memória pendente' };
   if (s.recentResearch) return { category: 'pesquisa', reason: 'resultados de pesquisa recentes para interpretar' };
+  if (creativeSignals(s) && (s.creativeStreak ?? 0) >= CREATIVE_STREAK_MAX) return { category: 'cotidiana', reason: `variedade de modelos: ${s.creativeStreak} decisões seguidas em criatividade` };
   if (creativeSignals(s)) return { category: 'criatividade', reason: s.activeCreativeProject ? 'projeto criativo em andamento' : s.creativity >= 70 ? 'criatividade alta' : 'tédio alto' };
   return { category: 'cotidiana', reason: 'decisão cotidiana' };
 }
@@ -137,11 +141,15 @@ export function rankModels(input: {
     const [c] = ranked.splice(pinned, 1);
     c.reasons.unshift('seleção manual do responsável');
     ranked.unshift(c);
-  } else if (input.lastModel && input.lastModel.category === input.category) {
-    const i = ranked.findIndex((c) => c.key === input.lastModel!.key);
-    if (i > 0 && ranked[0].score - ranked[i].score <= 0.08) {
+  } else if (input.lastModel && ranked[0]?.key === input.lastModel.key) {
+    // 15/12: "continuity" kept the same model cycle after cycle; with deterministic scores that meant
+    // one mind for hundreds of decisions (1 562 of 1 981 in the creative pair). Among models of
+    // practically equal score (same 0.08 margin), the next cycle is thought by a different one. Her
+    // identity, memory and context are the same; only the model that reads them varies.
+    const i = ranked.findIndex((c, k) => k > 0 && ranked[0].score - c.score <= 0.08);
+    if (i > 0) {
       const [c] = ranked.splice(i, 1);
-      c.reasons.unshift('continuidade: mesmo modelo do ciclo anterior desta categoria');
+      c.reasons.unshift('variedade: modelo diferente do ciclo anterior, com pontuação equivalente');
       ranked.unshift(c);
     }
   }

@@ -222,6 +222,7 @@ Nunca reutilize um banco de teste para a existência definitiva e nunca rode mig
 | [COGNITION.md](COGNITION.md) | Contrato de decisão, ferramentas, evidências e observações reais |
 | [MEMORY.md](MEMORY.md) | Tipos de memória, recuperação, versões e limites |
 | [ECONOMY.md](ECONOMY.md) | Limites gratuitos, orçamento de IA, medições e projeções |
+| [INCIDENT_2026_12_05.md](INCIDENT_2026_12_05.md) | A parada de 10 dias (05/12 a 15/12): causa, correção e efeito nela |
 | [COGNITIVE_INTEGRITY.md](COGNITIVE_INTEGRITY.md) | Integridade cognitiva: ações, tempo, memória e observação (04/12) |
 | [TESTS.md](TESTS.md) | Testes, evidências e o que eles provam ou não |
 | [REPORT.md](REPORT.md) | Relatório da homologação e da implantação |

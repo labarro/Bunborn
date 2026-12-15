@@ -11,6 +11,10 @@ export function database() {
       public args: unknown[] = [],
     ) {}
     bind(...args: unknown[]) {
+      // Cloudflare D1 refuses more than 100 bound parameters per statement (SQLite allows
+      // thousands). 05/12: a 150-item IN list passed every local test and stopped her in production
+      // for ten days; the adapter now fails exactly like D1.
+      if (args.length > 100) throw new Error('D1_ERROR: too many SQL variables (' + args.length + ' > 100)');
       return new Statement(this.sql, args);
     }
     async first<T>(): Promise<T | null> {

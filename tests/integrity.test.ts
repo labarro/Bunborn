@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { born, freezeOutage, reconcile, type Decision } from '../shared/domain';
 import { classify, involuntaryScript } from '../shared/outcomes';
 import { Store, entry } from '../worker/store';
-import { holdCognition, learnedFromRefusals, tick, unexplained } from '../worker/engine';
+import { buildContext, holdCognition, learnedFromRefusals, tick, unexplained } from '../worker/engine';
+import { categorize, CREATIVE_STREAK_MAX } from '../worker/ai/router';
 import { CognitiveError, type CognitionProvider, type Env } from '../worker/provider';
 import { database } from './database';
 
@@ -269,5 +270,75 @@ describe('language and novelty', () => {
     await seed(store, (s) => { s.motives.criatividade = 95; }, t0);
     await tick(env, t0, fixture([{ type: 'criar', id: 'o', title: 'O', motivation: 'x', projectId: null, artifact: { format: 'texto', content: 'abc' } }]));
     expect((await store.state())!.motives.criatividade).toBeLessThan(85);
+  });
+});
+
+describe('D1 parameter limit (05/12 production stop)', () => {
+  // From 05/12 02:24 every tick failed with "D1_ERROR: too many SQL variables": buildContext asked
+  // for the latest 150 refusals and Store.latest bound one parameter per row (D1 allows 100). The
+  // test adapter now refuses >100 parameters like D1; this reproduces her real table size.
+  it('reads the latest 150 refusals and builds her context with hundreds of records of a kind', async () => {
+    const { env, store } = setup();
+    const t0 = Date.now();
+    const s = await seed(store, () => {}, t0);
+    const many = Array.from({ length: 320 }, (_, i) => entry(s, 'erro_ferramenta', 'Ação rejeitada ou indisponível.', { tool: 'atividade', code: i % 2 ? 'lugar_inadequado' : 'atividade_em_andamento' }));
+    const token = await store.acquire(t0 + 1);
+    await store.commit(token!, s, many);
+    await store.release(token!);
+    expect((await store.latest('erro_ferramenta', 150)).length).toBe(150);
+    expect((await store.retrievalStats(many.slice(0, 250).map((r) => r.id))).size).toBe(0);
+    await tick(env, t0 + 60000, fixture([{ type: 'atividade', activity: 'observar', minutes: 10 }]));
+    expect((await store.state())!.decisions).toBe(1);
+  });
+});
+
+describe('variety of minds and continuity (15/12)', () => {
+  const base = { inbox: 0, complexNext: false, decisionNumber: 5, consolidationDue: false, recentResearch: false, creativity: 95, boredom: 10, activeCreativeProject: true };
+  it('after six creative decisions in a row the next one is thought by another category of model', () => {
+    expect(categorize({ ...base, creativeStreak: CREATIVE_STREAK_MAX - 1 }).category).toBe('criatividade');
+    expect(categorize({ ...base, creativeStreak: CREATIVE_STREAK_MAX })).toMatchObject({ category: 'cotidiana' });
+    // Messages and memory consolidation keep their priority.
+    expect(categorize({ ...base, inbox: 1, creativeStreak: 20 }).category).toBe('comunicacao');
+  });
+  it('an old active project no longer pins every decision to the creative category; streak counted from her decisions', async () => {
+    const { env, store } = setup();
+    const t0 = Date.now();
+    const s = await seed(store, (x) => { x.motives.criatividade = 40; x.motives.tedio = 10; }, t0);
+    const old = t0 - 5 * 86400000;
+    const project = entry(s, 'projeto', 'Projeto antigo', { status: 'ativo', steps: ['a'], completed: [] }, { entityId: 'projeto:antigo' });
+    const work = { ...entry(s, 'artefato', 'Obra antiga', { projectId: 'projeto:antigo', artifact: { format: 'texto', content: 'x' }, version: 1 }, { entityId: 'artefato:antiga' }), realAt: old };
+    const token = await store.acquire(t0 + 1);
+    await store.commit(token!, s, [project, work]);
+    await store.release(token!);
+    let hint: { category?: string } = {};
+    const spy = { async decide(_c: unknown, _x: boolean, _n: number, h: { category: string }) { hint = h; return { decision: { intention: 'x', summary: 'x', nextMinutes: 30, complexNext: false, actions: [] }, model: 'gemini-3.1-flash-lite' }; } } as unknown as CognitionProvider;
+    await tick(env, t0 + 60000, spy);
+    expect(hint.category).toBe('cotidiana');
+  });
+  it('old readings leave the working results; older research stays as her past questions', async () => {
+    const { env, store } = setup();
+    const t0 = Date.now();
+    const s = await seed(store, () => {}, t0);
+    const reading = { ...entry(s, 'leitura', 'Leitura da própria obra: Velha.', { seen: 'x'.repeat(3000) }), realAt: t0 - 10 * 86400000 };
+    const research = { ...entry(s, 'pesquisa', 'Pesquisa: o que é a luz?', { query: 'o que é a luz', source: 'wikipedia', results: [] }), realAt: t0 - 9 * 86400000 };
+    const token = await store.acquire(t0 + 1);
+    await store.commit(token!, s, [reading, research]);
+    await store.release(token!);
+    const { context } = await buildContext(env, store, (await store.state())!, t0 + 60000);
+    const c = context as { workingResults: unknown[]; knowledge: { research: unknown[]; pesquisasAnteriores?: { pergunta: string; haDias: number }[] } };
+    expect(c.workingResults).toEqual([]);
+    expect(c.knowledge.research).toEqual([]);
+    expect(c.knowledge.pesquisasAnteriores).toEqual([expect.objectContaining({ pergunta: 'o que é a luz', haDias: 9 })]);
+  });
+});
+
+describe('stopped engine is visible (15/12)', () => {
+  it('a state not saved for more than 15 minutes, not paused, shows motor_parado instead of sleep', async () => {
+    const { now: nowPanel } = await import('../worker/integrity');
+    const s = born(Date.now() - 3600000);
+    s.activity = { ...s.activity, kind: 'dormir', until: s.virtualMinutes + 10 };
+    expect(nowPanel(s, null, null, s.updatedAt + 20 * 60000).situacao).toBe('motor_parado');
+    expect(nowPanel(s, null, null, s.updatedAt + 60000).situacao).toBe('dormindo');
+    expect(nowPanel({ ...s, paused: true }, null, null, s.updatedAt + 20 * 60000).situacao).toBe('pausada');
   });
 });

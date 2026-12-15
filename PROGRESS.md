@@ -72,3 +72,14 @@ Atualizado em 24/11/2026 (UTC). Agente único, sem subagentes. Nascimento perman
 - [ ] Observação de 24 h, 72 h e 7 dias depois do deploy (`node scripts/integrity-report.mjs production <deploy>`), que depende do tempo passar
 - [ ] Acervo por formato com histórico de versões e comparação; trajetórias causais no Neural Atlas (próxima etapa)
 - [x] `/api/monitor`: contagem por tipo (tabela inteira) calculada no máximo a cada 10 min por isolate
+
+## Incidente e variedade (15/12/2026)
+
+- [x] Parada de 10 dias (05/12 02:24 → 15/12 03:39) diagnosticada: limite de 100 parâmetros do D1 (INCIDENT_2026_12_05.md)
+- [x] Correção publicada; ela voltou com saúde 100 e os 10 dias congelados (não vividos)
+- [x] Testes locais agora imitam o limite do D1; regressão com 320 recusas
+- [x] Pilha de `falha_motor` no log interno
+- [x] Roteamento: fim do trinco do projeto antigo; variedade depois de 6 decisões criativas seguidas; modelo diferente do ciclo anterior quando a pontuação é equivalente (antes, "continuidade" mantinha o mesmo)
+- [x] Contexto: leituras só das últimas 6 h; pesquisas anteriores como memória
+- [x] Painel "Agora" mostra "Motor parado" quando o estado não é salvo há mais de 15 min (antes parecia sono)
+- [ ] Observar 24 h, 72 h e 7 dias depois de 15/12

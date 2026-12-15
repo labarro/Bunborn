@@ -805,6 +805,7 @@ export async function tick(
     try {
       // Category steers model choice only; the decision is still ONE request with the same context.
       const lastRoute = lastIntent?.data.route as { selected?: string; category?: Category } | undefined;
+      const routes = await store.latest('intencao', 8);
       const signals = {
         inbox: inbox.length,
         complexNext: complex,
@@ -813,7 +814,11 @@ export async function tick(
         recentResearch: recent.slice(0, 6).some((r) => r.kind === 'pesquisa' || r.kind === 'leitura'),
         creativity: s.motives.criatividade,
         boredom: s.motives.tedio,
-        activeCreativeProject: projects.some((p) => p.data.status === 'ativo' && artifacts.some((a) => a.data.projectId === p.entityId)),
+        // A project counts as creative work in progress only while it is being worked on (a linked
+        // work made or revised in the last 24 h): an old active project kept every decision in the
+        // creative category forever (15/12).
+        activeCreativeProject: projects.some((p) => p.data.status === 'ativo' && artifacts.some((a) => a.data.projectId === p.entityId && now - a.realAt < 24 * 3600000)),
+        creativeStreak: (() => { let n = 0; for (const r of routes) { if ((r.data.route as { category?: string } | undefined)?.category !== 'criatividade') break; n++; } return n; })(),
       };
       const { category, reason: categoryReason } = categorize(signals);
       const hint = { category, categoryReason, lastModel: lastRoute?.selected && lastRoute.category ? { key: lastRoute.selected, category: lastRoute.category } : null, hasMessages: inbox.length > 0, creativeRoom: creativeSignals(signals) };
@@ -1498,6 +1503,8 @@ export async function buildContext(env: Env, store: Store, s: State, now: number
     })),
     // What she learned: recent research results (one entry per question) and concepts.
     knowledge: {
+      // Her older research stays part of her story: what she asked, when (15/12: after 72 h it vanished).
+      ...(researchByQuery.length > freshResearch.length ? { pesquisasAnteriores: researchByQuery.filter((r) => now - r.realAt >= 72 * 3600000).slice(0, 5).map((r) => ({ id: r.id, pergunta: r.data.query, haDias: Math.round((now - r.realAt) / 86400000) })) } : {}),
       research: freshResearch.slice(0, 3).map((r) => ({ id: r.id, query: r.data.query, source: r.data.source, agoRealMinutes: ago(now, r.realAt), results: ((r.data.results ?? []) as { title: string; excerpt: string; url: string; doc?: string; published?: string }[]).slice(0, 3).map((x) => ({ title: x.title, excerpt: String(x.excerpt ?? '').slice(0, 220), url: x.url, ...(x.doc ? { doc: x.doc } : {}), ...(x.published ? { publicado: x.published } : {}) })) })),
       concepts: [...new Map(concepts.filter((r) => !r.data.researchId).map((r) => [r.entityId, { entityId: r.entityId, nome: r.content, descricao: String(r.data.descricao ?? '').slice(0, 160) || undefined }])).values()].slice(0, 10),
       ...(relations.length ? { relations: [...new Map(relations.map((r) => [r.entityId, { de: r.data.from, para: r.data.to, relacao: r.content, status: r.data.status }])).values()].slice(0, 10) } : {}),
@@ -1515,7 +1522,9 @@ export async function buildContext(env: Env, store: Store, s: State, now: number
     memories: memories.map((r) => ({ id: r.id, category: r.category, content: r.content.slice(0, 320), confidence: r.confidence, status: r.data.status, evidence: r.associations.slice(0, 4) })),
     events: recent.filter((r) => eventKinds.includes(r.kind)).slice(0, 6).map((r) => ({ id: r.id, kind: r.kind, content: r.content.slice(0, 240), agoRealMinutes: ago(now, r.realAt) })),
     inbox,
-    workingResults: readings.map((r) => ({ id: r.id, realAt: r.realAt, content: r.content, result: JSON.stringify(r.data).slice(0, 5000) })),
+    // Results of a reading are for the next cycles, not forever (15/12: two readings of 04/12 filled
+    // a third of her context ten days later).
+    workingResults: readings.filter((r) => now - r.realAt < 6 * 3600000).map((r) => ({ id: r.id, realAt: r.realAt, content: r.content, result: JSON.stringify(r.data).slice(0, 5000) })),
   };
   return { context, inbox, lastIntent, recent, projects, artifacts, complex, memories };
 }

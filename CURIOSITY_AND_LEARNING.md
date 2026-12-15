@@ -54,3 +54,31 @@ Duas memórias foram lembradas 1 617 e 1 110 vezes.
 - similaridade média entre diários e temas recorrentes.
 
 Nada disso é enviado a ela.
+
+## 15/12: variedade de mentes e continuidade
+
+Os dados da vida inteira mostram:
+- **1 562 das 1 981 decisões** (e 354 das últimas 400) foram roteadas para a categoria `criatividade`, pensadas quase sempre por MiniMax M3.1 Flash e Gemini 3.5 Flash Lite;
+- nessa categoria, o Gemini 3.5 Flash Lite escreveu diário em 48 % das decisões e explorou em 0 %;
+- ela nunca usou atualidades, ler, pergunta, aspiração, conceito, experimento nem biblioteca;
+- só 4 dos 382 diários têm uma pergunta, todas antes de 02/12.
+
+Dois trincos mantinham tudo nessa categoria:
+1. A vontade de criar em cerca de 95. A correção de 04/12 nunca chegou a rodar, por causa do incidente (INCIDENT_2026_12_05.md).
+2. Qualquer projeto ativo com uma obra ligada, mesmo antiga, contava como "projeto criativo em andamento", para sempre.
+
+Mudanças, todas de infraestrutura ou de memória, sem regra no prompt:
+- Um projeto só conta como em andamento se uma obra dele foi feita ou revisada nas últimas 24 h.
+- Depois de 6 decisões seguidas em `criatividade`, a próxima é pensada por um modelo de outra categoria. O contexto e a liberdade dela são os mesmos; muda só o modelo.
+- `workingResults` só traz leituras das últimas 6 h. Duas releituras de obras de 04/12 ocupavam um terço do contexto dez dias depois.
+- `knowledge.pesquisasAnteriores`: as perguntas que ela pesquisou há mais de 72 h continuam visíveis como parte da história dela (pergunta e há quantos dias).
+
+### A terceira trava: "continuidade" de modelo
+
+A homologação com modelos reais de 15/12 mostrou o limite das duas mudanças anteriores. A categoria passou de `criatividade` para `cotidiana`, mas ela escreveu sobre neblina cinco vezes seguidas: `cotidiana` também caía sempre no Gemini 3.5 Flash Lite.
+
+O ranking é determinístico. Além disso, uma regra de **continuidade** mantinha o modelo do ciclo anterior sempre que ele estivesse a até 0,08 do melhor.
+
+Agora a regra é a inversa. Entre modelos de pontuação praticamente igual (a mesma margem de 0,08), o ciclo seguinte é pensado por um modelo **diferente** do anterior; em `cotidiana`, isso inclui Gemini 3.5 Flash Lite, GPT-OSS 120B e 20B e MiniMax M3.1 Flash.
+
+Identidade, memórias e contexto não mudam, e o custo é o mesmo: uma chamada por decisão. A seleção manual do responsável continua tendo prioridade.

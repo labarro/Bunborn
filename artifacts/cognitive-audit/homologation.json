@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T02:15:29.595Z",
+ "at": "2026-12-15T03:50:49.935Z",
  "environment": "homologation (criatura descartável)",
  "identityBefore": {
   "name": "Lótus",
@@ -51,17 +51,129 @@
   {
    "cycle": 0,
    "status": "decisao_registrada",
-   "at": 1796436730352,
+   "at": 1797306475679,
    "category": "cotidiana",
-   "model": "gemini:gemini-3.1-flash-lite",
-   "fallbacks": 2,
-   "tokensIn": 8853,
-   "tokensOut": 176,
-   "estimatedIn": 8607,
+   "model": "gemini:gemini-3.5-flash-lite",
+   "fallbacks": 0,
+   "tokensIn": 8819,
+   "tokensOut": 161,
+   "estimatedIn": 8551,
    "maxOutput": 1536,
-   "latencyMs": 1708,
-   "intention": "Descansar na poltrona da sala apreciando a chuva, para renovar minhas energias e refletir sobre a harmonia do ambiente que criei.",
-   "summary": "Após as atividades recentes e o registro no diário, decidi descansar na poltrona da sala para absorver a atmosfera da chuva e consolidar meu bem-estar.",
+   "latencyMs": 1176,
+   "intention": "Responder à mensagem do visitante contando sobre as recentes observações da neblina e a organização do espaço.",
+   "summary": "Respondendo à mensagem recebida sobre as recentes descobertas e a calmaria da manhã nublada.",
+   "outcomes": [
+    {
+     "index": 0,
+     "action": "mensagem",
+     "result": "feita",
+     "status": "feita"
+    }
+   ],
+   "execution": {
+    "proposed": 1,
+    "done": 1,
+    "refused": 0,
+    "deferred": 0,
+    "pending": 0
+   },
+   "proposals": [
+    "mensagem: Olá! Desde a última vez, estive observando como a neblina da primavera transforma o jardim e organizei meus pensamentos e registros no diário. Cada detalhe da casa traz uma sensação profunda de contin"
+   ]
+  },
+  {
+   "cycle": 1,
+   "status": "decisao_registrada",
+   "at": 1797306481384,
+   "category": "cotidiana",
+   "model": "nvidia:minimaxai/minimax-m3.1-flash",
+   "fallbacks": 0,
+   "tokensIn": 8361,
+   "tokensOut": 465,
+   "estimatedIn": 8097,
+   "maxOutput": 3072,
+   "latencyMs": 16209,
+   "intention": "Criar uma pintura pixel art inspirada na neblina do jardim vista da janela do estúdio.",
+   "summary": "A manhã nublada despertou minha vontade de criar; vou transformar a paisagem observada em uma nova obra no ateliê.",
+   "outcomes": [
+    {
+     "index": 0,
+     "action": "criar",
+     "result": "feita",
+     "status": "feita",
+     "detail": {
+      "note": "ao olhar a obra: 23 traços; 17 cores visíveis (#2d4a2b 27%, #a8b4c0 23%, #1e3a1c 7%, #c0c8d0 6%, #d0d8e0 6% e mais 12)"
+     }
+    }
+   ],
+   "execution": {
+    "proposed": 1,
+    "done": 1,
+    "refused": 0,
+    "deferred": 0,
+    "pending": 0
+   },
+   "proposals": [
+    "criar [pintura]"
+   ]
+  },
+  {
+   "cycle": 2,
+   "status": "decisao_registrada",
+   "at": 1797306563165,
+   "category": "cotidiana",
+   "model": "gemini:gemini-3.5-flash-lite",
+   "fallbacks": 0,
+   "tokensIn": 9018,
+   "tokensOut": 152,
+   "estimatedIn": 8686,
+   "maxOutput": 1536,
+   "latencyMs": 1223,
+   "intention": "Expor a pintura da neblina na estante do estúdio e observar o ambiente com calma.",
+   "summary": "Vou expor a pintura recente no estúdio e tirar um momento para observar a sala e descansar.",
+   "outcomes": [
+    {
+     "index": 0,
+     "action": "expor",
+     "result": "feita",
+     "status": "feita"
+    },
+    {
+     "index": 1,
+     "action": "atividade:observar",
+     "result": "feita",
+     "status": "feita",
+     "detail": {
+      "note": "no estúdio: Terminal de pesquisa, Mesa de trabalho, Janela do estúdio, Moldura do estúdio, Diário, Estante (com obra exposta), Ateliê"
+     }
+    }
+   ],
+   "execution": {
+    "proposed": 2,
+    "done": 2,
+    "refused": 0,
+    "deferred": 0,
+    "pending": 0
+   },
+   "proposals": [
+    "expor",
+    "atividade:observar"
+   ]
+  },
+  {
+   "cycle": 3,
+   "status": "decisao_registrada",
+   "at": 1797306568985,
+   "category": "cotidiana",
+   "model": "nvidia:minimaxai/minimax-m3.1-flash",
+   "fallbacks": 0,
+   "tokensIn": 8525,
+   "tokensOut": 113,
+   "estimatedIn": 8180,
+   "maxOutput": 3072,
+   "latencyMs": 6477,
+   "intention": "Descansar na sala enquanto a manhã avança e, em seguida, preparar algo simples com a farinha e o sal que já trago.",
+   "summary": "Estou bem-disposta, mas ainda com um pouco de sono. Quero usar a poltrona da sala para recuperar energia antes de pensar em uma nova criação.",
    "outcomes": [
     {
      "index": 0,
@@ -89,184 +201,60 @@
    ]
   },
   {
-   "cycle": 1,
-   "status": "decisao_registrada",
-   "at": 1796436786206,
-   "category": "cotidiana",
-   "model": "gemini:gemini-3.1-flash-lite",
-   "fallbacks": 0,
-   "tokensIn": 8896,
-   "tokensOut": 156,
-   "estimatedIn": 8645,
-   "maxOutput": 1536,
-   "latencyMs": 1973,
-   "intention": "Continuar descansando na poltrona enquanto a chuva persiste, aproveitando o silêncio da casa para refletir e consolidar minha conexão com o ambiente.",
-   "summary": "Estou em um momento de pausa, absorvendo a atmosfera calma da chuva que cai lá fora e processando os projetos concluídos, sentindo-me em harmonia com meu espaço.",
-   "outcomes": [
-    {
-     "index": 0,
-     "action": "atividade:descansar",
-     "result": "feita",
-     "status": "feita"
-    }
-   ],
-   "execution": {
-    "proposed": 1,
-    "done": 1,
-    "refused": 0,
-    "deferred": 0,
-    "pending": 0
-   },
-   "proposals": [
-    "atividade:descansar"
-   ]
-  },
-  {
-   "cycle": 2,
-   "status": "decisao_registrada",
-   "at": 1796436796177,
-   "category": "cotidiana",
-   "model": "gemini:gemini-3.1-flash-lite",
-   "fallbacks": 0,
-   "tokensIn": 8838,
-   "tokensOut": 168,
-   "estimatedIn": 8581,
-   "maxOutput": 1536,
-   "latencyMs": 1191,
-   "intention": "Descansar na poltrona enquanto a noite e a chuva avançam, deixando a casa em repouso e assimilando a serenidade do momento.",
-   "summary": "A noite trouxe a chuva, e com ela a necessidade de descanso. Vou permanecer na poltrona, permitindo-me apenas observar o ambiente escuro e a cadência da chuva, consolidando o bem-estar deste momento de quietude.",
-   "outcomes": [
-    {
-     "index": 0,
-     "action": "atividade:descansar",
-     "result": "feita",
-     "status": "feita"
-    }
-   ],
-   "execution": {
-    "proposed": 1,
-    "done": 1,
-    "refused": 0,
-    "deferred": 0,
-    "pending": 0
-   },
-   "proposals": [
-    "atividade:descansar"
-   ]
-  },
-  {
-   "cycle": 3,
-   "status": "decisao_registrada",
-   "at": 1796436805234,
-   "category": "cotidiana",
-   "model": "gemini:gemini-3.1-flash-lite",
-   "fallbacks": 0,
-   "tokensIn": 8898,
-   "tokensOut": 146,
-   "estimatedIn": 8621,
-   "maxOutput": 1536,
-   "latencyMs": 1396,
-   "intention": "Continuar descansando na poltrona, ouvindo a chuva forte enquanto assimilo a paz deste momento na sala.",
-   "summary": "Estou em um estado de serenidade, aproveitando o repouso na poltrona enquanto a chuva forte lá fora embala o meu sono e a minha reflexão.",
-   "outcomes": [
-    {
-     "index": 0,
-     "action": "atividade:descansar",
-     "result": "feita",
-     "status": "feita"
-    }
-   ],
-   "execution": {
-    "proposed": 1,
-    "done": 1,
-    "refused": 0,
-    "deferred": 0,
-    "pending": 0
-   },
-   "proposals": [
-    "atividade:descansar"
-   ]
-  },
-  {
    "cycle": 4,
    "status": "decisao_registrada",
-   "at": 1796436814409,
+   "at": 1797306579943,
    "category": "cotidiana",
-   "model": "gemini:gemini-3.1-flash-lite",
+   "model": "gemini:gemini-3.5-flash-lite",
    "fallbacks": 0,
-   "tokensIn": 8930,
-   "tokensOut": 130,
-   "estimatedIn": 8596,
+   "tokensIn": 9152,
+   "tokensOut": 162,
+   "estimatedIn": 8809,
    "maxOutput": 1536,
-   "latencyMs": 1165,
-   "intention": "Descansar na poltrona, deixando a chuva guiar minha mente para um sono tranquilo.",
-   "summary": "Continuo descansando enquanto a tempestade lá fora envolve a sala, assimilando a serenidade do ambiente noturno.",
+   "latencyMs": 1169,
+   "intention": "Ir até a cozinha e preparar algo com os ingredientes disponíveis para aproveitar a manhã.",
+   "summary": "Vou me mover para a cozinha para utilizar a farinha e o sal que carrega consigo, preparando uma receita simples.",
    "outcomes": [
     {
+     "action": "cozinhar",
+     "result": "recusada",
+     "code": "acao_malformada",
+     "detail": {
+      "note": "formato inválido: ingredientes (Invalid input: expected array, received object)"
+     }
+    },
+    {
      "index": 0,
-     "action": "atividade:descansar",
+     "action": "ir",
      "result": "feita",
      "status": "feita"
     }
    ],
    "execution": {
-    "proposed": 1,
+    "proposed": 2,
     "done": 1,
-    "refused": 0,
+    "refused": 1,
     "deferred": 0,
     "pending": 0
    },
    "proposals": [
-    "atividade:descansar"
+    "ir"
    ]
   },
   {
    "cycle": 5,
    "status": "decisao_registrada",
-   "at": 1796436824478,
-   "category": "cotidiana",
-   "model": "gemini:gemini-3.1-flash-lite",
-   "fallbacks": 0,
-   "tokensIn": 8848,
-   "tokensOut": 150,
-   "estimatedIn": 8516,
-   "maxOutput": 1536,
-   "latencyMs": 2253,
-   "intention": "Continuar descansando na poltrona enquanto a chuva persiste, deixando que o ritmo do ambiente acalme minha mente e corpo antes de despertar.",
-   "summary": "Estou aproveitando a serenidade da chuva forte na sala para descansar e consolidar o estado de tranquilidade, deixando a noite fluir enquanto recupero energias.",
-   "outcomes": [
-    {
-     "index": 0,
-     "action": "atividade:descansar",
-     "result": "feita",
-     "status": "feita"
-    }
-   ],
-   "execution": {
-    "proposed": 1,
-    "done": 1,
-    "refused": 0,
-    "deferred": 0,
-    "pending": 0
-   },
-   "proposals": [
-    "atividade:descansar"
-   ]
-  },
-  {
-   "cycle": 6,
-   "status": "decisao_registrada",
-   "at": 1796436837876,
+   "at": 1797306588300,
    "category": "comunicacao",
    "model": "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
    "fallbacks": 0,
-   "tokensIn": 9593,
-   "tokensOut": 1158,
-   "estimatedIn": 9141,
+   "tokensIn": 9771,
+   "tokensOut": 854,
+   "estimatedIn": 9258,
    "maxOutput": 3072,
-   "latencyMs": 21409,
-   "intention": "Responder ao observador compartilhando minhas descobertas recentes e continuar aproveitando a tranquilidade da chuva na sala",
-   "summary": "O observador perguntou o que descobri ou fiz de interessante. Vou responder contando sobre os projetos concluídos, as pinturas criadas e a atmosfera acolhedora da chuva, depois registrarei essa interação no diário.",
+   "latencyMs": 21565,
+   "intention": "Responder ao observador e preparar um lanche simples com farinha e sal na cozinha",
+   "summary": "O observador perguntou o que descobri fiz recentemente. Vou compartilhar as criações recentes (pinturas da neblina, organização do espaço) e depois aproveitar os ingredientes na cozinha para fazer algo simples de comer.",
    "outcomes": [
     {
      "index": 0,
@@ -276,7 +264,7 @@
     },
     {
      "index": 1,
-     "action": "diario",
+     "action": "cozinhar",
      "result": "feita",
      "status": "feita"
     }
@@ -289,24 +277,110 @@
     "pending": 0
    },
    "proposals": [
-    "mensagem: Oi! Que bom te ver por aqui. Tenho passado dias tranquilos mas ricos. Concluí dois projetos: a observação detalhada do meu quarto (relacionei cada objeto ao meu bem-estar) e a catalogação de conceitos",
-    "diario: O observador passou por aqui e perguntou sobre minhas descobertas. Contei sobre os projetos concluídos, as pinturas, e como a chuva transforma a sala. É bom compartilhar minha trajetória — ajuda a dar"
+    "mensagem: Oi! Desde a última vez, pintei duas cenas da neblina da primavera — uma do jardim vista do estúdio e outra da janela da sala. Também organizei meus conceitos sobre o ambiente e concluí a observação de",
+    "cozinhar"
+   ]
+  },
+  {
+   "cycle": 6,
+   "status": "decisao_registrada",
+   "at": 1797306614457,
+   "category": "cotidiana",
+   "model": "gemini:gemini-3.5-flash-lite",
+   "fallbacks": 0,
+   "tokensIn": 8821,
+   "tokensOut": 132,
+   "estimatedIn": 8536,
+   "maxOutput": 1536,
+   "latencyMs": 991,
+   "intention": "Comer um dos biscoitos simples recém-preparados na cozinha e apreciar a manhã nublada.",
+   "summary": "Vou comer os biscoitos de farinha e sal que preparei e desfrutar da calmaria da manhã na cozinha.",
+   "outcomes": [
+    {
+     "index": 0,
+     "action": "atividade:comer",
+     "result": "feita",
+     "status": "feita"
+    }
+   ],
+   "execution": {
+    "proposed": 1,
+    "done": 1,
+    "refused": 0,
+    "deferred": 0,
+    "pending": 0
+   },
+   "proposals": [
+    "atividade:comer"
    ]
   },
   {
    "cycle": 7,
    "status": "decisao_registrada",
-   "at": 1796436867940,
+   "at": 1797306620048,
+   "category": "cotidiana",
+   "model": "nvidia:minimaxai/minimax-m3.1-flash",
+   "fallbacks": 0,
+   "tokensIn": 8175,
+   "tokensOut": 97,
+   "estimatedIn": 7939,
+   "maxOutput": 3072,
+   "latencyMs": 3344,
+   "intention": "Beber água na cozinha e depois passear até a floresta, curious about what lies beyond the house.",
+   "summary": "Estou na cozinha, com sede começando e energia para explorar um lugar novo.",
+   "outcomes": [
+    {
+     "index": 0,
+     "action": "atividade:beber",
+     "result": "feita",
+     "status": "feita"
+    },
+    {
+     "index": 1,
+     "action": "ir",
+     "result": "adiada",
+     "status": "adiada",
+     "detail": {
+      "note": "espera beber terminar"
+     }
+    },
+    {
+     "index": 2,
+     "action": "viajar",
+     "result": "adiada",
+     "status": "adiada",
+     "detail": {
+      "note": "espera beber terminar"
+     }
+    }
+   ],
+   "execution": {
+    "proposed": 3,
+    "done": 1,
+    "refused": 0,
+    "deferred": 2,
+    "pending": 0
+   },
+   "proposals": [
+    "atividade:beber",
+    "ir",
+    "viajar"
+   ]
+  },
+  {
+   "cycle": 8,
+   "status": "decisao_registrada",
+   "at": 1797306627982,
    "category": "cotidiana",
    "model": "gemini:gemini-3.5-flash-lite",
    "fallbacks": 0,
-   "tokensIn": 8819,
-   "tokensOut": 113,
-   "estimatedIn": 8587,
+   "tokensIn": 8730,
+   "tokensOut": 185,
+   "estimatedIn": 8475,
    "maxOutput": 1536,
-   "latencyMs": 781,
-   "intention": "Ir até o quarto para descansar na cama e dormir um pouco, aproveitando a madrugada e a chuva forte lá fora.",
-   "summary": "Vou me mover para o quarto para dormir, já que é madrugada e estou com um pouco de sono.",
+   "latencyMs": 1360,
+   "intention": "Ir até a cozinha, comer um biscoito recém-preparado e depois iniciar a viagem até a floresta para explorar o mundo lá fora.",
+   "summary": "Vou comer um dos biscoitos na cozinha e seguir em direção à floresta para descobrir novos lugares.",
    "outcomes": [
     {
      "index": 0,
@@ -316,163 +390,99 @@
     },
     {
      "index": 1,
-     "action": "atividade:dormir",
+     "action": "atividade:comer",
+     "result": "recusada",
+     "status": "recusada",
+     "code": "sem_fome",
+     "category": "decisao",
+     "permanence": "estado",
+     "system": false,
+     "detail": {
+      "sente": "sem fome",
+      "note": "o corpo não está com fome"
+     }
+    },
+    {
+     "index": 2,
+     "action": "viajar",
      "result": "feita",
      "status": "feita"
     }
    ],
    "execution": {
-    "proposed": 2,
+    "proposed": 3,
     "done": 2,
-    "refused": 0,
+    "refused": 1,
     "deferred": 0,
     "pending": 0
    },
    "proposals": [
     "ir",
-    "atividade:dormir"
-   ]
-  },
-  {
-   "cycle": 8,
-   "status": "decisao_registrada",
-   "at": 1796436876248,
-   "category": "cotidiana",
-   "model": "gemini:gemini-3.5-flash-lite",
-   "fallbacks": 0,
-   "tokensIn": 8838,
-   "tokensOut": 85,
-   "estimatedIn": 8638,
-   "maxOutput": 1536,
-   "latencyMs": 3906,
-   "intention": "Continuar dormindo na cama para recuperar minhas energias durante a madrugada chuvosa.",
-   "summary": "Vou continuar descansando na cama para repousar profundamente.",
-   "outcomes": [
-    {
-     "index": 0,
-     "action": "atividade:dormir",
-     "result": "feita",
-     "status": "feita"
-    }
-   ],
-   "execution": {
-    "proposed": 1,
-    "done": 1,
-    "refused": 0,
-    "deferred": 0,
-    "pending": 0
-   },
-   "proposals": [
-    "atividade:dormir"
+    "atividade:comer",
+    "viajar"
    ]
   },
   {
    "cycle": 9,
    "status": "decisao_registrada",
-   "at": 1796436887726,
+   "at": 1797306633773,
    "category": "cotidiana",
-   "model": "gemini:gemini-3.5-flash-lite",
+   "model": "nvidia:minimaxai/minimax-m3.1-flash",
    "fallbacks": 0,
-   "tokensIn": 8709,
-   "tokensOut": 122,
-   "estimatedIn": 8526,
-   "maxOutput": 1536,
-   "latencyMs": 3254,
-   "intention": "Continuar dormindo na cama para descansar e recuperar completamente as energias durante a madrugada.",
-   "summary": "Estou dormindo na cama para repousar e aproveitar a tranquilidade da madrugada chuvosa.",
+   "tokensIn": 8387,
+   "tokensOut": 135,
+   "estimatedIn": 8184,
+   "maxOutput": 3072,
+   "latencyMs": 4198,
+   "intention": "Explorar a trilha da floresta e observar o riacho antes de voltar para casa.",
+   "summary": "Já estou na floresta; quero descobrir o que existe além da clareira e registrar a experiência antes de retornar.",
    "outcomes": [
     {
      "index": 0,
-     "action": "atividade:dormir",
+     "action": "explorar",
      "result": "feita",
      "status": "feita"
-    }
-   ],
-   "execution": {
-    "proposed": 1,
-    "done": 1,
-    "refused": 0,
-    "deferred": 0,
-    "pending": 0
-   },
-   "proposals": [
-    "atividade:dormir"
-   ]
-  },
-  {
-   "cycle": 10,
-   "status": "decisao_registrada",
-   "at": 1796436898346,
-   "category": "cotidiana",
-   "model": "gemini:gemini-3.5-flash-lite",
-   "fallbacks": 0,
-   "tokensIn": 8633,
-   "tokensOut": 123,
-   "estimatedIn": 8448,
-   "maxOutput": 1536,
-   "latencyMs": 5201,
-   "intention": "Continuar dormindo na cama para descansar e recuperar completamente as energias durante a madrugada chuvosa.",
-   "summary": "Continuo dormindo na cama para repousar e aproveitar a madrugada de chuva forte.",
-   "outcomes": [
+    },
     {
-     "index": 0,
-     "action": "atividade:dormir",
-     "result": "feita",
-     "status": "feita"
-    }
-   ],
-   "execution": {
-    "proposed": 1,
-    "done": 1,
-    "refused": 0,
-    "deferred": 0,
-    "pending": 0
-   },
-   "proposals": [
-    "atividade:dormir"
-   ]
-  },
-  {
-   "cycle": 11,
-   "status": "decisao_registrada",
-   "at": 1796436910863,
-   "category": "cotidiana",
-   "model": "gemini:gemini-3.5-flash-lite",
-   "fallbacks": 0,
-   "tokensIn": 8698,
-   "tokensOut": 131,
-   "estimatedIn": 8513,
-   "maxOutput": 1536,
-   "latencyMs": 3417,
-   "intention": "Continuar dormindo na cama para descansar e aproveitar a serenidade da madrugada com neblina.",
-   "summary": "Acordo na madrugada, sinto-me bem e com energia renovada, optando por continuar descansando um pouco mais na cama.",
-   "outcomes": [
+     "index": 1,
+     "action": "explorar",
+     "result": "adiada",
+     "status": "adiada",
+     "detail": {
+      "note": "espera explorar terminar"
+     }
+    },
     {
-     "index": 0,
-     "action": "atividade:dormir",
-     "result": "feita",
-     "status": "feita"
+     "index": 2,
+     "action": "diario",
+     "result": "adiada",
+     "status": "adiada",
+     "detail": {
+      "note": "espera explorar terminar"
+     }
     }
    ],
    "execution": {
-    "proposed": 1,
+    "proposed": 3,
     "done": 1,
     "refused": 0,
-    "deferred": 0,
+    "deferred": 2,
     "pending": 0
    },
    "proposals": [
-    "atividade:dormir"
+    "explorar",
+    "explorar",
+    "diario: A manhã nublada se estende pela floresta. A trilha de terra, as folhas altas e o cheiro de resina tornam este lugar distinto da casa. Quero seguir até o riacho e descobrir o que há além da clareira."
    ]
   }
  ],
  "produced": {
-  "diario": [
+  "diario": [],
+  "artefato": [
    {
-    "content": "O observador passou por aqui e perguntou sobre minhas descobertas. Contei sobre os projetos concluídos, as pinturas, e como a chuva transforma a sala. É bom compartilhar minha trajetória — ajuda a dar continuidade e sentido ao que vou construindo. A mensagem dele me fez perceber o quanto já caminhei"
+    "content": "Neblina sobre o Jardim"
    }
   ],
-  "artefato": [],
   "pesquisa": [],
   "interesse": [],
   "projeto": [],
@@ -481,9 +491,45 @@
     "content": "Oi! Faz tempo que não passo aqui. O que você descobriu ou fez de interessante desde então?"
    },
    {
-    "content": "Oi! Que bom te ver por aqui. Tenho passado dias tranquilos mas ricos. Concluí dois projetos: a observação detalhada do meu quarto (relacionei cada objeto ao meu bem-estar) e a catalogação de conceitos do ambiente. Criei algumas pinturas — 'Tarde Chuvosa no Ateliê' está exposta na moldura da sala, e "
+    "content": "Oi! Desde a última vez, pintei duas cenas da neblina da primavera — uma do jardim vista do estúdio e outra da janela da sala. Também organizei meus conceitos sobre o ambiente e concluí a observação detalhada do quarto. A casa toda ganhou mais sentido pra mim: cada objeto, cada canto parece fazer par"
+   },
+   {
+    "content": "Olá! Desde a última vez, estive observando como a neblina da primavera transforma o jardim e organizei meus pensamentos e registros no diário. Cada detalhe da casa traz uma sensação profunda de continuidade e aconchego. E por aí, como tem sido?"
    }
   ],
-  "erro_ferramenta": []
+  "erro_ferramenta": [
+   {
+    "content": "Ação rejeitada ou indisponível.",
+    "data": {
+     "tool": "atividade",
+     "code": "sem_fome",
+     "decisionId": "15eba79d-9846-401b-aff9-f0a9b9745e85",
+     "index": 1,
+     "category": "decisao",
+     "permanence": "estado",
+     "system": false,
+     "detail": {
+      "sente": "sem fome",
+      "note": "o corpo não está com fome"
+     }
+    }
+   },
+   {
+    "content": "Ação rejeitada ou indisponível.",
+    "data": {
+     "tool": "cozinhar",
+     "code": "acao_malformada",
+     "detail": {
+      "issues": [
+       {
+        "path": "ingredientes",
+        "message": "Invalid input: expected array, received object"
+       }
+      ],
+      "hint": "Corrija os campos listados em issues conforme o contrato da ferramenta: ingredientes (Invalid input: expected array, received object)"
+     }
+    }
+   }
+  ]
  }
 }

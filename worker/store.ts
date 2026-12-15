@@ -35,6 +35,12 @@ export class ToolError extends Error {
     super(code);
   }
 }
+/** D1 accepts at most 100 bound parameters per statement: IN lists are queried in parts of 90. */
+async function inChunks<V, T>(values: V[], query: (part: V[]) => Promise<{ results: T[] }>) {
+  const out: T[] = [];
+  for (let i = 0; i < values.length; i += 90) out.push(...(await query(values.slice(i, i + 90))).results);
+  return out;
+}
 export class Store {
   constructor(public db: D1Database, public pending:RecordEntry[] = []) {}
   withPending(records:RecordEntry[]){return new Store(this.db,records);}
@@ -128,7 +134,7 @@ export class Store {
     let rows: Row[];
     if (firstSeq.size >= limit || recent.length < window) {
       const seqs = [...firstSeq.values()].slice(0, limit);
-      rows = seqs.length ? (await this.db.prepare(`SELECT * FROM records WHERE seq IN (${seqs.map(() => '?').join(',')}) ORDER BY seq DESC`).bind(...seqs).all<Row>()).results : [];
+      rows = (await inChunks(seqs, (part) => this.db.prepare(`SELECT * FROM records WHERE seq IN (${part.map(() => '?').join(',')})`).bind(...part).all<Row>())).sort((x, y) => y.seq - x.seq);
     } else {
       rows = (await this.db
         .prepare('SELECT * FROM records WHERE seq IN (SELECT MAX(seq) FROM records WHERE kind=? GROUP BY entity_id) ORDER BY seq DESC LIMIT ?')
@@ -208,8 +214,8 @@ export class Store {
   async retrievalStats(ids: string[]) {
     const out = new Map<string, { count: number; last_at: number }>();
     if (!ids.length) return out;
-    const rows = await this.db.prepare(`SELECT memory_id, count, last_at FROM retrievals WHERE memory_id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all<{ memory_id: string; count: number; last_at: number }>();
-    for (const r of rows.results) out.set(r.memory_id, { count: r.count, last_at: r.last_at });
+    const rows = await inChunks(ids, (part) => this.db.prepare(`SELECT memory_id, count, last_at FROM retrievals WHERE memory_id IN (${part.map(() => '?').join(',')})`).bind(...part).all<{ memory_id: string; count: number; last_at: number }>());
+    for (const r of rows) out.set(r.memory_id, { count: r.count, last_at: r.last_at });
     return out;
   }
   async markRetrieval(ids: string[], now: number) {
